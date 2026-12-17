@@ -1,0 +1,19 @@
+{
+  "id": "herencia",
+  "version": 1,
+  "texts": {
+    "herencia1": "La ficha organiza los datos. Incluye al solicitante en la lista de posibles herederos si corresponde.",
+    "herencia2": "Consulta al juzgado del último domicilio del fallecido. Lleva la solicitud firmada por el solicitante y su abogado, copia del DNI y la tasa judicial que corresponda.",
+    "herencia3": "Informa al abogado para que se tenga en cuenta la notificación al Ministerio Público.",
+    "herencia4": "Acude a una notaría del último domicilio del fallecido con la solicitud firmada por los interesados y autorizada por abogado. Si hay oposición, debe acreditarse con los documentos exigidos por el artículo 834 del Código Procesal Civil.",
+    "herencia5": "Reúne copia certificada de la partida de defunción o de la declaración judicial de muerte presunta y la relación de bienes conocidos, si existen.",
+    "herencia6": "Reúne las partidas de nacimiento certificadas de los presuntos herederos o el documento público de reconocimiento o declaración judicial de filiación que corresponda.",
+    "herencia7": "Incluye la partida de matrimonio certificada.",
+    "herencia8": "Acredita la unión de hecho con su inscripción en el Registro Personal. Si no se inscribió antes del fallecimiento, consulta el reconocimiento judicial.",
+    "herencia9": "Adjunta, según corresponda, el testimonio de la escritura pública o la copia certificada de la sentencia judicial firme.",
+    "herencia10": "Solicita en SUNARP los certificados negativos de testamento y sucesión intestada. Verifica la cobertura del último domicilio y de los lugares con bienes inscritos.",
+    "herencia11": "Tras la declaración de herederos, gestiona la inscripción en SUNARP con el parte notarial o los partes judiciales."
+  },
+  "routes": {},
+  "notes": {}
+}

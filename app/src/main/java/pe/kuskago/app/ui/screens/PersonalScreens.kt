@@ -499,19 +499,19 @@ fun HelpScreen(onExit: () -> Unit, go: (Route) -> Unit) {
 // 15. RUTA CIUDADANA
 // =============================================================
 private val ROUTE_NAMES = mapOf(
-    1 to "Obtener constancia de posesión", 2 to "Pago de tasa", 3 to "Registrar solicitud",
+    1 to "Identificar el trámite", 2 to "Reunir documentos", 3 to "Consultar a la entidad",
     4 to "Seguimiento", 5 to "Resultado",
 )
 private val ROUTE_SUBS = mapOf(
-    1 to "Municipalidad de tu distrito", 2 to "Banco de la Nación", 3 to "COFOPRI",
-    4 to "En línea", 5 to "Te avisamos con KuskaAlert",
+    1 to "Formalización o inscripción", 2 to "Identidad y sustento", 3 to "Según el predio",
+    4 to "Canales oficiales", 5 to "Confirmar con la entidad",
 )
 private val ROUTE_EXPLAIN = mapOf(
-    1 to "Ve a la municipalidad de tu distrito con tu DNI y pide la constancia de posesión de tu terreno.",
-    2 to "Paga la tasa del trámite en el Banco de la Nación y guarda el voucher; lo necesitarás después.",
-    3 to "Presenta tu solicitud en COFOPRI con tu DNI, el croquis, la constancia y el voucher de pago.",
-    4 to "Revisa el estado de tu trámite en línea. KuskaGo te avisará si hay observaciones.",
-    5 to "Cuando la entidad responda, te avisaremos con KuskaAlert para que recojas tu resultado.",
+    1 to "Si tienes un título para inscribir, consulta a SUNARP. Para formalización urbana consulta a COFOPRI y para predios rurales a la autoridad agraria regional.",
+    2 to "Para el empadronamiento urbano reúne copia del DNI del titular y de su cónyuge o conviviente, si corresponde. Reúne pruebas de antigüedad, como contratos o recibos. Para otros casos pide la lista a la entidad competente.",
+    3 to "El empadronamiento de COFOPRI es gratuito. Confirma la fecha de visita a tu lote. Para trámites regionales o registrales, revisa el procedimiento y los derechos aplicables.",
+    4 to "Consulta el estado en los canales oficiales de la entidad con tu número de expediente, si lo tienes.",
+    5 to "Confirma el resultado y las instrucciones de entrega con la entidad que atendió tu caso.",
 )
 
 @Composable
@@ -537,7 +537,7 @@ fun CitizenRouteScreen(store: KuskaStore, onExit: () -> Unit, go: (Route) -> Uni
             Scroll {
                 when (view) {
                     "list" -> {
-                        Hint("Organizamos los pasos según tu necesidad, aunque involucren distintas entidades.")
+                        Hint("Ruta de terreno. El avance se marca manualmente y no confirma una inscripción.")
                         KProgress(done.size / 5f, Modifier.padding(bottom = 6.dp))
                         Text("${done.size} de 5 pasos completados", fontSize = 12.sp, color = K.Muted2, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
                         (1..5).forEach { n ->
@@ -576,7 +576,7 @@ fun CitizenRouteScreen(store: KuskaStore, onExit: () -> Unit, go: (Route) -> Uni
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             SecondaryButton(if (explain) "Ocultar explicación" else "Ver explicación", { explain = !explain })
-                            SecondaryButton("Subir documento", { go(Route.RequisitoDetail) })
+                            SecondaryButton("Mis documentos", { go(Route.Documents) })
                             SecondaryButton("Usar plantilla", { go(Route.Templates) })
                             SecondaryButton("Consultar entidad", onEntity)
                             if (isDone) {
@@ -899,10 +899,10 @@ fun SimpleFlowScreen(onExit: () -> Unit, go: (Route) -> Unit) {
     val titles = mapOf("search" to "Buscar trámite", "detail" to "Tu trámite", "req" to "Requisitos", "route" to "Tu ruta", "track" to "Seguimiento")
     val texts = mapOf(
         "search" to "Toca tu trámite: Registro de terreno.",
-        "detail" to "Vas 60 por ciento listo. Toca ver qué me falta.",
-        "req" to "Te falta la constancia de posesión.",
-        "route" to "Ve a tu municipalidad, pide la constancia, y súbela a KuskaGo.",
-        "track" to "Listo. Te avisamos por KuskaAlert.",
+        "detail" to "Toca ver requisitos para revisar la formalización de tu terreno.",
+        "req" to "Revisa las pruebas de posesión que tienes.",
+        "route" to "Reúne recibos o contratos y consulta a la entidad según el tipo de predio.",
+        "track" to "Consulta el estado con la entidad.",
     )
     fun back() { if (idx > 0) step = order[idx - 1] else onExit() }
     BackHandler(enabled = idx > 0) { back() }
@@ -935,19 +935,19 @@ fun SimpleFlowScreen(onExit: () -> Unit, go: (Route) -> Unit) {
                     "detail" -> {
                         Text("Registro de terreno", fontFamily = KFont.Title, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = K.Ink, modifier = Modifier.padding(bottom = 14.dp))
                         KCard(Modifier.fillMaxWidth().padding(bottom = 18.dp), background = K.GreenSoft, borderColor = K.GreenSoftBorder) {
-                            IconLabel(":thumbup: Vas 60% listo", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = K.Ink, modifier = Modifier.padding(bottom = 10.dp))
-                            KProgress(0.6f)
+                            IconLabel(":thumbup: Paso 2 de 5 de la guía", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = K.Ink, modifier = Modifier.padding(bottom = 10.dp))
+                            KProgress((idx + 1) / order.size.toFloat())
                         }
-                        BigButton("Ver qué me falta") { step = "req" }
+                        BigButton("Ver requisitos") { step = "req" }
                         ListenButton(if (speak.isSpeaking) ":stop: Detener explicación" else ":volumeup: Escuchar", say)
                     }
 
                     "req" -> {
-                        Text("Te falta esto:", fontFamily = KFont.Title, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = K.Ink, modifier = Modifier.padding(bottom = 16.dp))
+                        Text("Para formalizar tu terreno", fontFamily = KFont.Title, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = K.Ink, modifier = Modifier.padding(bottom = 16.dp))
                         KCard(Modifier.fillMaxWidth().padding(bottom = 14.dp), contentPadding = PaddingValues(18.dp)) {
                             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                                 KIcon(":historyedu:", size = 34.dp, tint = K.Green)
-                                Text("Constancia de posesión", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = K.Ink)
+                                Text("Pruebas de posesión", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = K.Ink)
                             }
                         }
                         BigButton("Ver cómo conseguirlo") { step = "route" }
@@ -957,9 +957,9 @@ fun SimpleFlowScreen(onExit: () -> Unit, go: (Route) -> Unit) {
                     "route" -> {
                         Text("Sigue estos pasos:", fontFamily = KFont.Title, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = K.Ink, modifier = Modifier.padding(bottom = 16.dp))
                         listOf(
-                            Triple(":check:", 2, "Ve a tu municipalidad"),
-                            Triple("2", 1, "Pide la constancia"),
-                            Triple("3", 0, "Súbela a KuskaGo"),
+                            Triple(":check:", 2, "Identifica el tipo de predio"),
+                            Triple("2", 1, "Reúne recibos o contratos"),
+                            Triple("3", 0, "Consulta a la entidad competente"),
                         ).forEach { (mark, state, text) ->
                             KCard(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -983,9 +983,9 @@ fun SimpleFlowScreen(onExit: () -> Unit, go: (Route) -> Unit) {
                                 Modifier.size(80.dp).clip(CircleShape).background(K.OkBg),
                                 contentAlignment = Alignment.Center,
                             ) { KIcon(":thumbup:", size = 42.dp, tint = K.SelvaText) }
-                            Text("¡Listo! Te avisamos", fontFamily = KFont.Title, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = K.Ink)
+                            Text("Seguimiento del trámite", fontFamily = KFont.Title, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = K.Ink)
                             Text(
-                                "Cuando tengas todo, te avisamos por KuskaAlert para el siguiente paso.",
+                                "Consulta el estado del trámite con la entidad competente.",
                                 fontSize = 15.sp, color = K.Label, textAlign = TextAlign.Center, lineHeight = 22.sp,
                             )
                         }

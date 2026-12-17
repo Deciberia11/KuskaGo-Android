@@ -1,0 +1,26 @@
+{
+  "id": "terreno",
+  "version": 1,
+  "texts": {
+    "terreno1": "Consulta en SUNARP el acto que vas a inscribir y la oficina registral del predio.",
+    "terreno2": "Identifica si existe partida registral y qué título sustenta la inscripción. Confirma los derechos registrales y el canal según el acto. Esta ficha no presenta el título.",
+    "terreno3": "Elige la ubicación del terreno para consultar la entidad y los requisitos que corresponden.",
+    "terreno4": "El supuesto elegido está excluido de la formalización individual de la Ley 31145. Consulta a la autoridad competente antes de tramitar o pagar.",
+    "terreno5": "Lleva la ubicación del predio y el sustento de su uso o tenencia para identificar la vía aplicable.",
+    "terreno6": "Consulta con la autoridad agraria regional si corresponde la Ley 31145. Se excluyen, entre otros, terrenos comunales, de vivienda, de uso público y áreas protegidas.",
+    "terreno7": "En predios rústicos estatales se exige destino íntegramente agropecuario y posesión pública, pacífica y continua iniciada hasta el 31/12/2020. Verifica las pruebas para acreditar esa fecha.",
+    "terreno8": "Para tierra eriaza estatal habilitada verifica uso íntegramente agropecuario y posesión iniciada hasta el 31/12/2020. La adjudicación directa exige pagar el valor arancelario.",
+    "terreno9": "Para prescripción de predio rústico particular verifica posesión directa, continua, pacífica y pública como propietario y explotación económica agropecuaria por al menos cinco años.",
+    "terreno10": "Confirma si el terreno es estatal o privado y si existen exclusiones antes de elegir la vía.",
+    "terreno11": "Consulta en el TUPA regional las pruebas de posesión y explotación, documentación catastral, planos, costos y canal aplicables.",
+    "terreno12": "Esta ficha sirve para la consulta. No acredita propiedad ni inicia la inscripción.",
+    "terreno13": "El empadronamiento de COFOPRI es gratuito. Confirma si hay una visita programada para tu lote urbano.",
+    "terreno14": "Prepara copia del DNI del titular.",
+    "terreno15": "Prepara copia del DNI del titular y de su cónyuge o conviviente, si corresponde.",
+    "terreno16": "Reúne documentos fechados que acrediten la antigüedad de tu posesión, como contratos o recibos de servicios. La constancia de posesión es una alternativa.",
+    "terreno17": "Atiende a la brigada identificada en el lote durante la visita.",
+    "terreno18": "Esta ficha organiza tus datos. No sustituye el empadronamiento ni otorga un título."
+  },
+  "routes": {},
+  "notes": {}
+}

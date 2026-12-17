@@ -21,11 +21,13 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         PasoRutaEntity::class,
         DatoUsuarioEntity::class,
         TramiteEntity::class,
+        RequisitosEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = false,
 )
 abstract class KuskaDatabase : RoomDatabase() {
+    abstract fun requisitosDao(): RequisitosDao
     abstract fun usuarioDao(): UsuarioDao
     abstract fun sesionDao(): SesionDao
     abstract fun preferenciasDao(): PreferenciasDao
@@ -62,6 +64,12 @@ abstract class KuskaDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS requisitos (tipo TEXT NOT NULL PRIMARY KEY, version INTEGER NOT NULL, contenido TEXT NOT NULL)")
+            }
+        }
+
         @Volatile
         private var INSTANCE: KuskaDatabase? = null
 
@@ -76,7 +84,7 @@ abstract class KuskaDatabase : RoomDatabase() {
                     // se permiten en el hilo principal para no reescribir todas las pantallas.
                     // En producción se usarían funciones suspend + corrutinas.
                     .allowMainThreadQueries()
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                     .build()
                     .also { INSTANCE = it }
             }

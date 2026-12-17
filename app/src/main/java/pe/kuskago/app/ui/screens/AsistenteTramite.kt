@@ -1,0 +1,256 @@
+package pe.kuskago.app.ui.screens
+
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import pe.kuskago.app.Route
+import pe.kuskago.app.data.KuskaStore
+import pe.kuskago.app.data.StoredDoc
+import pe.kuskago.app.ui.components.*
+import pe.kuskago.app.ui.theme.K
+import pe.kuskago.app.ui.theme.KFont
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+
+@Composable
+fun TramiteWizardScreen(type: String, store: KuskaStore, onExit: () -> Unit, go: (Route) -> Unit) {
+    key(type) {
+        if (type == "pension65") Pension65Form(store, onExit, go)
+        else AsistenteTramite(type, store, onExit, go)
+    }
+}
+
+@Composable
+internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit, ir: (Route) -> Unit, zona: String? = null) {
+    val contexto = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val ubigeo = remember {
+        contexto.assets.open("pension65_ubigeo.tsv").bufferedReader().useLines { UbigeoPension65(it) }
+    }
+    val municipios = remember(tipo) {
+        if (tipo == "constancia" || tipo == "licencia") {
+            contexto.assets.open("municipios.tsv").bufferedReader().useLines { leerMunicipios(it) }
+        } else emptyMap()
+    }
+    var campos by rememberSaveable { mutableStateOf(Bundle().apply {
+        val perfil = store.getPersonalData()
+        if (zona != null) putString("zona", zona)
+        guiaTramite(tipo, emptyMap()).grupos.flatMap { it.second }.forEach { campo ->
+            campo.clave?.let { clave -> putString(campo.id, perfil[clave].orEmpty()) }
+        }
+        if (tipo == "constancia" || tipo == "terreno") {
+            ubigeo.inicial(mapOf("distrito" to perfil["predio_distrito"].orEmpty())).forEach { (k,v) -> putString(k,v) }
+        }
+    }) }
+    val datos = campos.keySet().associateWith { campos.getString(it).orEmpty() }
+    var catalogo by remember(tipo) { mutableStateOf<CatalogoGuia?>(null) }
+    LaunchedEffect(tipo) {
+        cargarGuia(contexto, tipo) { catalogo = it }
+    }
+    val original = guiaTramite(tipo, datos, municipios)
+
+    var paso by rememberSaveable { mutableIntStateOf(0) }
+    var error by remember { mutableStateOf("") }
+    var validar by remember { mutableStateOf(false) }
+    var guardando by remember { mutableStateOf(false) }
+    var uriGuardada by rememberSaveable { mutableStateOf("") }
+    var recordar by rememberSaveable { mutableStateOf(false) }
+    var confirmado by remember { mutableStateOf(false) }
+    val revision = paso == original.grupos.size
+    // Mantener los mismos pasos en la vista previa y en el PDF.
+    val alRevisar = remember(revision) { catalogo }
+    val guia = (if (revision) alRevisar else catalogo)?.aplicar(original, datos) ?: original
+    val nombre = rememberSaveable(guia.documento) {
+        guia.documento + " - " + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS")) + ".pdf"
+    }
+    val fecha = rememberSaveable { LocalDate.now().format(fechaTramite) }
+    val secciones = if (revision) guia.secciones(datos, fecha) else emptyList()
+
+    fun cambiar(id: String, valor: String) {
+        if (datos[id] == valor) return
+        error = ""
+        campos = Bundle(campos).apply {
+            if (id == "departamento") remove("provincia")
+            if (id == "departamento" || id == "provincia") remove("distrito")
+            if (id == "edad") {
+                remove("documento")
+                remove("civil")
+                remove("vigencia")
+            }
+            if (id == "acta") {
+                remove("numeroActa")
+                remove("fechaActa")
+                remove("firmas")
+            }
+            if (tipo == "constancia" && id in setOf("departamento", "provincia", "distrito", "direccion")) {
+                listOf("pago", "recibo", "fechaPago", "acta", "numeroActa", "fechaActa", "firmas", "plano").forEach { remove(it) }
+            }
+            if (tipo == "licencia" && id in setOf("departamento", "provincia", "distrito", "direccion")) {
+                listOf("riesgo", "zonificacion", "planosPrevios", "croquis", "aforo", "electricidad", "tierra", "seguridad",
+                    "incendios", "declaracion", "monumento").forEach { remove(it) }
+            }
+            if (id == "titular") {
+                listOf("poder", "partida", "asiento", "representante", "docRep", "ceRep", "dniRepresentante").forEach { remove(it) }
+            }
+            putString(id, valor)
+            if (guia.grupos.any { grupo -> grupo.second.any { it.id == id && it.opciones != null } }) {
+                val nuevos = keySet().associateWith { getString(it).orEmpty() }
+                val visibles = guiaTramite(tipo, nuevos).grupos.flatMap { it.second }.map { it.id }.toSet()
+                (keySet() - visibles).forEach { remove(it) }
+            }
+        }
+    }
+    fun mover(destino: Int) {
+        paso = destino
+        confirmado = false
+        validar = false
+        error = ""
+    }
+    fun volver() {
+        if (guardando) return
+        if (paso == 0 || uriGuardada.isNotEmpty()) salir() else mover(paso - 1)
+    }
+    BackHandler { volver() }
+    val guardar = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
+        if (uri != null) {
+            guardando = true
+            scope.launch {
+                try {
+                    withContext(Dispatchers.IO) {
+                        val pdf = guia.pdf(secciones)
+                        checkNotNull(contexto.contentResolver.openOutputStream(uri, "wt")).use { it.write(pdf) }
+                    }
+                    uriGuardada = uri.toString()
+                    contexto.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    store.addDoc(StoredDoc(nombre, "${guia.entidad} · $fecha", ":receiptlong:", uri = uriGuardada))
+                    store.addTramite(tipo, guia.titulo, guia.entidad, nombre)
+                    if (recordar) {
+                        val recordarDatos = guia.grupos.flatMap { it.second }.mapNotNull { campo ->
+                            campo.clave?.takeIf { it != "dni" && it != "nombre" }?.let { it to datos[campo.id].orEmpty() }
+                        }.toMap()
+                        store.savePersonalData(recordarDatos)
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    error = if (uriGuardada.isEmpty()) "No se pudo guardar el PDF. Prueba otra ubicación."
+                        else "PDF guardado. No se pudo completar el registro local."
+                } finally {
+                    guardando = false
+                }
+            }
+        }
+    }
+    Screen {
+        TopBar(onBack = ::volver, title = guia.titulo)
+        key(paso, uriGuardada) {
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Chip(guia.entidad, K.SkyBg, K.SkyText)
+                if (uriGuardada.isNotEmpty()) {
+                    Text("PDF guardado", fontFamily = KFont.Title, fontSize = 19.sp, color = K.Ink, fontWeight = FontWeight.ExtraBold)
+                    Text("Todavía no has presentado el trámite.", color = K.Muted, fontSize = 13.5.sp)
+                    PrimaryButton("Abrir PDF para imprimir", { contexto.openUri(uriGuardada) })
+                    SecondaryButton("Ver en Mis trámites", { ir(Route.MyTramites) })
+                    Orientacion(guia)
+                } else if (!revision) {
+                    val (titulo, preguntas) = guia.grupos[paso]
+                    KProgress(paso.toFloat() / guia.grupos.size)
+                    Text("Paso ${paso + 1} de ${guia.grupos.size}", fontSize = 12.sp, color = K.Muted2, fontWeight = FontWeight.Bold)
+                    Text(titulo, fontFamily = KFont.Title, fontSize = 19.sp, color = K.Ink, fontWeight = FontWeight.ExtraBold)
+                    if (paso == 0 || (tipo == "licencia" && paso == 1) ||
+                        (tipo in setOf("licencia", "terreno", "constancia") && paso == guia.grupos.lastIndex)) Orientacion(guia)
+                    for (campo in preguntas) key(campo.id) {
+                        val id = campo.id
+                        val valor = datos[id].orEmpty()
+                        val dep = datos["departamento"].orEmpty()
+                        val opciones = when (id) {
+                            "departamento" -> ubigeo.departamentos
+                            "provincia" -> ubigeo.provincias(dep)
+                            "distrito" -> ubigeo.distritos(dep, datos["provincia"].orEmpty())
+                            else -> campo.opciones
+                        }
+                        Column {
+                            FieldLabel(campo.titulo, if (campo.opcional) "Opcional" else null)
+                            when {
+                                opciones != null -> SelectorTramite(campo.titulo, valor, opciones) { cambiar(id, it) }
+                                campo.fecha -> FechaTramite(valor) { cambiar(id, it) }
+                                else -> KTextField(valor, { nuevo ->
+                                    if (campo.digitos > 0) {
+                                        val numeros = nuevo.filter { it in '0'..'9' }
+                                        if (numeros.length <= campo.digitos) cambiar(id, numeros)
+                                    } else if (nuevo.length <= 180) cambiar(id, nuevo)
+                                }, campo.titulo, keyboardType = if (campo.digitos > 0) KeyboardType.Number else KeyboardType.Text)
+                            }
+                            if (validar) campo.error(valor, LocalDate.now())?.let { Text(it, fontSize = 13.sp, color = K.ErrorTitle) }
+                            if (id == "direccion" || id == "domicilio") {
+                                UseMyLocationButton(onResult = { g -> cambiar(id, (g.address ?: g.full).take(180)) })
+                                if (id == "domicilio") ScanDniCard(onResult = { d ->
+                                    listOfNotNull(d.address, d.district).joinToString(", ").takeIf { it.isNotBlank() }?.let { cambiar(id,it.take(180)) }
+                                })
+                            }
+                        }
+                    }
+                    PrimaryButton(if (paso == guia.grupos.lastIndex) "Revisar documento" else "Siguiente", {
+                        validar = true
+                        if (preguntas.all { it.error(datos[it.id].orEmpty(), LocalDate.now()) == null }) mover(paso + 1)
+                    })
+                } else {
+                    if (guia.solicitud || tipo == "licencia" || tipo == "dni") Orientacion(guia)
+                    KCard(Modifier.fillMaxWidth()) {
+                        Text(guia.documento, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = K.Ink)
+                        secciones.forEach { parte ->
+                            if (parte.titulo.isNotBlank()) Text(parte.titulo, fontWeight = FontWeight.Bold, color = K.Ink,
+                                fontSize = 14.sp, modifier = Modifier.padding(top = 12.dp))
+                            Text(parte.texto, color = K.Ink, fontSize = 13.sp, lineHeight = 20.sp)
+                        }
+                    }
+                    CheckboxCard(confirmado, { confirmado = !confirmado }, enabled = !guardando) {
+                        Text("Revisé los datos y las indicaciones.", color = K.Ink, fontSize = 14.sp)
+                    }
+                    if (guia.grupos.any { grupo -> grupo.second.any { it.clave != null && it.clave !in listOf("nombre","dni") } }) {
+                        CheckboxCard(recordar, { recordar = !recordar }, enabled = !guardando) {
+                            Text("Recordar datos del inmueble o negocio en este dispositivo (opcional).", color = K.Ink, fontSize = 14.sp)
+                        }
+                    }
+                    PrimaryButton(if (guardando) "Guardando…" else "Guardar PDF", { error = ""; guardar.launch(nombre) },
+                        enabled = confirmado && !guardando)
+                    if (!guardando) SecondaryButton("Corregir datos", { mover(0) })
+                }
+                if (error.isNotBlank()) Text(error, color = K.ErrorTitle, fontSize = 13.sp)
+                Spacer(Modifier.height(10.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun Orientacion(guia: Guia) {
+    val contexto = LocalContext.current
+    var ver by rememberSaveable { mutableStateOf(false) }
+    KCard(Modifier.fillMaxWidth(), background = K.SkyBg, borderColor = K.SkyBorder) {
+        Text(guia.indicaciones.first(), fontSize = 14.sp, color = K.Ink)
+        GhostButton(if (ver) "Ocultar requisitos" else "Ver requisitos", { ver = !ver })
+        if (ver) guia.indicaciones.drop(1).forEach { Text("• $it", fontSize = 13.5.sp, color = K.Ink, modifier = Modifier.padding(bottom = 6.dp)) }
+        guia.enlaces.forEach { (etiqueta, url) -> GhostButton(etiqueta, { contexto.openUrl(url) }) }
+    }
+}

@@ -477,6 +477,20 @@ class KuskaStore(context: Context) {
 
         /** Nombre visible de cada dato que la app recuerda. */
         val PERSONAL_LABELS = mapOf(
+            "pension65_nombre" to "Pensión 65 · Nombres y apellidos",
+            "pension65_nacimiento" to "Pensión 65 · Fecha de nacimiento",
+            "pension65_departamento" to "Pensión 65 · Departamento",
+            "pension65_provincia" to "Pensión 65 · Provincia",
+            "pension65_distrito" to "Pensión 65 · Distrito",
+            "pension65_centro" to "Pensión 65 · Centro poblado",
+            "pension65_caserio" to "Pensión 65 · Caserío o anexo",
+            "pension65_tipo" to "Pensión 65 · Tipo de vía",
+            "pension65_via" to "Pensión 65 · Nombre de vía",
+            "pension65_puerta" to "Pensión 65 · Número de puerta",
+            "pension65_interior" to "Pensión 65 · Interior",
+            "pension65_urbanizacion" to "Pensión 65 · Urbanización",
+            "pension65_manzana" to "Pensión 65 · Manzana y lote",
+            "pension65_referencia" to "Pensión 65 · Referencia",
             "nombre" to "Nombre completo",
             "dni" to "DNI",
             "celular" to "Celular",

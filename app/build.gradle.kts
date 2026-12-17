@@ -29,6 +29,9 @@ android {
             if (f.exists()) f.inputStream().use { load(it) }
         }
         buildConfigField("String", "GEMINI_API_KEY", quotedConfig(localProps.getProperty("GEMINI_API_KEY", "").trim()))
+        buildConfigField("String", "PENSION65_URL", quotedConfig(localProps.getProperty(
+            "PENSION65_URL", "https://kuskago-requisitos.pages.dev/pension65.json"
+        ).trim()))
         buildConfigField("String", "GEMINI_MODEL", quotedConfig(localProps.getProperty("GEMINI_MODEL", "gemini-3.8-flash").trim()))
 
         // IA local con Ollama (gratis, corre en tu PC). Valores por defecto; se pueden cambiar dentro de la app.

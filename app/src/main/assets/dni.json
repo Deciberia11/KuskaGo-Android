@@ -1,0 +1,21 @@
+{
+  "id": "dni",
+  "version": 1,
+  "texts": {
+    "dni1": "Desde los 17 años, solicita presencialmente el cambio al DNI de adulto en RENIEC para actualizar foto y huellas.",
+    "dni2": "Corresponde renovar el DNI. Si cambias de domicilio, lleva un recibo original de servicio público o tributo municipal de hasta seis meses de antigüedad. Verifica en RENIEC los documentos para los demás cambios.",
+    "dni3": "El menor debe acudir con su padre, madre o tutor. Lleva el documento que acredite el vínculo y, si corresponde pagar, el comprobante con el DNI del menor. Para menores de ocho meses lleva una foto reciente tamaño pasaporte, a color y con fondo blanco.",
+    "dni4": "Verifica la fecha de caducidad antes de pagar. Si figura «No caduca», elige esa opción cuando esté disponible.",
+    "dni5": "Verifica o rectifica tu estado civil en RENIEC antes de solicitar el duplicado.",
+    "dni6": "El duplicado conserva tus datos. Inicia el trámite en RENIEC.",
+    "dni7": "Acude presencialmente con el padre o la madre declarante.",
+    "dni8": "RENIEC recomienda denunciar el robo. La denuncia es opcional para el duplicado.",
+    "dni9": "Para personas con discapacidad el duplicado es presencial y gratuito.",
+    "dni10": "Consulta el pase a DNI electrónico por web o en un centro RENIEC o MAC.",
+    "dni11": "Puedes usar la web, un Agente RENIEC o la atención presencial.",
+    "dni12": "Verifica el importe vigente en RENIEC y conserva el comprobante de pago.",
+    "dni13": "Si tienes discapacidad, el duplicado es presencial y gratuito. En los demás casos verifica el importe en RENIEC."
+  },
+  "routes": {},
+  "notes": {}
+}

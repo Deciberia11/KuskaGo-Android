@@ -1,6 +1,8 @@
 package pe.kuskago.app.ui.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.ui.platform.LocalContext
+import pe.kuskago.app.ui.components.openUri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.size
@@ -70,8 +72,18 @@ private fun dateLabel(ms: Long): String =
 
 /** Qué debe hacer la persona ahora, según el estado. */
 private fun nextStep(t: MyTramite): String = when (t.status) {
-    KuskaStore.STATUS_GENERATED -> "Imprime tu documento, fírmalo y preséntalo en ${t.entity}."
-    KuskaStore.STATUS_SUBMITTED -> "Espera la respuesta de ${t.entity}. Te avisaremos por KuskaAlert."
+    KuskaStore.STATUS_GENERATED -> when (t.type) {
+        "pension65" -> PASOS_PENSION65
+        "constancia" -> "Revisa los anexos del TUPA local, firma la solicitud y preséntala en tu municipalidad."
+        "dni" -> "Usa el canal de RENIEC que te corresponda. La guía no inicia el trámite."
+        "herencia" -> "Consulta la ficha con la notaría o el juzgado. Después corresponde la inscripción en SUNARP."
+        "terreno" -> "Consulta con ${t.entity} los documentos de tu predio. La ficha no acredita la propiedad."
+        "licencia" -> "Verifica el riesgo con tu municipalidad y presenta los formatos oficiales y anexos."
+        else -> "Confirma con ${t.entity} los pasos para presentar el trámite."
+    }
+    KuskaStore.STATUS_SUBMITTED -> if (t.type == "pension65")
+        "Consulta el estado en Pensión 65. Cuando recibas una respuesta, regístrala aquí."
+        else "Consulta el estado con ${t.entity}. Registra aquí la respuesta cuando la recibas."
     KuskaStore.STATUS_DONE -> "¡Trámite terminado! Guarda tu constancia en Mis documentos."
     else -> "Te faltan requisitos. Revísalos antes de viajar."
 }
@@ -164,7 +176,8 @@ fun MyTramitesScreen(
                     SectionLabel("Etapas", Modifier.padding(bottom = 6.dp))
                     val stages = listOf(
                         "Documento generado" to (open.status != KuskaStore.STATUS_IN_PROGRESS),
-                        "Presentado en ${open.entity}" to (open.status == KuskaStore.STATUS_SUBMITTED || open.status == KuskaStore.STATUS_DONE),
+                        (if (open.type == "pension65") "Solicitud presentada" else "Presentado en ${open.entity}") to
+                            (open.status == KuskaStore.STATUS_SUBMITTED || open.status == KuskaStore.STATUS_DONE),
                         "Trámite finalizado" to (open.status == KuskaStore.STATUS_DONE),
                     )
                     val currentIdx = stages.indexOfFirst { !it.second }
@@ -191,9 +204,13 @@ fun MyTramitesScreen(
                             else -> {}
                         }
                         if (open.documentName.isNotBlank()) {
-                            SecondaryButton(":description: Ver mi documento", { go(Route.Documents) })
+                            val context = LocalContext.current
+                            SecondaryButton(":description: Ver mi documento", {
+                                val uri = store.getDocs().singleOrNull { it.name == open.documentName }?.uri
+                                if (uri.isNullOrBlank()) go(Route.Documents) else context.openUri(uri)
+                            })
                         }
-                        if (open.type == "terreno" || open.type == "constancia") {
+                        if (open.type == "terreno" && open.status == KuskaStore.STATUS_IN_PROGRESS) {
                             SecondaryButton(":explore: Ver Ruta Ciudadana", { go(Route.CitizenRoute) })
                         }
                         if (open.status != KuskaStore.STATUS_IN_PROGRESS) {

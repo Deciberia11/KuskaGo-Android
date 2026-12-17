@@ -1,0 +1,370 @@
+{
+  "id": "licencia",
+  "version": 2,
+  "texts": {
+    "licencia1": "Para una licencia nueva, completa y firma la declaración jurada de Villa El Salvador (páginas 20 y 21). Esta ficha ayuda a llenarla.",
+    "licencia2": "Presenta la solicitud con carácter de declaración jurada en el formato de tu municipio. Esta ficha ayuda a prepararla.",
+    "licencia3": "Indica RUC y DNI o carné de extranjería del titular natural y del representante si lo hay. Confirma compatibilidad de uso, riesgo, tasa y canal con la municipalidad.",
+    "licencia4": "Verifica zonificación y compatibilidad de uso. Dibuja el croquis en el formato. Deja el CIIU, el giro oficial y la sección VI para la municipalidad.",
+    "licencia5": "En la sección V marca solo lo que corresponda. Revisa la declaración y firma a mano.",
+    "licencia6": "Declara que el poder del representante está vigente e indica la partida y el asiento de SUNARP.",
+    "licencia7": "Adjunta carta poder simple firmada por el titular con su número de documento de identidad.",
+    "licencia8": "Verifica la representación mediante carta poder simple o declaración de poder inscrito, según corresponda.",
+    "licencia9": "ITSE posterior. Prepara la declaración de seguridad del establecimiento.",
+    "licencia10": "ITSE previa. Adjunta copias simples del certificado vigente de puesta a tierra, plan de seguridad y memoria o protocolos de equipos contra incendios. Incluye firmas técnicas cuando correspondan.",
+    "licencia11": "Según tus respuestas, aplica la excepción del art. 25.2 para volver a presentar croquis y planos. Identifica el expediente anterior ante el municipio.",
+    "licencia12": "Prepara croquis, plano de distribución y aforo, plano de tableros, diagrama unifilar y cuadro de cargas. Revisa la excepción del art. 25.2 si el municipio ya los recibió.",
+    "licencia13": "Solicita la clasificación antes de elegir los anexos de la inspección de seguridad (ITSE).",
+    "licencia14": "Declara que cuentas con la autorización sectorial previa para tu actividad.",
+    "licencia15": "Confirma si tu actividad requiere autorización sectorial antes de solicitar la licencia.",
+    "licencia16": "Para servicios de salud declara que tienes título profesional vigente y habilitación del colegio profesional correspondiente.",
+    "licencia17": "Presenta una declaración jurada de conservación de la estructura física del monumento.",
+    "licencia18": "Confirma si el local está declarado monumento del Patrimonio Cultural de la Nación.",
+    "licencia19": "Verifica si la autorización de anuncio se tramita junto con la licencia o por separado.",
+    "licencia20": "Si el local ya tiene licencia, verifica si la actividad simultánea o adicional está permitida con una declaración del titular y sin una nueva licencia.",
+    "licencia21": "Confirma si la licencia será corporativa o individual por puesto. Con licencia corporativa corresponde ITSE posterior para cada módulo, puesto o stand."
+  },
+  "routes": {
+    "11043": [
+      "20844",
+      "Lima/Lima/San Bartolo",
+      "Municipalidad Distrital de San Bartolo"
+    ],
+    "13161": [
+      "20844",
+      "Áncash/Yungay/Yungay",
+      "Municipalidad Provincial de Yungay"
+    ],
+    "13287": [
+      "20844",
+      "Lima/Barranca/Barranca",
+      "Municipalidad Provincial de Barranca"
+    ],
+    "13598": [
+      "20844",
+      "Junín/Huancayo/Huancayo",
+      "Municipalidad Provincial de Huancayo"
+    ],
+    "14317": [
+      "20844",
+      "Lima/Lima/Jesus Maria",
+      "Municipalidad Distrital de Jesús María"
+    ],
+    "21165": [
+      "20844",
+      "Lima/Lima/Lince",
+      "Municipalidad Distrital de Lince"
+    ],
+    "21178": [
+      "20844",
+      "Junín/Huancayo/Chilca",
+      "Municipalidad Distrital de Chilca - Huancayo"
+    ],
+    "21198": [
+      "20844",
+      "Lima/Lima/Los Olivos",
+      "Municipalidad Distrital de Los Olivos"
+    ],
+    "21281": [
+      "20844",
+      "Lima/Lima/Independencia",
+      "Municipalidad Distrital de Independencia - Lima"
+    ],
+    "21332": [
+      "20844",
+      "Cajamarca/Cajamarca/Cajamarca",
+      "Municipalidad Provincial de Cajamarca"
+    ],
+    "21405": [
+      "20844",
+      "Arequipa/Islay/Mollendo",
+      "Municipalidad Provincial de Islay"
+    ],
+    "21664": [
+      "20844",
+      "Lima/Lima/Ancon",
+      "Municipalidad Distrital de Ancon"
+    ],
+    "23676": [
+      "20844",
+      "Huancavelica/Tayacaja/Colcabamba",
+      "Municipalidad Distrital de Colcabamba - Huancavelica"
+    ],
+    "23754": [
+      "20844",
+      "San Martín/Lamas/Lamas",
+      "Municipalidad Provincial de Lamas"
+    ],
+    "23872": [
+      "20844",
+      "San Martín/El Dorado/San Jose de Sisa",
+      "Municipalidad Provincial de El Dorado"
+    ],
+    "23934": [
+      "20844",
+      "Lima/Lima/La Victoria",
+      "Municipalidad Distrital de La Victoria - Lima"
+    ],
+    "24026": [
+      "20844",
+      "Huancavelica/Tayacaja/Pampas",
+      "Municipalidad Provincial de Tayacaja"
+    ],
+    "27588": [
+      "20844",
+      "Apurímac/Aymaraes/Chalhuanca",
+      "Municipalidad Provincial de Aymaraes"
+    ],
+    "32745": [
+      "20844",
+      "Lima/Lima/Magdalena del Mar",
+      "Municipalidad Distrital de Magdalena del Mar"
+    ],
+    "52252": [
+      "20844",
+      "Cajamarca/Cajabamba/Cachachi",
+      "Municipalidad Distrital de Cachachi"
+    ],
+    "56888": [
+      "20844",
+      "Lima/Lima/Santa Anita",
+      "Municipalidad Distrital de Santa Anita"
+    ],
+    "67105": [
+      "20844",
+      "Piura/Paita/Tamarindo",
+      "Municipalidad Distrital de Tamarindo"
+    ],
+    "78536": [
+      "20844",
+      "Cusco/Cusco/San Jeronimo",
+      "Municipalidad Distrital de San Jerónimo - Cusco"
+    ],
+    "103555": [
+      "20844",
+      "Lima/Lima/San Juan de Lurigancho",
+      "Municipalidad Distrital de San Juan de Lurigancho"
+    ],
+    "117511": [
+      "20844",
+      "Ayacucho/Huamanga/Ayacucho",
+      "Municipalidad Provincial de Huamanga"
+    ],
+    "34488": [
+      "20844",
+      "Lima/Lima/Chorrillos",
+      "Municipalidad Distrital de Chorrillos"
+    ],
+    "58570": [
+      "20844",
+      "Lima/Lima/Pueblo Libre",
+      "Municipalidad Distrital de Pueblo Libre - Lima"
+    ],
+    "62037": [
+      "20844",
+      "San Martín/San Martin/Huimbayoc",
+      "Municipalidad Distrital de Huimbayoc"
+    ],
+    "22602": [
+      "20844",
+      "Arequipa/Arequipa/Alto Selva Alegre",
+      "Municipalidad Distrital de Alto Selva Alegre"
+    ],
+    "23616": [
+      "20844",
+      "Lima/Cañete/Imperial",
+      "Municipalidad Distrital de Imperial"
+    ],
+    "64337": [
+      "20844",
+      "Junín/Chupaca/Yanacancha",
+      "Municipalidad Distrital de Yanacancha - Junín"
+    ],
+    "24123": [
+      "20844",
+      "Cusco/Calca/Calca",
+      "Municipalidad Provincial de Calca"
+    ],
+    "24273": [
+      "20844",
+      "Arequipa/Islay/Cocachacra",
+      "Municipalidad Distrital de Cocachacra"
+    ],
+    "25781": [
+      "20844",
+      "Lima/Cañete/San Vicente de Cañete",
+      "Municipalidad Provincial de Cañete"
+    ],
+    "38532": [
+      "20844",
+      "Callao/Callao/Carmen de la Legua Reynoso",
+      "Municipalidad Distrital de Carmen de La Legua Reynoso"
+    ],
+    "40603": [
+      "20844",
+      "Lima/Lima/San Borja",
+      "Municipalidad Distrital de San Borja"
+    ],
+    "44824": [
+      "20844",
+      "Junín/Satipo/Pangoa",
+      "Municipalidad Distrital de Pangoa"
+    ],
+    "48544": [
+      "20844",
+      "Lambayeque/Chiclayo/Chiclayo",
+      "Municipalidad Provincial de Chiclayo"
+    ],
+    "52476": [
+      "20844",
+      "Junín/Chanchamayo/Perene",
+      "Municipalidad Distrital de Perene"
+    ],
+    "7482": [
+      "20866",
+      "Lima/Lima/La Victoria",
+      "Municipalidad Distrital de La Victoria - Lima"
+    ],
+    "11044": [
+      "20866",
+      "Lima/Lima/San Bartolo",
+      "Municipalidad Distrital de San Bartolo"
+    ],
+    "11533": [
+      "20866",
+      "San Martín/Lamas/Lamas",
+      "Municipalidad Provincial de Lamas"
+    ],
+    "13288": [
+      "20866",
+      "Lima/Barranca/Barranca",
+      "Municipalidad Provincial de Barranca"
+    ],
+    "13605": [
+      "20866",
+      "Junín/Huancayo/Huancayo",
+      "Municipalidad Provincial de Huancayo"
+    ],
+    "17423": [
+      "20866",
+      "Huancavelica/Tayacaja/Pampas",
+      "Municipalidad Provincial de Tayacaja"
+    ],
+    "21168": [
+      "20866",
+      "Lima/Lima/Lince",
+      "Municipalidad Distrital de Lince"
+    ],
+    "21184": [
+      "20866",
+      "Junín/Huancayo/Chilca",
+      "Municipalidad Distrital de Chilca - Huancayo"
+    ],
+    "21199": [
+      "20866",
+      "Lima/Lima/Los Olivos",
+      "Municipalidad Distrital de Los Olivos"
+    ],
+    "15358": [
+      "20866",
+      "Huancavelica/Tayacaja/Colcabamba",
+      "Municipalidad Distrital de Colcabamba - Huancavelica"
+    ],
+    "23795": [
+      "20866",
+      "Lima/Lima/Ancon",
+      "Municipalidad Distrital de Ancon"
+    ],
+    "9594": [
+      "20866",
+      "San Martín/El Dorado/San Jose de Sisa",
+      "Municipalidad Provincial de El Dorado"
+    ],
+    "27689": [
+      "20866",
+      "Apurímac/Aymaraes/Chalhuanca",
+      "Municipalidad Provincial de Aymaraes"
+    ],
+    "29300": [
+      "20866",
+      "Cajamarca/Cajamarca/Cajamarca",
+      "Municipalidad Provincial de Cajamarca"
+    ],
+    "34489": [
+      "20866",
+      "Lima/Lima/Chorrillos",
+      "Municipalidad Distrital de Chorrillos"
+    ],
+    "56897": [
+      "20866",
+      "Lima/Lima/Santa Anita",
+      "Municipalidad Distrital de Santa Anita"
+    ],
+    "58605": [
+      "20866",
+      "Lima/Lima/Pueblo Libre",
+      "Municipalidad Distrital de Pueblo Libre - Lima"
+    ],
+    "77194": [
+      "20866",
+      "Cusco/Calca/Pisac",
+      "Municipalidad Distrital de Pisac"
+    ],
+    "85798": [
+      "20866",
+      "Lima/Lima/Magdalena del Mar",
+      "Municipalidad Distrital de Magdalena del Mar"
+    ],
+    "103556": [
+      "20866",
+      "Lima/Lima/San Juan de Lurigancho",
+      "Municipalidad Distrital de San Juan de Lurigancho"
+    ],
+    "23844": [
+      "20866",
+      "Áncash/Yungay/Yungay",
+      "Municipalidad Provincial de Yungay"
+    ],
+    "24128": [
+      "20866",
+      "Cusco/Calca/Calca",
+      "Municipalidad Provincial de Calca"
+    ],
+    "25784": [
+      "20866",
+      "Lima/Cañete/San Vicente de Cañete",
+      "Municipalidad Provincial de Cañete"
+    ],
+    "38540": [
+      "20866",
+      "Callao/Callao/Carmen de la Legua Reynoso",
+      "Municipalidad Distrital de Carmen de La Legua Reynoso"
+    ],
+    "44909": [
+      "20866",
+      "Junín/Satipo/Pangoa",
+      "Municipalidad Distrital de Pangoa"
+    ],
+    "48546": [
+      "20866",
+      "Lambayeque/Chiclayo/Chiclayo",
+      "Municipalidad Provincial de Chiclayo"
+    ],
+    "54379": [
+      "20866",
+      "Junín/Chanchamayo/Perene",
+      "Municipalidad Distrital de Perene"
+    ],
+    "58834": [
+      "20866",
+      "San Martín/San Martin/Huimbayoc",
+      "Municipalidad Distrital de Huimbayoc"
+    ],
+    "100909": [
+      "20844",
+      "La Libertad/Trujillo/La Esperanza",
+      "Municipalidad Distrital de La Esperanza"
+    ]
+  },
+  "notes": {}
+}

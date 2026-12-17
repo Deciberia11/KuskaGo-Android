@@ -1,0 +1,144 @@
+{
+  "id": "constancia",
+  "version": 2,
+  "texts": {
+    "constancia1": "Para servicios básicos, presenta una solicitud firmada con nombre, dirección y número de DNI. La constancia no acredita propiedad.",
+    "constancia2": "Adjunta un plano simple de ubicación y el acta de verificación municipal o el acta policial de posesión. Todos los colindantes deben firmar el acta.",
+    "constancia3": "El TUPA de Villa El Salvador (PA149767FB) indica consignar número y fecha del recibo y del acta. Confirma la tasa antes de pagar.",
+    "constancia4": "Consulta en el TUPA local el canal de presentación, si hay tasa y cómo tramitar la verificación. Consigna el pago solo si corresponde.",
+    "constancia5": "Comprueba si existen restricciones por riesgo, áreas protegidas, patrimonio o reservas públicas. La constancia rige hasta instalar los servicios."
+  },
+  "routes": {
+    "8492": [
+      "22203",
+      "Lima/Lima/San Bartolo",
+      "Municipalidad Distrital de San Bartolo"
+    ],
+    "10769": [
+      "22203",
+      "Arequipa/Islay/Dean Valdivia",
+      "Municipalidad Distrital de Dean Valdivia"
+    ],
+    "12906": [
+      "22203",
+      "Arequipa/Islay/Mollendo",
+      "Municipalidad Provincial de Islay"
+    ],
+    "13080": [
+      "22203",
+      "San Martín/Lamas/Lamas",
+      "Municipalidad Provincial de Lamas"
+    ],
+    "13207": [
+      "22203",
+      "Pasco/Pasco/Chaupimarca",
+      "Municipalidad Provincial de Pasco"
+    ],
+    "14466": [
+      "22203",
+      "San Martín/El Dorado/San Jose de Sisa",
+      "Municipalidad Provincial de El Dorado"
+    ],
+    "14618": [
+      "22203",
+      "Piura/Morropon/Morropon",
+      "Municipalidad Distrital de Morropón"
+    ],
+    "14649": [
+      "22203",
+      "Pasco/Pasco/Ticlacayan",
+      "Municipalidad Distrital de Ticlacayan"
+    ],
+    "14786": [
+      "22203",
+      "Lima/Huarochiri/San Antonio",
+      "Municipalidad Distrital de San Antonio - Huarochirí"
+    ],
+    "15612": [
+      "22203",
+      "Lima/Lima/Lurigancho",
+      "Municipalidad Distrital de Lurigancho"
+    ],
+    "15852": [
+      "22203",
+      "Huánuco/Leoncio Prado/Mariano Damaso Beraun",
+      "Municipalidad Distrital de Mariano Dámaso Beraún"
+    ],
+    "17231": [
+      "22203",
+      "Pasco/Daniel Alcides Carrión/Yanahuanca",
+      "Municipalidad Provincial de Daniel Alcides Carrión"
+    ],
+    "7546": [
+      "22203",
+      "Lima/Lima/La Victoria",
+      "Municipalidad Distrital de La Victoria - Lima"
+    ],
+    "27691": [
+      "22203",
+      "Cusco/Anta/Anta",
+      "Municipalidad Provincial de Anta"
+    ],
+    "30027": [
+      "22203",
+      "Lima/Cañete/San Antonio",
+      "Municipalidad Distrital de San Antonio - Cañete"
+    ],
+    "35142": [
+      "22203",
+      "Lambayeque/Lambayeque/Mochumi",
+      "Municipalidad Distrital de Mochumí"
+    ],
+    "40261": [
+      "22203",
+      "Piura/Sullana/Querecotillo",
+      "Municipalidad Distrital de Querecotillo"
+    ],
+    "44764": [
+      "22203",
+      "Piura/Paita/Tamarindo",
+      "Municipalidad Distrital de Tamarindo"
+    ],
+    "43635": [
+      "22203",
+      "Lima/Huaral/Aucallama",
+      "Municipalidad Distrital de Aucallama"
+    ],
+    "67140": [
+      "22203",
+      "Lima/Barranca/Supe",
+      "Municipalidad Distrital de Supe"
+    ],
+    "82936": [
+      "22203",
+      "Ica/Chincha/Sunampe",
+      "Municipalidad Distrital de Sunampe"
+    ],
+    "89821": [
+      "22203",
+      "Tacna/Tacna/Pocollay",
+      "Municipalidad Distrital de Pocollay"
+    ],
+    "22425": [
+      "22203",
+      "Cajamarca/Celendin/Celendin",
+      "Municipalidad Provincial de Celendín"
+    ],
+    "23966": [
+      "22203",
+      "Cusco/Calca/Calca",
+      "Municipalidad Provincial de Calca"
+    ],
+    "25737": [
+      "22203",
+      "Arequipa/Islay/Cocachacra",
+      "Municipalidad Distrital de Cocachacra"
+    ],
+    "45699": [
+      "22203",
+      "Ica/Ica/Pueblo Nuevo",
+      "Municipalidad Distrital de Pueblo Nuevo - Ica"
+    ]
+  },
+  "notes": {}
+}

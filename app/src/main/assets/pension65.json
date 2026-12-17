@@ -1,0 +1,12 @@
+{
+  "id": "pension65",
+  "version": 2,
+  "source": "https://www.gob.pe/114811-programa-nacional-de-asistencia-solidaria-pension-65",
+  "requirements": [
+    "Tener al menos 65 años y contar con DNI vigente.",
+    "Tener clasificación de pobreza extrema en el Sisfoh.",
+    "No cobrar pensiones públicas o privadas ni subsidios de EsSalud.",
+    "No participar en otros programas sociales, salvo Juntos, SIS, alfabetización, asistencia alimentaria y los programas del Plan Integral de Reparaciones (PIR).",
+    "Llevar una copia del DNI y el Formulario 1000 con firma o huella dactilar a la municipalidad de tu distrito o a una oficina de Pensión 65."
+  ]
+}

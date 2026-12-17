@@ -284,11 +284,11 @@ private fun SimpleTile(icon: String, label: String, bg: Color, border: Color, mo
 private data class Procedure(val type: String, val name: String, val sub: String, val icon: String, val keys: String)
 
 private val PROCEDURES = listOf(
-    Procedure("terreno", "Registro de terreno", "Propiedad rural · COFOPRI", ":landscape:", "registro terreno propiedad rural cofopri"),
+    Procedure("terreno", "Registro de terreno", "Propiedad urbana o rural", ":landscape:", "registro terreno propiedad urbana rural cofopri gobierno regional"),
     Procedure("constancia", "Constancia de posesión", "Municipalidad de tu distrito", ":historyedu:", "constancia posesion municipalidad"),
     Procedure("dni", "DNI — Duplicado", "RENIEC", ":badge:", "dni duplicado reniec documento identidad"),
     Procedure("pension65", "Pensión 65", "MIDIS", ":elderly:", "pension 65 adulto mayor midis"),
-    Procedure("herencia", "Herencia / Sucesión", "SUNARP · Notaría", ":accountbalance:", "herencia sucesion familia"),
+    Procedure("herencia", "Herencia / Sucesión", "Notaría, juzgado y SUNARP", ":accountbalance:", "herencia sucesion intestada familia notaria juzgado sunarp"),
     Procedure("licencia", "Licencia de funcionamiento", "Municipalidad", ":storefront:", "licencia negocio funcionamiento municipalidad"),
 )
 

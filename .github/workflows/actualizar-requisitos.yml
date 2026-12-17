@@ -1,0 +1,37 @@
+name: Revisar requisitos de Pensión 65
+
+on:
+  schedule:
+    - cron: '17 11 * * *' # 06:17 en Perú
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monitor-pension65
+  cancel-in-progress: false
+
+jobs:
+  revisar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Probar el monitor y el catálogo
+        run: |
+          python -B -m unittest discover -s scraper
+          python -B scraper/nube.py build
+      - name: Consultar la ficha del MIDIS
+        run: python -B scraper/nube.py propose
+      - name: Preparar la revisión sin modificar main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -B scraper/revision_github.py
