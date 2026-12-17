@@ -5,7 +5,6 @@ import java.time.format.DateTimeFormatter
 import java.time.format.ResolverStyle
 import java.time.format.TextStyle
 import java.util.Locale
-import java.text.Normalizer
 
 // Anexo, pág. 3 de la RDE 000087-2024-MIDIS-P65-DE. Coordenadas PDF en puntos.
 // https://cdn.www.gob.pe/uploads/document/file/7142749/6130657-resolucion-de-direccion-ejecutiva-000087-2024-de.pdf?v=1730162576
@@ -43,19 +42,7 @@ internal object Formulario1000 {
     )
     val formato = DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT)
     private val esp = Locale("es", "PE")
-    private val encoding = charset("windows-1252")
-    private fun limpio(s: String) = Normalizer.normalize(s.trim(), Normalizer.Form.NFC)
-
-    // Límites superiores de ancho de Helvetica, en milésimas de em.
-    private fun ancho(s: String) = s.fold(0) { total, c -> total +
-        when (c) {
-            in "iIlj.,:; '!" -> 280
-            in "frt-/" -> 340
-            in "0123456789abcdeghknopqsuvxyzñáéíóúü" -> 560
-            in "ABCDEFGHJKLNOPQRSTUVXYZÑÁÉÍÓÚÜw" -> 780
-            else -> 1020
-        }
-    }
+    private fun limpio(s: String) = s.trim().textoTramite()
 
     fun error(c: Campo, respuesta: String): String? {
         val s = limpio(respuesta)
@@ -68,44 +55,31 @@ internal object Formulario1000 {
             if (c.clave == "fecha" && fecha.year !in 2000..2099) return "El formulario admite años de 2000 a 2099."
             if (c.clave == "fecha" && fecha > LocalDate.now()) return "La fecha de firma no puede ser posterior a hoy."
         } else {
-            if (!encoding.newEncoder().canEncode(s) || s.any { it.isISOControl() }) return "Revisa los caracteres del texto."
-            if (ancho(s) * 6 > c.ancho * 1000) return "El texto no cabe en el formulario. Abrevia este dato."
+            return RespuestasPdf.error(s, c.ancho)
         }
         return null
     }
 
     fun generar(plantilla: ByteArray, datos: Map<String, String>): ByteArray {
-        val contenido = StringBuilder("q 0 g BT\n")
-        fun escribir(texto: String, x: Int, y: Int, espacio: Int) {
-            if (texto.isBlank()) return
-            val size = minOf(9, espacio * 1000 / ancho(texto))
-            require(size >= 6)
-            val literal = texto.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
-            contenido.append("/Answer $size Tf 1 0 0 1 $x $y Tm ($literal) Tj\n")
-        }
+        val pdf = RespuestasPdf()
         for (c in campos.flatten()) {
             val s = limpio(datos[c.clave].orEmpty())
             require(error(c, s) == null)
-            if (c.ancho > 0) escribir(s, c.x, c.y, c.ancho)
+            if (c.ancho > 0) pdf.escribir(s, c.x, c.y, c.ancho)
             else {
                 val date = LocalDate.parse(s, formato)
                 val mes = date.month.getDisplayName(TextStyle.FULL, esp)
                 if (c.clave == "nacimiento") {
-                    escribir(date.dayOfMonth.toString(), 460, 667, 36)
-                    escribir(mes, 66, 652, 84)
-                    escribir(date.year.toString(), 187, 652, 62)
+                    pdf.escribir(date.dayOfMonth.toString(), 460, 667, 36)
+                    pdf.escribir(mes, 66, 652, 84)
+                    pdf.escribir(date.year.toString(), 187, 652, 62)
                 } else {
-                    escribir(date.dayOfMonth.toString(), 343, 203, 28)
-                    escribir(mes, 419, 203, 65)
-                    escribir(date.year.toString().takeLast(2), 519, 203, 20)
+                    pdf.escribir(date.dayOfMonth.toString(), 343, 203, 28)
+                    pdf.escribir(mes, 419, 203, 65)
+                    pdf.escribir(date.year.toString().takeLast(2), 519, 203, 20)
                 }
             }
         }
-        // El flujo reservado tiene tamaño fijo para conservar la tabla de referencias del original.
-        val marca = "%KUSKA1000\n"
-        val posicion = plantilla.toString(Charsets.ISO_8859_1).indexOf(marca)
-        val bytes = contenido.append("ET Q\n").toString().toByteArray(encoding)
-        require(posicion >= 0 && bytes.size <= 8192 - marca.length)
-        return plantilla.copyOf().also { bytes.copyInto(it, posicion + marca.length) }
+        return pdf.completar(plantilla) { "%KUSKA1000\n" }
     }
 }

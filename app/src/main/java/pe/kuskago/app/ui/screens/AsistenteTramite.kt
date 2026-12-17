@@ -89,6 +89,15 @@ internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit
         if (datos[id] == valor) return
         error = ""
         campos = Bundle(campos).apply {
+            if (id == AnexosLicencia.selector && datos[id] != null) {
+                // No trasladar datos de otro titular o de otra declaración al cambiar de anexo.
+                clear()
+            }
+            if (id == "operacion") remove("licAnterior")
+            if (id == "titular" && guia.anexoLicencia == 1) {
+                listOf("solicitante", "dni", "ce", "ruc", "inscripcion", "firmante", "dniFirma").forEach { remove(it) }
+            }
+            if (id == "zona" && datos["objetivo"] == AnexoCofopri.opcion) remove("objetivo")
             if (id == "departamento") remove("provincia")
             if (id == "departamento" || id == "provincia") remove("distrito")
             if (id == "edad") {
@@ -136,7 +145,16 @@ internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit
             scope.launch {
                 try {
                     withContext(Dispatchers.IO) {
-                        val pdf = guia.pdf(secciones)
+                        val pdf = if (guia.colectivo) {
+                            contexto.assets.open("cofopri_anexo1.pdf").use {
+                                AnexoCofopri.generar(it.readBytes(), datos)
+                            }
+                        } else if (guia.anexoLicencia != null) {
+                            val anexo = requireNotNull(AnexosLicencia.elegir(datos))
+                            contexto.assets.open("licencia_anexo${anexo.numero}.pdf").use {
+                                anexo.generar(it.readBytes())
+                            }
+                        } else guia.pdf(secciones)
                         checkNotNull(contexto.contentResolver.openOutputStream(uri, "wt")).use { it.write(pdf) }
                     }
                     uriGuardada = uri.toString()
@@ -145,7 +163,7 @@ internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit
                     store.addTramite(tipo, guia.titulo, guia.entidad, nombre)
                     if (recordar) {
                         val recordarDatos = guia.grupos.flatMap { it.second }.mapNotNull { campo ->
-                            campo.clave?.takeIf { it != "dni" && it != "nombre" }?.let { it to datos[campo.id].orEmpty() }
+                            campo.clave?.takeIf { it != "dni" && it != "nombre" }?.let { it to datos[campo.id].orEmpty().textoTramite() }
                         }.toMap()
                         store.savePersonalData(recordarDatos)
                     }
@@ -177,7 +195,7 @@ internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit
                     KProgress(paso.toFloat() / guia.grupos.size)
                     Text("Paso ${paso + 1} de ${guia.grupos.size}", fontSize = 12.sp, color = K.Muted2, fontWeight = FontWeight.Bold)
                     Text(titulo, fontFamily = KFont.Title, fontSize = 19.sp, color = K.Ink, fontWeight = FontWeight.ExtraBold)
-                    if (paso == 0 || (tipo == "licencia" && paso == 1) ||
+                    if (paso == 0 || (tipo == "licencia" && paso in 1..2) ||
                         (tipo in setOf("licencia", "terreno", "constancia") && paso == guia.grupos.lastIndex)) Orientacion(guia)
                     for (campo in preguntas) key(campo.id) {
                         val id = campo.id
@@ -198,8 +216,9 @@ internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit
                                     if (campo.digitos > 0) {
                                         val numeros = nuevo.filter { it in '0'..'9' }
                                         if (numeros.length <= campo.digitos) cambiar(id, numeros)
-                                    } else if (nuevo.length <= 180) cambiar(id, nuevo)
-                                }, campo.titulo, keyboardType = if (campo.digitos > 0) KeyboardType.Number else KeyboardType.Text)
+                                    } else if (nuevo.textoTramite().length <= 180) cambiar(id, nuevo)
+                                }, campo.titulo, keyboardType = if (campo.digitos > 0) KeyboardType.Number else KeyboardType.Text,
+                                    tecladoEspanol = id != "correo")
                             }
                             if (validar) campo.error(valor, LocalDate.now())?.let { Text(it, fontSize = 13.sp, color = K.ErrorTitle) }
                             if (id == "direccion" || id == "domicilio") {
@@ -212,10 +231,14 @@ internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit
                     }
                     PrimaryButton(if (paso == guia.grupos.lastIndex) "Revisar documento" else "Siguiente", {
                         validar = true
-                        if (preguntas.all { it.error(datos[it.id].orEmpty(), LocalDate.now()) == null }) mover(paso + 1)
+                        if (preguntas.all { it.error(datos[it.id].orEmpty(), LocalDate.now()) == null }) {
+                            if (guia.colectivo && paso == guia.grupos.lastIndex && datos["dniRep1"] == datos["dniRep2"])
+                                error = "Los dos representantes deben tener DNI distintos."
+                            else mover(paso + 1)
+                        }
                     })
                 } else {
-                    if (guia.solicitud || tipo == "licencia" || tipo == "dni") Orientacion(guia)
+                    if (guia.solicitud || guia.colectivo || tipo == "licencia" || tipo == "dni") Orientacion(guia)
                     KCard(Modifier.fillMaxWidth()) {
                         Text(guia.documento, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = K.Ink)
                         secciones.forEach { parte ->
@@ -225,7 +248,9 @@ internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit
                         }
                     }
                     CheckboxCard(confirmado, { confirmado = !confirmado }, enabled = !guardando) {
-                        Text("Revisé los datos y las indicaciones.", color = K.Ink, fontSize = 14.sp)
+                        Text(if (guia.colectivo) "Revisé los datos. Completaré el croquis, los anexos y las firmas en papel."
+                            else if (guia.anexoLicencia != null) "Revisé mis datos. Completaré las declaraciones que correspondan y firmaré en papel."
+                            else "Revisé los datos y las indicaciones.", color = K.Ink, fontSize = 14.sp)
                     }
                     if (guia.grupos.any { grupo -> grupo.second.any { it.clave != null && it.clave !in listOf("nombre","dni") } }) {
                         CheckboxCard(recordar, { recordar = !recordar }, enabled = !guardando) {

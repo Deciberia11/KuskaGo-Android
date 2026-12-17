@@ -260,11 +260,11 @@ fun TemplatesScreen(
         return
     }
     val tpl = TEMPLATES.first()
-    val bodyText = tpl.intro(name.trim(), address.trim(), time.trim())
+    val bodyText = tpl.intro(name.trim().textoTramite(), address.trim().textoTramite(), time.trim().textoTramite())
     fun html() = buildDocHtml(tpl.title, todayLabel(), bodyText, emptyList())
     fun saveDoc() {
         store.addDoc(StoredDoc(tpl.title + ".pdf", "Plantilla · ${shortDate()}", ":editnote:", content = bodyText))
-        store.savePersonalData(mapOf("nombre" to name, "predio_direccion" to address, "posesion_tiempo" to time))
+        store.savePersonalData(mapOf("nombre" to name.textoTramite(), "predio_direccion" to address.textoTramite(), "posesion_tiempo" to time.textoTramite()))
     }
 
     Screen {
@@ -286,11 +286,11 @@ fun TemplatesScreen(
                             Text("Completa los tres campos para continuar.", color = K.ErrorTitle, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 10.dp))
                         }
                         FieldLabel("Nombre completo")
-                        KTextField(name, { name = it }, "Juan Quispe Mamani", Modifier.padding(bottom = 14.dp))
+                        KTextField(name, { name = it }, "Juan Quispe Mamani", Modifier.padding(bottom = 14.dp), tecladoEspanol = true)
                         FieldLabel("Dirección del terreno")
-                        KTextField(address, { address = it }, "Sector, distrito, provincia", Modifier.padding(bottom = 14.dp))
+                        KTextField(address, { address = it }, "Sector, distrito, provincia", Modifier.padding(bottom = 14.dp), tecladoEspanol = true)
                         FieldLabel("Tiempo de posesión")
-                        KTextField(time, { time = it }, "Ej. 8 años", Modifier.padding(bottom = 22.dp))
+                        KTextField(time, { time = it }, "Ej. 8 años", Modifier.padding(bottom = 22.dp), tecladoEspanol = true)
                         PrimaryButton("Vista previa", {
                             if (name.isBlank() || address.isBlank() || time.isBlank()) showErrors = true
                             else { showErrors = false; step = "preview" }

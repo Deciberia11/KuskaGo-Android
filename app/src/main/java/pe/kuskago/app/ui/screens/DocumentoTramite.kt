@@ -9,10 +9,13 @@ import android.text.TextPaint
 import java.io.ByteArrayOutputStream
 
 // Una sola fuente de texto para la revisión y para el PDF impreso.
-internal data class SeccionDocumento(val titulo: String, val texto: String)
+internal data class SeccionDocumento(
+    val titulo: String, val texto: String,
+    val campos: List<Pair<String, String>> = emptyList()
+)
 
 internal fun Guia.secciones(datos: Map<String, String>, fecha: String): List<SeccionDocumento> = buildList {
-    fun dato(k: String) = datos[k].orEmpty().trim()
+    fun dato(k: String) = datos[k].orEmpty().trim().textoTramite()
     if (solicitud) {
         add(SeccionDocumento("A la $entidad",
             "Yo, ${dato("nombre")}, con DNI ${dato("dni")} y domicilio en ${dato("domicilio")}, solicito una constancia de posesión para acceder a servicios básicos."))
@@ -32,13 +35,18 @@ internal fun Guia.secciones(datos: Map<String, String>, fecha: String): List<Sec
         add(SeccionDocumento("Fecha", fecha))
         add(SeccionDocumento("", "\n\n______________________________\nFirma del solicitante"))
     } else {
-        add(SeccionDocumento("Orientación personal · $fecha", "Documento de apoyo de KuskaGo. El trámite debe realizarse ante la entidad correspondiente."))
+        if (colectivo) add(SeccionDocumento("Anexo 1 de COFOPRI", "Se completarán los datos del predio, los representantes y la cabecera del padrón. Revisa las cinco páginas impresas antes de firmar."))
+        else if (anexoLicencia != null) add(SeccionDocumento("Anexo $anexoLicencia · DS 163-2020-PCM",
+            "Se completarán los campos del modelo nacional. La ubicación identifica el municipio. La firma y las declaraciones personales quedan para completar en papel."))
+        else add(SeccionDocumento("Orientación personal · $fecha", "Documento de apoyo de KuskaGo. El trámite debe realizarse ante la entidad correspondiente."))
         for ((titulo, campos) in grupos) {
-            val lineas = campos.filter { !it.id.startsWith("otro") && it.id != "discapacidad" && dato(it.id).isNotBlank() }.map { "${it.titulo}: ${dato(it.id)}" }
-            if (lineas.isNotEmpty()) add(SeccionDocumento(titulo, lineas.joinToString("\n")))
+            val lineas = campos.filter {
+                !it.id.startsWith("otro") && it.id != "discapacidad" && dato(it.id).isNotBlank()
+            }.map { it.titulo to dato(it.id) }
+            if (lineas.isNotEmpty()) add(SeccionDocumento(titulo, lineas.joinToString("\n") { "${it.first}: ${it.second}" }, lineas))
         }
         add(SeccionDocumento("Pasos y requisitos", indicaciones.mapIndexed { i, s -> "${i + 1}. $s" }.joinToString("\n")))
-        add(SeccionDocumento("Consulta oficial", enlaces.joinToString("\n") { it.second }))
+        add(SeccionDocumento("Consulta oficial", enlaces.joinToString("\n") { "${it.first}\n${it.second}" }))
     }
 }
 
@@ -52,44 +60,111 @@ internal fun Guia.pdf(secciones: List<SeccionDocumento>): ByteArray {
 }
 
 private fun Guia.escribirPdf(pdf: PdfDocument, secciones: List<SeccionDocumento>): ByteArray {
-    fun bloque(texto: String, puntos: Float, negrita: Boolean): StaticLayout {
-        val tinta = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            textSize = puntos
-            typeface = if (negrita) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-        }
-        return StaticLayout.Builder.obtain(texto, 0, texto.length, tinta, 495)
-            .setAlignment(Layout.Alignment.ALIGN_NORMAL).setLineSpacing(2f, 1f).build()
+    val tinta = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+        textSize = 11f
     }
+    val destacada = TextPaint(tinta).apply { typeface = Typeface.create(tinta.typeface, Typeface.BOLD) }
+    val pie = TextPaint(tinta).apply { textSize = 9f }
+    fun bloque(texto: String, estilo: TextPaint = tinta, ancho: Int = 495) =
+        StaticLayout.Builder.obtain(texto, 0, texto.length, estilo, ancho)
+            .setIncludePad(false).setLineSpacing(3f, 1f).build()
+
     var numero = 0
-    fun pagina() = pdf.startPage(PdfDocument.PageInfo.Builder(595, 842, ++numero).create())
-    var page = pagina()
-    var y = 46
-    fun dibujar(layout: StaticLayout) {
-        page.canvas.save()
-        page.canvas.translate(50f, y.toFloat())
-        layout.draw(page.canvas)
-        page.canvas.restore()
-        y += layout.height + 5
+    var y = 0
+    val limite = 773
+    fun pagina(): PdfDocument.Page {
+        val hoja = pdf.startPage(PdfDocument.PageInfo.Builder(595, 842, ++numero).create())
+        with(hoja.canvas) {
+            val titulo = bloque(documento, TextPaint(destacada).apply { textSize = 16f })
+            save()
+            translate(50f, 44f)
+            titulo.draw(this)
+            restore()
+            y = 44 + titulo.height + 12
+            drawLine(50f, y.toFloat(), 545f, y.toFloat(), tinta)
+            y += 16
+            drawLine(50f, 787f, 545f, 787f, tinta)
+            drawText(if (solicitud) "Solicitud" else "KuskaGo  /  Orientación personal", 50f, 805f, pie)
+            val etiqueta = "Página $numero"
+            drawText(etiqueta, 545f - pie.measureText(etiqueta), 805f, pie)
+        }
+        return hoja
+    }
+
+    var hoja = pagina()
+    fun siguiente() {
+        pdf.finishPage(hoja)
+        hoja = pagina()
+    }
+    // Partir únicamente entre líneas, incluso en listas municipales de varias páginas.
+    fun dibujar(bloque: StaticLayout) {
+        var linea = 0
+        while (linea < bloque.lineCount) {
+            val arriba = bloque.getLineTop(linea)
+            var fin = linea
+            while (fin < bloque.lineCount && y + bloque.getLineBottom(fin) - arriba <= limite) fin++
+            if (fin == linea) {
+                siguiente()
+                continue
+            }
+            val alto = bloque.getLineBottom(fin - 1) - arriba
+            with(hoja.canvas) {
+                save()
+                clipRect(50, y, 545, y + alto)
+                translate(50f, (y - arriba).toFloat())
+                bloque.draw(this)
+                restore()
+            }
+            y += alto
+            linea = fin
+            if (linea < bloque.lineCount) siguiente()
+        }
     }
     try {
-        dibujar(bloque(documento, 17f, true))
-        y += 12
-        for ((titulo, texto) in secciones) {
-            val cabecera = titulo.takeIf { it.isNotBlank() }?.let { bloque(it, 12f, true) }
-            val cuerpo = bloque(texto, 11f, false)
-            val alto = (cabecera?.height ?: 0) + cuerpo.height + 10
-            require(alto <= 740) { "Sección demasiado larga" }
-            if (y + alto > 795) {
-                pdf.finishPage(page)
-                page = pagina()
-                y = 46
+        for ((titulo, texto, campos) in secciones) {
+            if (solicitud && titulo == "Fecha" && y + 155 > limite) siguiente()
+            if (campos.isNotEmpty()) {
+                val tituloGrupo = bloque(titulo, destacada)
+                for ((i, campo) in campos.withIndex()) {
+                    val etiqueta = bloque(campo.first, tinta, 175)
+                    val valor = bloque(campo.second, tinta, 305)
+                    val alto = maxOf(etiqueta.height, valor.height) + 8
+                    val cabecera = if (i == 0) tituloGrupo.height + 5 else 0
+                    if (y + cabecera + alto > limite) siguiente()
+                    if (i == 0) {
+                        dibujar(tituloGrupo)
+                        y += 5
+                    }
+                    for ((x, columna) in listOf(50f to etiqueta, 240f to valor)) {
+                        hoja.canvas.save()
+                        hoja.canvas.translate(x, y.toFloat())
+                        columna.draw(hoja.canvas)
+                        hoja.canvas.restore()
+                    }
+                    y += alto
+                }
+                y += 9
+                continue
             }
-            cabecera?.let { dibujar(it) }
-            dibujar(cuerpo)
-            y += 10
+            val cabecera = titulo.takeIf { it.isNotBlank() }?.let { bloque(it, destacada) }
+            val parrafos = if (titulo == "Consulta oficial") {
+                enlaces.map { (etiqueta, url) -> bloque("$etiqueta\n$url", pie) }
+            } else texto.lines().map { bloque(it) }
+            val encabezado = cabecera?.let { it.height + 5 } ?: 0
+            val alto = encabezado + parrafos.sumOf { it.height + 3 }
+            val minimo = encabezado + parrafos.first().height.let { if (it <= 160) it else 40 }
+            if (y + minimo > limite || (alto <= 230 && y + alto > limite)) siguiente()
+            cabecera?.let { dibujar(it); y += 5 }
+            for (parrafo in parrafos) {
+                if (parrafo.height <= 160 && y + parrafo.height > limite) siguiente()
+                dibujar(parrafo)
+                y += 3
+            }
+            y += 11
         }
     } finally {
-        pdf.finishPage(page)
+        pdf.finishPage(hoja)
     }
     return ByteArrayOutputStream().use { out -> pdf.writeTo(out); out.toByteArray() }
 }

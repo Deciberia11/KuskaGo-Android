@@ -248,6 +248,7 @@ fun KTextField(
     singleLine: Boolean = true,
     minLines: Int = 1,
     enabled: Boolean = true,
+    tecladoEspanol: Boolean = false,
 ) {
     var visible by remember { mutableStateOf(false) }
     OutlinedTextField(
@@ -272,6 +273,8 @@ fun KTextField(
         textStyle = textStyle,
         keyboardOptions = KeyboardOptions(
             keyboardType = if (password) KeyboardType.Password else keyboardType,
+            hintLocales = if (tecladoEspanol && !password && keyboardType == KeyboardType.Text)
+                androidx.compose.ui.text.intl.LocaleList("es-PE") else null,
         ),
         visualTransformation = if (password && !visible) PasswordVisualTransformation() else VisualTransformation.None,
         trailingIcon = if (password) {

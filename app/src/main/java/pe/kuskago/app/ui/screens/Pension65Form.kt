@@ -53,7 +53,7 @@ private fun recordarDatos(store: KuskaStore, valores: Bundle) {
     for (campo in Formulario1000.campos.take(3).flatten()) {
         if (campo.clave == "dni") continue
         val clave = PREFIJO + campo.clave
-        val valor = valores.getString(campo.clave).orEmpty().trim()
+        val valor = valores.getString(campo.clave).orEmpty().trim().textoTramite()
         if (valor.isEmpty()) store.deletePersonalData(clave) else guardar[clave] = valor
     }
     store.savePersonalData(guardar)
@@ -306,7 +306,8 @@ internal fun Pension65Form(store: KuskaStore, onExit: () -> Unit, go: (Route) ->
                             if (c.clave == "localidad") localidadEditada = next != values.getString("distrito")
                             values = Bundle(values).apply { putString(c.clave, next) }
                         }, if (c.ancho == 0) "DD/MM/AAAA" else c.titulo,
-                            keyboardType = if (c.clave == "dni") KeyboardType.Number else KeyboardType.Text)
+                            keyboardType = if (c.clave == "dni") KeyboardType.Number else KeyboardType.Text,
+                            tecladoEspanol = c.ancho > 0)
                         if (showErrors) form.error(c, value)?.let { Text(it, color = K.ErrorTitle, fontSize = 13.sp) }
                         Spacer(Modifier.height(14.dp))
                     }

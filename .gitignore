@@ -13,3 +13,30 @@
 # local.properties contiene la ruta del SDK y la clave GEMINI_API_KEY: NUNCA subirlo
 /local.properties
 local.properties
+
+# El monitor de requisitos se mantiene en KuskaGo-Requisitos.
+/scraper/
+/.github/workflows/actualizar-requisitos.yml
+
+# Configuración privada y claves de firma
+.env
+.env.*
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+key.properties
+keystore.properties
+signing.properties
+service-account*.json
+serviceAccount*.json
+google-services.json
+
+# Paquetes generados y datos locales
+*.apk
+*.aab
+*.db
+*.db-shm
+*.db-wal

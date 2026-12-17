@@ -1,32 +1,41 @@
 package pe.kuskago.app.ui.screens
 
+import java.text.Normalizer
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.ResolverStyle
 
+// Algunos teclados envían la n y la virgulilla como dos caracteres.
+internal fun String.textoTramite() = Normalizer.normalize(this, Normalizer.Form.NFC)
+
 internal data class Pregunta(
     val id: String, val titulo: String, val opciones: List<String>? = null,
-    val clave: String? = null, val opcional: Boolean = false
+    val clave: String? = null, val opcional: Boolean = false, val espacioPdf: Int? = null
 ) {
     val fecha get() = id.startsWith("fecha")
     val digitos get() = when (id) {
-        "dni", "dniRepresentante", "dniConyuge" -> 8
-        "ruc" -> 11
+        "dni", "dniRepresentante", "dniConyuge", "dniRep1", "dniRep2", "dniCesionario", "dniFirma" -> 8
+        "lotes" -> 8
+        "ruc", "rucCesionario" -> 11
         else -> 0
     }
 
     fun error(valor: String, hoy: LocalDate): String? {
         val v = valor.trim()
         if (v.isEmpty()) return if (opcional) null else "Completa este dato."
+        if (espacioPdf != null) RespuestasPdf.error(v.textoTramite(), espacioPdf)?.let { return it }
         if (opciones != null && v !in opciones) return "Selecciona una opción."
         if (digitos > 0 && (v.any { it !in '0'..'9' } || v.length > digitos)) return "Revisa el número."
+        if (id in listOf("riesgoInicial", "riesgoNuevo") && v !in listOf("Bajo", "Medio"))
+            return "El Anexo 3 solo contempla riesgo bajo o medio. Consulta a tu municipalidad antes de continuar."
         if (id == "metros" && (!v.matches(Regex("""[0-9]+([.,][0-9]+)?""")) ||
             v.replace(',', '.').toBigDecimal().signum() <= 0)) return "Indica un área mayor que cero en m²."
         if (id == "correo" && !v.matches(Regex("""[^\s@]+@[^\s@]+\.[^\s@]+"""))) return "Revisa el correo."
         if (id == "telefono" && (v.count { it in '0'..'9' } < 6 || v.any { it !in "0123456789 +()-" })) return "Revisa el teléfono."
         if (id == "firmas" && v != "Sí") return "Reúne la firma de todos los colindantes antes de continuar."
         if (id == "plano" && v != "Sí") return "Prepara el plano simple para adjuntarlo por separado."
-        if (digitos in listOf(8, 11) && v.length != digitos) return "Se necesitan $digitos dígitos."
+        if (id == "lotes" && (v.toIntOrNull() ?: 0) <= 0) return "Indica un número de lotes mayor que cero."
+        if (id != "lotes" && digitos in listOf(8, 11) && v.length != digitos) return "Se necesitan $digitos dígitos."
         if (fecha) {
             val dia = runCatching { LocalDate.parse(v, fechaTramite) }.getOrNull()
                 ?: return "Escribe una fecha válida (DD/MM/AAAA)."
@@ -40,7 +49,8 @@ internal val fechaTramite = DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolv
 internal data class Guia(
     val titulo: String, val entidad: String, val documento: String,
     val indicaciones: List<String>, val enlaces: List<Pair<String, String>>,
-    val grupos: List<Pair<String, List<Pregunta>>>, val solicitud: Boolean = false
+    val grupos: List<Pair<String, List<Pregunta>>>, val solicitud: Boolean = false,
+    val colectivo: Boolean = false, val anexoLicencia: Int? = null
 )
 
 private const val VES = "Villa El Salvador"
@@ -125,7 +135,13 @@ internal fun guiaTramite(
             val rural = datos["zona"] == "Rural"
             val inicio = "Tipo de predio" to listOf(
                 elegir("zona", "¿Dónde está el terreno?", "Urbano", "Rural"),
-                elegir("objetivo", "¿Qué necesitas?", "Formalizar la posesión", "Inscribir un título existente"))
+                Pregunta("objetivo", "¿Qué necesitas?", buildList {
+                    add("Formalizar la posesión")
+                    add("Inscribir un título existente")
+                    if (datos["zona"] == "Urbano") add(AnexoCofopri.opcion)
+                }))
+            if (datos["zona"] == "Urbano" && datos["objetivo"] == AnexoCofopri.opcion)
+                return AnexoCofopri.guia(inicio)
             if (inscripcion) return Guia("Registro de terreno", "SUNARP", "Consulta de inscripción registral",
                 listOf("Consulta en SUNARP el acto que vas a inscribir y la oficina registral del predio.",
                     "Identifica si existe partida registral y qué título sustenta la inscripción. Confirma los derechos registrales y el canal según el acto. Esta ficha no presenta el título."),
@@ -200,12 +216,18 @@ internal fun guiaTramite(
         "dni" -> guiaDni(datos)
         "herencia" -> guiaSucesion(datos)
         "licencia" -> {
+            AnexosLicencia.elegir(datos)?.let {
+                val fuentes = if (ves) enlaces + ("Formatos municipales e ITSE" to FORMATOS) else enlaces
+                return it.guia(municipio, lugar, fuentes)
+            }
             val empresa = datos["titular"] == "Persona jurídica"
             val previa = datos["riesgo"] in listOf("Alto", "Muy alto")
             val exentoPlanos = previa && datos["planosPrevios"] == "Sí"
             val representante = empresa || datos["titular"] == "Persona natural con representante"
             Guia("Licencia de funcionamiento", municipio, "Ficha para licencia de funcionamiento",
                 buildList {
+                    if (datos[AnexosLicencia.selector] == null)
+                        add("Elige la ficha de requisitos o un anexo nacional. Confirma si tu municipalidad exige un formato propio.")
                     add(if (ves) "Para una licencia nueva, completa y firma la declaración jurada de Villa El Salvador (páginas 20 y 21). Esta ficha ayuda a llenarla."
                         else "Presenta la solicitud con carácter de declaración jurada en el formato de tu municipio. Esta ficha ayuda a prepararla.")
                     add("Indica RUC y DNI o carné de extranjería del titular natural y del representante si lo hay. Confirma compatibilidad de uso, riesgo, tasa y canal con la municipalidad.")
@@ -252,7 +274,7 @@ internal fun guiaTramite(
                         }
                     }
                 },
-                listOf("Ubicación del local" to lugar + Pregunta("direccion","Dirección del local", clave = "negocio_direccion"),
+                listOf(AnexosLicencia.inicio, "Ubicación del local" to lugar + Pregunta("direccion","Dirección del local", clave = "negocio_direccion"),
                     "Actividad" to listOf(Pregunta("negocio","Nombre comercial", clave = "negocio_nombre", opcional = true),
                         Pregunta("giro","Actividad a desarrollar", clave = "negocio_giro"),
                         Pregunta("metros","Área total solicitada (m²)"),
