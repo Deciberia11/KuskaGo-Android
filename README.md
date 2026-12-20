@@ -38,6 +38,27 @@ La etiqueta `v<versión>` corresponde al commit de Android que contiene esos
 archivos. El script deja el commit, la etiqueta y la publicación para el equipo.
 Evita distribuir APK que incluyan credenciales locales.
 
+### Generar una alfa firmada en Windows
+
+En la PC de firma, usa la cuenta de Windows que creó la clave de pruebas.
+Se necesitan Git, PowerShell, JDK 17 o 21, el SDK de Android con Build Tools
+36.0.0 y la carpeta privada de firma fuera del repositorio. El comando
+admite `-Firma` y `-Destino` para indicar otras rutas locales.
+
+1. Prepara el número con `version.ps1`, revisa el historial y confirma en Git
+   el código y la versión que quieres probar.
+2. Desde la raíz ejecuta `.\apk-alfa.ps1`. Usa `-Offline` solo si ya tienes
+   todas las dependencias de compilación y de Lint.
+3. Prueba el APK de `C:\workspace\KuskaGo-Distribucion\<versión>\`.
+   Guarda el SHA-256 y el identificador del commit que muestra el comando.
+4. Para publicar manualmente, usa la etiqueta de ese mismo commit, marca
+   **Pre-release** y adjunta únicamente el APK firmado que probaste.
+
+El comando compila HEAD en una carpeta temporal sin copiar la configuración
+privada local. Comprueba la firma de la primera alfa, el paquete, la versión
+y la depuración. Rechaza versiones fuera de la etapa alfa y evita reemplazar
+un APK existente. No modifica versiones, ramas, etiquetas ni GitHub.
+
 Versión nativa del prototipo web de KuskaGo. Reproduce las mismas pantallas, colores, textos, validaciones y flujo.
 
 ## Cómo abrirlo
