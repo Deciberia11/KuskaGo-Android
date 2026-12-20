@@ -10,6 +10,23 @@ plugins {
 fun quotedConfig(value: String): String = "\"" + value.replace("\\", "\\\\")
     .replace("\"", "\\\"").replace("\r", "\\r").replace("\n", "\\n") + "\""
 
+// Una versión del producto. Las revisiones de Room y del catálogo son independientes.
+val productVersion = Properties().apply {
+    rootProject.file("version.properties").inputStream().use { load(it) }
+}
+val productName = productVersion.getProperty("versionName").also {
+    val number = "(0|[1-9][0-9]*)"
+    require(it.matches(Regex("""$number\.$number\.$number(-(alpha|beta|rc)\.[1-9][0-9]*)?"""))) {
+        "Versión inválida en version.properties"
+    }
+}
+val productCode = productVersion.getProperty("versionCode").toInt().also {
+    require(it in 1..2100000000) { "Código de versión de Android inválido" }
+}
+val requirementsRevision = productVersion.getProperty("requisitosCommit").also {
+    require(it.matches(Regex("[0-9a-f]{40}"))) { "Falta el commit completo de KuskaGo-Requisitos" }
+}
+
 android {
     namespace = "pe.kuskago.app"
     compileSdk = 35
@@ -18,8 +35,9 @@ android {
         applicationId = "pe.kuskago.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = productCode
+        versionName = productName
+        buildConfigField("String", "REQUISITOS_COMMIT", quotedConfig(requirementsRevision))
 
         // Clave de la IA alternativa (Gemini). Se lee de local.properties para no subirla al repositorio:
         //   GEMINI_API_KEY=tu_clave
@@ -63,6 +81,14 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            output.outputFileName.set("KuskaGo-$productName-${variant.name}.apk")
+        }
     }
 }
 

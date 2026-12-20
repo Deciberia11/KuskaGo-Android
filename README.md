@@ -1,5 +1,43 @@
 # KuskaGo — App Android (Kotlin + Jetpack Compose)
 
+## Versión del producto
+
+`version.properties` define la versión de KuskaGo, el código de actualización
+de Android y el commit del monitor que acompaña a la entrega. Para compilar
+basta este repositorio. El catálogo puede recibir nuevos requisitos sin cambiar
+la versión de la app. Room mantiene su propia versión de esquema.
+
+Desde la raíz del proyecto, en PowerShell, consulta la versión o genera el APK.
+
+```powershell
+.\version.ps1
+.\gradlew.bat :app:assembleDebug
+```
+
+El archivo se genera en `app/build/outputs/apk/debug/KuskaGo-<versión>-debug.apk`.
+Las compilaciones y los commits normales conservan la versión actual.
+
+### Preparar una entrega
+
+Quien prepara la entrega necesita una copia limpia de KuskaGo-Requisitos en la
+carpeta hermana o indicar su ruta con `-Requisitos`. Confirma primero que su
+HEAD es la revisión que se va a usar. Para ensayar el siguiente número de la
+misma etapa sin escribir archivos, usa el siguiente comando.
+
+```powershell
+.\version.ps1 siguiente -Cambio "Mejoras en los formularios" -Requisitos "C:\workspace\KuskaGo-Requisitos" -WhatIf
+```
+
+Al quitar `-WhatIf`, se incrementa el código interno, se registra el commit del
+monitor y se actualiza [el historial](CHANGELOG.md). Usa `siguiente` dentro de
+una etapa, `beta`, `rc` o `estable` para avanzar de etapa. Desde una versión
+estable, usa `patch`, `minor` o `major` según el alcance del cambio.
+
+Revisa el historial, compila y prueba la entrega antes de confirmar los cambios.
+La etiqueta `v<versión>` corresponde al commit de Android que contiene esos
+archivos. El script deja el commit, la etiqueta y la publicación para el equipo.
+Evita distribuir APK que incluyan credenciales locales.
+
 Versión nativa del prototipo web de KuskaGo. Reproduce las mismas pantallas, colores, textos, validaciones y flujo.
 
 ## Cómo abrirlo
