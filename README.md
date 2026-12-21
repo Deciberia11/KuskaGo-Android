@@ -2,6 +2,25 @@
 
 ## Versión del producto
 
+Si solo cambia Android, cualquier integrante puede simular la próxima alfa sin
+descargar el monitor privado. Ejecuta `./version.ps1 siguiente -Cambio "Resumen" -ConservarMonitor -WhatIf`.
+Quita `-WhatIf` solo cuando corresponda avanzar. Si cambia el monitor, usa
+`-Requisitos` con su ruta en lugar de `-ConservarMonitor`.
+
+### Firma en equipo (requiere configuración)
+
+1. En Settings → Secrets and variables → Actions, configura `KEYSTORE_BASE64`
+   (PKCS12 original en Base64) y `KEYSTORE_PASSWORD` como secretos del repositorio.
+   La firma se ejecuta sin aprobación adicional. Quien pueda modificar flujos
+   puede acceder a estos secretos. Nunca guardes sus valores en Git o en registros.
+2. Tras confirmar la versión y subir su etiqueta, abre Actions → Preparar APK alfa →
+   Run workflow. Elige `main` e indica la versión sin v, por ejemplo `1.0.0-alpha.2`.
+3. Antes de iniciar la ejecución, revisa el flujo de main y el código de la etiqueta.
+   La firma se realiza en una máquina separada de la compilación.
+4. Descarga el artefacto firmado KuskaGo, extrae el APK, verifica su SHA-256 y
+   pruébalo antes de publicar manualmente el Release. Los artefactos del repositorio
+   público son descargables. Usa solo versiones aptas para compartir.
+
 `version.properties` define la versión de KuskaGo, el código de actualización
 de Android y el commit del monitor que acompaña a la entrega. Para compilar
 basta este repositorio. El catálogo puede recibir nuevos requisitos sin cambiar

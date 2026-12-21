@@ -1,0 +1,94 @@
+name: Preparar APK alfa
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Versión etiquetada sin v (ejemplo 1.0.0-alpha.2)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+env:
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  compilar:
+    if: github.repository == 'Deciberia11/KuskaGo-Android' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Comprobar etiqueta y compilar sin credenciales
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-alpha\.[1-9][0-9]*$ ]]
+          commit=$(git rev-parse --verify "refs/tags/v$VERSION^{commit}")
+          git merge-base --is-ancestor "$commit" "$GITHUB_SHA"
+          git checkout --detach "$commit"
+          grep -Fx "versionName=$VERSION" version.properties
+          echo "KuskaGo v$VERSION · commit $commit" >> "$GITHUB_STEP_SUMMARY"
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          bash ./gradlew --no-daemon :app:assembleRelease
+          test ! -e local.properties
+          grep -F 'GEMINI_API_KEY = "";' app/build/generated/source/buildConfig/release/pe/kuskago/app/BuildConfig.java
+          cp "app/build/outputs/apk/release/KuskaGo-$VERSION-release.apk" unsigned.apk
+          sha256sum unsigned.apk >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: compilacion-${{ github.run_id }}-${{ github.run_attempt }}
+          path: unsigned.apk
+          retention-days: 1
+          if-no-files-found: error
+
+  firmar:
+    needs: compilar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: compilacion-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Comprobar el APK en un equipo limpio
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-alpha\.[1-9][0-9]*$ ]]
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/zipalign" -c 4 unsigned.apk
+          "$tools/aapt" dump badging unsigned.apk > "$RUNNER_TEMP/info"
+          grep "^package: name='pe\.kuskago\.app' " "$RUNNER_TEMP/info" | grep -F "versionName='$VERSION'"
+          if grep -q '^application-debuggable' "$RUNNER_TEMP/info"; then exit 1; fi
+      - name: Firmar con la clave alfa
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${KEYSTORE_BASE64:?Falta el almacen}" "${KEYSTORE_PASSWORD:?Falta la contrasena}"
+          key="$RUNNER_TEMP/alpha.p12"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$key"
+          unset KEYSTORE_BASE64
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks "$key" \
+            --ks-key-alias kuskago-alpha --ks-pass env:KEYSTORE_PASSWORD \
+            --v4-signing-enabled false --out "KuskaGo-$VERSION.apk" unsigned.apk
+      - name: Verificar certificado de la primera alfa
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "KuskaGo-$VERSION.apk" |
+            grep -Fx 'Signer #1 certificate SHA-256 digest: 71e3a5794056031ea72222766ba390d01af882849f7b085f9b0c53fb89cd87ca'
+          sha256sum "KuskaGo-$VERSION.apk" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: KuskaGo-${{ inputs.version }}-${{ github.run_attempt }}
+          path: KuskaGo-${{ inputs.version }}.apk
+          if-no-files-found: error
+          retention-days: 7

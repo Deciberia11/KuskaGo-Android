@@ -4,7 +4,8 @@ param(
     [ValidateSet('estado','siguiente','beta','rc','estable','patch','minor','major')]
     [string]$Accion = 'estado',
     [string]$Cambio,
-    [string]$Requisitos = (Join-Path (Split-Path $PSScriptRoot -Parent) 'KuskaGo-Requisitos')
+    [string]$Requisitos,
+    [switch]$ConservarMonitor
 )
 $ErrorActionPreference = 'Stop'
 $archivo = Join-Path $PSScriptRoot 'version.properties'
@@ -59,9 +60,15 @@ function Invoke-VersionGit([string]$Ruta, [string[]]$Parametros) {
     if ($LASTEXITCODE -ne 0) { throw "No se pudo comprobar el repositorio $Ruta." }
     return $resultado
 }
-if (!(Test-Path (Join-Path $Requisitos 'scraper/nube.py'))) { throw 'Indica la ruta del monitor con -Requisitos.' }
-$revision = Invoke-VersionGit $Requisitos @('rev-parse','HEAD')
-if (Invoke-VersionGit $Requisitos @('status','--porcelain')) { throw 'Hay cambios sin confirmar en Requisitos.' }
+if ($ConservarMonitor) {
+    if ($PSBoundParameters.ContainsKey('Requisitos')) { throw 'Elige -Requisitos o -ConservarMonitor.' }
+    $revision = $datos.requisitosCommit
+} else {
+    if (!$Requisitos) { $Requisitos = Join-Path (Split-Path $PSScriptRoot -Parent) 'KuskaGo-Requisitos' }
+    if (!(Test-Path (Join-Path $Requisitos 'scraper/nube.py'))) { throw 'Indica la ruta del monitor con -Requisitos.' }
+    $revision = Invoke-VersionGit $Requisitos @('rev-parse','HEAD')
+    if (Invoke-VersionGit $Requisitos @('status','--porcelain')) { throw 'Hay cambios sin confirmar en Requisitos.' }
+}
 if (Invoke-VersionGit $PSScriptRoot @('status','--porcelain','--','version.properties','CHANGELOG.md')) {
     throw 'Confirma los cambios de la version anterior antes de preparar otra.'
 }
