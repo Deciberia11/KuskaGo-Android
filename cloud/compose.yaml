@@ -1,0 +1,23 @@
+services:
+  https:
+    image: caddy:2-alpine
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:?Configura DOMAIN}
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro","certs:/data"]
+  api:
+    image: node:24-alpine
+    user: node
+    command: node /gateway.cjs
+    volumes: ["./gateway.cjs:/gateway.cjs:ro"]
+    environment:
+      UPSTREAM: http://ollama:11434
+      BIND: 0.0.0.0
+      MODEL: llama3.2:3b
+  ollama:
+    image: ollama/ollama:latest
+    gpus: all
+    volumes: ["models:/root/.ollama"]
+volumes:
+  certs:
+  models:

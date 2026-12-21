@@ -76,7 +76,8 @@ fun TranslatorScreen(onBack: () -> Unit) {
     val examples = remember { BureaucracyTranslator.GLOSSARY.take(8) }
 
     var docText by rememberSaveable { mutableStateOf("") }
-    var mode by rememberSaveable { mutableStateOf("local") }   // "local" | "ia"
+    var question by rememberSaveable { mutableStateOf("") }
+    var mode by rememberSaveable { mutableStateOf("ia") }   // "local" | "ia"
     var result by remember { mutableStateOf<BureaucracyTranslator.Result?>(null) }
     var aiText by rememberSaveable { mutableStateOf<String?>(null) }
     var aiError by remember { mutableStateOf<String?>(null) }
@@ -91,6 +92,7 @@ fun TranslatorScreen(onBack: () -> Unit) {
         if (uri != null) {
             try {
                 context.contentResolver.openInputStream(uri)?.use { input ->
+                    question = ""
                     docText = input.bufferedReader().readText().take(6000)
                     result = null; aiText = null; aiError = null
                 }
@@ -100,29 +102,58 @@ fun TranslatorScreen(onBack: () -> Unit) {
         }
     }
 
+    var localLoading by remember { mutableStateOf(false) }
     fun runLocal() {
         speak.stop()
-        result = BureaucracyTranslator.translate(docText)
+        val input = docText
+        localLoading = true
+        scope.launch {
+            try {
+                val translation = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    BureaucracyTranslator.translate(input)
+                }
+                if (docText == input) result = translation
+            } finally {
+                localLoading = false
+            }
+        }
+    }
+
+    fun unavailable(message: String) {
+        if (AiClient.cloudEnabled && mode == "ia") {
+            aiError = when {
+                message.startsWith("Acceso") || message.startsWith("Sin internet") -> message + " Usamos KuskaIA Lite."
+                else -> "La nube no respondió. Usamos KuskaIA Lite en tu celular."
+            }
+            result = null
+            runLocal()
+        } else aiError = message
     }
 
     fun runAi() {
         speak.stop()
         aiError = null
         aiText = null
+        val network = context.getSystemService(android.net.ConnectivityManager::class.java)
+        val online = network?.getNetworkCapabilities(network.activeNetwork)
+            ?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+        if (AiClient.cloudEnabled && !online) return unavailable("Sin internet.")
+        if (AiClient.cloudEnabled && !AiClient.pilotAvailable) return unavailable("Acceso al piloto no disponible.")
         aiLoading = true
         val requestedSettings = ai
         val requestedText = docText
+        val asked = question
         scope.launch {
             try {
-                val r = AiClient.explain(requestedSettings, requestedText)
-                if (ai == requestedSettings && docText == requestedText) when (r) {
+                val r = AiClient.explain(requestedSettings, requestedText, asked)
+                if (ai == requestedSettings && docText == requestedText && question == asked && mode == "ia") when (r) {
                     is AiClient.Outcome.Ok -> aiText = r.text
-                    is AiClient.Outcome.Error -> aiError = r.message
+                    is AiClient.Outcome.Error -> unavailable(r.message)
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                aiError = "No se pudo obtener la explicación. Comprueba la conexión e inténtalo de nuevo."
+                if (docText == requestedText && ai == requestedSettings && question == asked && mode == "ia") unavailable("No se pudo obtener la explicación.")
             } finally {
                 aiLoading = false
             }
@@ -134,10 +165,11 @@ fun TranslatorScreen(onBack: () -> Unit) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
             Text("1. Elige cómo explicar tu documento", fontWeight = FontWeight.Bold, color = K.Ink)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                TranslatorChoice("Diccionario", mode == "local", Modifier.weight(1f)) { speak.stop(); mode = "local" }
-                TranslatorChoice("Con inteligencia artificial", mode == "ia", Modifier.weight(1f)) { speak.stop(); mode = "ia" }
+                TranslatorChoice("KuskaIA Lite", mode == "local", Modifier.weight(1f)) { speak.stop(); mode = "local" }
+                TranslatorChoice(if (AiClient.cloudEnabled) "Automático" else "Con IA", mode == "ia", Modifier.weight(1f)) { speak.stop(); mode = "ia" }
             }
-            Text(if (mode == "local") "Seleccionado: diccionario sin Internet ni IA."
+            Text(if (mode == "local") "Sin internet · Usa reglas locales. Tu texto se queda en el celular."
+                else if (AiClient.cloudEnabled) "Con internet, Explicar envía el texto y tu pregunta a Azure. Sin conexión se usa Lite en este celular."
                 else "Seleccionado: IA con Ollama o Gemini. Configura el servicio abajo.",
                 fontSize = 12.sp, color = K.Muted)
         }
@@ -164,6 +196,7 @@ fun TranslatorScreen(onBack: () -> Unit) {
                     modifier = Modifier.padding(bottom = 6.dp),
                 )
                 SecondaryButton("Usar un texto de ejemplo", {
+                    question = ""
                     docText = BureaucracyTranslator.SAMPLE
                     result = null; aiText = null; aiError = null
                 }, Modifier.padding(bottom = 12.dp), minHeight = 48.dp, fontSize = 14.sp)
@@ -171,11 +204,36 @@ fun TranslatorScreen(onBack: () -> Unit) {
                     fontSize = 12.sp, color = K.Muted, modifier = Modifier.padding(bottom = 10.dp))
 
                 if (mode == "local") {
-                    PrimaryButton("3. Explicar con el diccionario", { runLocal() }, enabled = docText.isNotBlank())
+                    PrimaryButton(if (localLoading) "Leyendo…" else "3. Explicar sin internet", { runLocal() }, enabled = !localLoading && docText.isNotBlank())
                     Spacer(Modifier.height(18.dp))
                     result?.let { r -> LocalResult(r, speak) }
                 } else {
-                    AiSettingsCard(
+                    if (AiClient.cloudEnabled) {
+                        fun changeQuestion(value: String) {
+                            speak.stop()
+                            question = value.take(300)
+                            aiText = null
+                            aiError = null
+                            result = null
+                        }
+                        Text("¿Qué necesitas entender?", fontWeight = FontWeight.Bold, color = K.Ink)
+                        KTextField(
+                            value = question,
+                            onValueChange = { changeQuestion(it) },
+                            placeholder = "Opcional. ¿Qué significa subsanar?",
+                            singleLine = false,
+                            minLines = 2,
+                            modifier = Modifier.padding(vertical = 6.dp)
+                        )
+                        Text("Pregunta opcional · "+question.length+"/300 · Solo con internet", color = K.Muted, fontSize = 12.sp)
+                        FlowRow(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf("¿Qué debo hacer?", "¿Cuál es el plazo?", "¿Debo pagar?", "¿Qué pasa si no cumplo?").forEach { hint ->
+                                androidx.compose.material3.SuggestionChip(onClick = { changeQuestion(hint) }, label = { Text(hint) })
+                            }
+                        }
+                        Text("Antes de enviar, quita nombres, direcciones y otros datos privados.", fontSize = 12.sp, color = K.Muted)
+                    }
+                    if (!AiClient.cloudEnabled) AiSettingsCard(
                         settings = ai,
                         expanded = showSettings,
                         onToggle = { showSettings = !showSettings },
@@ -198,14 +256,14 @@ fun TranslatorScreen(onBack: () -> Unit) {
                         },
                     )
                     PrimaryButton(
-                        if (aiLoading) "Explicando…" else ":autoawesome: Explicar con IA",
+                        if (aiLoading) "Explicando…" else ":autoawesome: Explicar",
                         { if (docText.isNotBlank() && !aiLoading) runAi() },
                         containerColor = K.SelvaText,
-                        enabled = docText.isNotBlank() && !aiLoading && !testing,
+                        enabled = docText.isNotBlank() && !aiLoading && !localLoading && !testing,
                     )
-                    IconLabel(
+                    if (!AiClient.cloudEnabled) IconLabel(
                         if (ai.provider == AiClient.Provider.OLLAMA)
-                            ":lock: Con Ollama el texto se procesa en tu propia computadora. Igual ocultamos DNI, celular y correo."
+                            ":lock: El texto se envía al servidor de Ollama configurado. Revisa y elimina datos personales antes de enviarlo."
                         else
                             ":lock: Antes de enviar a Gemini ocultamos tu DNI, celular y correo. Aun así, no pegues datos que no quieras compartir.",
                         fontSize = 11.5.sp, color = K.Muted2, modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
@@ -215,11 +273,33 @@ fun TranslatorScreen(onBack: () -> Unit) {
                             CircularProgressIndicator(color = K.SelvaText, modifier = Modifier.size(32.dp))
                         }
                     }
-                    aiError?.let { ErrorCard("No se pudo explicar", it, Modifier.padding(bottom = 14.dp)) }
+                    aiError?.let {
+                        if (AiClient.cloudEnabled) {
+                            Text(it, color = K.Muted, modifier = Modifier.padding(bottom = 12.dp))
+                            if (question.isNotBlank()) Text("Lite explica el documento sin responder la pregunta personalizada.", color = K.Muted, fontSize = 13.sp)
+                            if (localLoading) Text("Leyendo en el celular…")
+                            else result?.let { local -> LocalResult(local, speak) }
+                        } else ErrorCard("No se pudo explicar", it, Modifier.padding(bottom = 14.dp))
+                    }
                     aiText?.let { t ->
-                        KCard(Modifier.fillMaxWidth().padding(bottom = 12.dp), background = AiBg, borderColor = AiBorder) {
-                            IconLabel(":autoawesome: EXPLICACIÓN CON IA", fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = K.SelvaText, modifier = Modifier.padding(bottom = 8.dp))
-                            Text(t, fontSize = 14.sp, color = K.Ink, lineHeight = 21.sp)
+                        val cards = remember(t) { t.trim().split(Regex("\\n\\s*\\n")) }
+                        cards.forEach { part ->
+                            val title = part.substringBefore('\n')
+                            val labeled = title == "Tu pregunta" || (title.startsWith("¿") && title.endsWith("?"))
+                            KCard(Modifier.fillMaxWidth().padding(bottom = 10.dp), background = AiBg, borderColor = AiBorder) {
+                                Text(if (labeled) title else "En palabras sencillas", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = K.SelvaText)
+                                Text(if (labeled) part.substringAfter('\n') else part, fontSize = 15.sp, color = K.Ink, lineHeight = 22.sp, modifier = Modifier.padding(top = 4.dp))
+                            }
+                        }
+                        val glossary = remember(docText) {
+                            val words = " " + BureaucracyTranslator.normalize(docText) + " "
+                            BureaucracyTranslator.GLOSSARY.filter { term ->
+                                term.patterns.any { pattern -> words.contains(" $pattern ") }
+                            }.take(4)
+                        }
+                        if (glossary.isNotEmpty()) {
+                            SectionLabel("Palabras del documento")
+                            glossary.forEach { term -> TermCard(term, K.GreenSoft, K.GreenSoftBorder) }
                         }
                         SecondaryButton(if (speak.isSpeaking) ":stop: Detener explicación" else ":volumeup: Escuchar explicación", { speak(t) })
                         Text(
@@ -261,6 +341,10 @@ private fun LocalResult(r: BureaucracyTranslator.Result, speak: Speaker) {
     }
 
     KCard(Modifier.fillMaxWidth().padding(bottom = 12.dp), background = K.GreenSoft, borderColor = K.GreenSoftBorder) {
+        r.decision?.let { explanation ->
+            Text("DECISIÓN DETECTADA", fontWeight = FontWeight.Bold, color = K.Green, fontSize = 11.sp)
+            Text(explanation, color = K.Ink, fontSize = 15.sp, modifier = Modifier.padding(vertical = 8.dp))
+        }
         Text("EN PALABRAS SIMPLES", fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = K.Green, modifier = Modifier.padding(bottom = 6.dp))
         Text(r.simplifiedText, fontSize = 14.sp, color = K.Ink, lineHeight = 21.sp)
     }

@@ -31,8 +31,9 @@ object BureaucracyTranslator {
         val deadlines: List<String>,
         val documents: List<String>,
         val actions: List<String>,
+        val decision: String? = null,
     ) {
-        val isEmpty: Boolean get() = terms.isEmpty() && deadlines.isEmpty() && actions.isEmpty()
+        val isEmpty: Boolean get() = decision == null && terms.isEmpty() && deadlines.isEmpty() && actions.isEmpty()
     }
 
     // ------------------------------------------------------------------
@@ -315,7 +316,7 @@ object BureaucracyTranslator {
         "suscribir" to "firmar",
         "debidamente" to "",
         "dicho documento|el referido documento|el citado documento" to "ese documento",
-        "la presente" to "esta carta",
+        "la presente carta" to "esta carta",
         "a la brevedad posible" to "lo antes posible",
         "proceder[aá] a" to "va a",
     ).map { (p, r) ->
@@ -367,11 +368,37 @@ object BureaucracyTranslator {
     // ------------------------------------------------------------------
     // Proceso completo
     // ------------------------------------------------------------------
+    // Solo interpretar el inicio de la parte resolutiva. Evitar citas y advertencias.
+    private val decisions = listOf(
+        "declarar improcedente " to "La entidad indica que el pedido no procede. Revisa el motivo en el documento.",
+        "declarar inadmisible " to "La entidad no admite el pedido. Revisa qué requisito falta y si indica un plazo para corregirlo.",
+        "declarar infundado " to "La entidad evaluó los argumentos y los rechazó.",
+        "declarar la nulidad " to "La entidad declara inválido el acto indicado.",
+        "declarar patrimonio cultural de la nacion " to "Se reconoce oficialmente como Patrimonio Cultural de la Nación lo que se describe a continuación.",
+        "acreditar la disponibilidad hidrica " to "Se confirma que hay agua disponible en las condiciones indicadas. Revisa el volumen y el período.",
+        "aprobar los certificados nominativos " to "Se aprueban certificados a nombre de las personas indicadas.",
+        "otorgar licencia de uso de agua " to "Se concede un permiso para usar agua según las condiciones indicadas.",
+        "extinguir la licencia de uso de agua " to "Se da por terminado el permiso de uso de agua indicado.",
+        "rectificar el error material " to "La entidad corrige un error en un documento anterior. Compara el dato anterior con el corregido.",
+        "prorrogar por unica vez " to "Se amplía el plazo una sola vez. Revisa desde cuándo se cuenta.",
+        "aprobar el plan " to "La entidad aprueba el plan mencionado.",
+        "denegar la solicitud " to "La entidad rechaza la solicitud indicada.",
+    )
+    private val heading = Regex("""^(?:se resuelve )?(?:articulo (?:primero|1 o|1) )?""")
+    private fun explainDecision(text: String): String? {
+        val start = normalize(text).replaceFirst(heading, "") + " "
+        if (start.startsWith("aprobar los ") &&
+            Regex("""^aprobar los [a-z ]{2,40} [0-9]{1,3} certificados nominativos """).containsMatchIn(start))
+            return "Se aprueba la cantidad indicada de certificados individuales."
+        return decisions.firstOrNull { start.startsWith(it.first) }?.second
+    }
+
     fun translate(text: String): Result {
         val terms = detectTerms(text)
         val simplified = simplify(text)
         return Result(
             simplifiedText = simplified,
+            decision = explainDecision(text),
             terms = terms,
             deadlines = extractDeadlines(text),
             documents = terms.filter { it.isDocument }.map { it.label },

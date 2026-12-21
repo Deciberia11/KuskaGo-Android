@@ -46,21 +46,27 @@ android {
             val f = rootProject.file("local.properties")
             if (f.exists()) f.inputStream().use { load(it) }
         }
-        buildConfigField("String", "GEMINI_API_KEY", quotedConfig(localProps.getProperty("GEMINI_API_KEY", "").trim()))
+        buildConfigField("String", "GEMINI_API_KEY", quotedConfig(""))
         buildConfigField("String", "PENSION65_URL", quotedConfig(localProps.getProperty(
             "PENSION65_URL", "https://kuskago-requisitos.pages.dev/pension65.json"
         ).trim()))
         buildConfigField("String", "GEMINI_MODEL", quotedConfig(localProps.getProperty("GEMINI_MODEL", "gemini-3.8-flash").trim()))
 
-        // IA local con Ollama (gratis, corre en tu PC). Valores por defecto; se pueden cambiar dentro de la app.
-        //   OLLAMA_URL=http://10.0.2.2:11434   (emulador)  ·  http://IP_DE_TU_PC:11434  (celular en la misma Wi-Fi)
-        //   OLLAMA_MODEL=llama3.2:3b
-        buildConfigField("String", "OLLAMA_URL", quotedConfig(localProps.getProperty("OLLAMA_URL", "http://10.0.2.2:11434").trim()))
-        buildConfigField("String", "OLLAMA_MODEL", quotedConfig(localProps.getProperty("OLLAMA_MODEL", "llama3.2:3b").trim()))
+        // Piloto Azure. No distribuir claves de proveedores en el APK.
+        buildConfigField("String", "OLLAMA_URL", quotedConfig("https://kuskaia-usil-1217.westus2.cloudapp.azure.com"))
+        buildConfigField("String", "OLLAMA_MODEL", quotedConfig("qwen2.5:1.5b"))
     }
 
     buildTypes {
+        // Solo para el APK de prueba. La invitación compartida es revocable.
+        debug {
+            val props = Properties()
+            val source = rootProject.file("local.properties")
+            if (source.exists()) source.inputStream().use { props.load(it) }
+            buildConfigField("String", "KUSKA_PILOT_CODE", quotedConfig(props.getProperty("KUSKA_PILOT_CODE", "").trim()))
+        }
         release {
+            buildConfigField("String", "KUSKA_PILOT_CODE", quotedConfig(""))
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

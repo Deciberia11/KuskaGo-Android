@@ -45,7 +45,11 @@ object AiClient {
 
     private const val PREFS = "kuskago_ai"
 
+    val pilotAvailable: Boolean get() = BuildConfig.KUSKA_PILOT_CODE.isNotBlank()
+    val cloudEnabled: Boolean get() = BuildConfig.OLLAMA_URL.startsWith("https://")
+
     fun load(context: Context): Settings {
+        if (cloudEnabled) return Settings(provider = Provider.OLLAMA)
         val sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val defaults = Settings()
         return Settings(
@@ -104,13 +108,15 @@ object AiClient {
 
     // ---------------- Uso principal ----------------
 
-    suspend fun explain(settings: Settings, text: String): Outcome = withContext(Dispatchers.IO) {
+    suspend fun explain(settings: Settings, text: String, question: String = ""): Outcome = withContext(Dispatchers.IO) {
         if (text.isBlank()) return@withContext Outcome.Error("Pega un texto o carga un archivo .txt para explicarlo.")
+        if (cloudEnabled && settings.ollamaUrl != BuildConfig.OLLAMA_URL) return@withContext Outcome.Error("Dirección incorrecta.")
+        if (cloudEnabled && !pilotAvailable) return@withContext Outcome.Error("Acceso al piloto no disponible.")
         val safe = "Texto oficial:\n" + maskPersonalData(text.take(6000))
         val answer = when (settings.provider) {
             Provider.OLLAMA -> {
                 val error = validateOllama(settings)
-                if (error != null) Outcome.Error(error) else ollamaChat(settings, safe)
+                if (error != null) Outcome.Error(error) else ollamaChat(settings, safe, maskPersonalData(question.trim().take(300)))
             }
             Provider.GEMINI -> GeminiClient.explain(settings.geminiModel, SYSTEM_PROMPT, safe)
         }
@@ -158,9 +164,10 @@ object AiClient {
 
     // ---------------- Ollama ----------------
 
-    private fun ollamaChat(s: Settings, userText: String): Outcome {
+    private fun ollamaChat(s: Settings, userText: String, question: String): Outcome {
         val body = JSONObject()
             .put("model", s.ollamaModel.trim())
+            .put("question", question)
             .put("stream", false)
             .put(
                 "messages",
@@ -171,7 +178,10 @@ object AiClient {
             .put("options", JSONObject().put("temperature", 0.2).put("num_ctx", 4096).put("num_predict", 700))
         return try {
             // Los modelos locales en CPU pueden tardar: damos hasta 3 minutos.
-            val (code, raw) = http("POST", s.ollamaUrl.trim().trimEnd('/') + "/api/chat", body.toString(), emptyMap(), 180_000)
+            val (code, raw) = http("POST", s.ollamaUrl.trim().trimEnd('/') + "/api/chat", body.toString(),
+                if (cloudEnabled) mapOf("Authorization" to "Bearer "+BuildConfig.KUSKA_PILOT_CODE) else emptyMap(),
+                if (cloudEnabled) 45_000 else 180_000)
+            if (cloudEnabled && code == 401) return Outcome.Error("Acceso al piloto vencido.")
             if (code !in 200..299) {
                 val err = runCatching { JSONObject(raw).optString("error") }.getOrDefault("")
                 return if (err.contains("not found", ignoreCase = true))
@@ -206,7 +216,7 @@ object AiClient {
         try {
             conn.requestMethod = method
             conn.instanceFollowRedirects = false
-            conn.connectTimeout = 8_000
+            conn.connectTimeout = if (cloudEnabled) 4_000 else 8_000
             conn.readTimeout = readTimeoutMs
             headers.forEach { (k, v) -> conn.setRequestProperty(k, v) }
             if (body != null) {
