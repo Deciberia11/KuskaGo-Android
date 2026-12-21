@@ -1,3 +1,4 @@
+from device_access import authorize
 import hashlib,hmac,json,time,urllib.request,threading,collections,os
 from urllib.error import URLError
 lock=threading.Lock()
@@ -8,12 +9,11 @@ def application(env,respond):
         respond(status,[('Content-Type','application/json'),('Cache-Control','no-store')])
         return [json.dumps(data or {}).encode()]
     if env['PATH_INFO']!='/api/chat' or env['REQUEST_METHOD']!='POST':return send('404 Not Found')
-    token=env.get('HTTP_AUTHORIZATION','')
-    if not token.startswith('Bearer ') or not hmac.compare_digest(hashlib.sha256(token[7:].encode()).hexdigest(),os.environ['PILOT_HASH']):return send('401 Unauthorized')
     try:
         n=int(env.get('CONTENT_LENGTH') or 0)
         if not 0<n<=48000:return send('413 Too Large')
-        data=json.loads(env['wsgi.input'].read(n))
+        raw = env['wsgi.input'].read(n)
+        data=json.loads(raw)
         msg=data['messages'][-1]
         question=data.get('question','')
         if not isinstance(question,str) or len(question)>300:raise ValueError()
@@ -21,6 +21,8 @@ def application(env,respond):
         text=msg['content']
         if msg['role']!='user' or not isinstance(text,str) or not 1<=len(text.strip())<=6500:raise ValueError()
     except (ValueError,KeyError,IndexError,TypeError,RecursionError):return send('400 Bad Request')
+    denied = authorize(env, raw)
+    if denied: return send(denied)
     with lock:
         now=time.monotonic()
         while times and now-times[0]>60:times.popleft()

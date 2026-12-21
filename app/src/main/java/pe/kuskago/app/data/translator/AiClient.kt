@@ -45,7 +45,6 @@ object AiClient {
 
     private const val PREFS = "kuskago_ai"
 
-    val pilotAvailable: Boolean get() = BuildConfig.KUSKA_PILOT_CODE.isNotBlank()
     val cloudEnabled: Boolean get() = BuildConfig.OLLAMA_URL.startsWith("https://")
 
     fun load(context: Context): Settings {
@@ -111,7 +110,6 @@ object AiClient {
     suspend fun explain(settings: Settings, text: String, question: String = ""): Outcome = withContext(Dispatchers.IO) {
         if (text.isBlank()) return@withContext Outcome.Error("Pega un texto o carga un archivo .txt para explicarlo.")
         if (cloudEnabled && settings.ollamaUrl != BuildConfig.OLLAMA_URL) return@withContext Outcome.Error("Dirección incorrecta.")
-        if (cloudEnabled && !pilotAvailable) return@withContext Outcome.Error("Acceso al piloto no disponible.")
         val safe = "Texto oficial:\n" + maskPersonalData(text.take(6000))
         val answer = when (settings.provider) {
             Provider.OLLAMA -> {
@@ -178,10 +176,13 @@ object AiClient {
             .put("options", JSONObject().put("temperature", 0.2).put("num_ctx", 4096).put("num_predict", 700))
         return try {
             // Los modelos locales en CPU pueden tardar: damos hasta 3 minutos.
-            val (code, raw) = http("POST", s.ollamaUrl.trim().trimEnd('/') + "/api/chat", body.toString(),
-                if (cloudEnabled) mapOf("Authorization" to "Bearer "+BuildConfig.KUSKA_PILOT_CODE) else emptyMap(),
+            val payload = body.toString()
+            val (code, raw) = http("POST", s.ollamaUrl.trim().trimEnd('/') + "/api/chat", payload,
+                if (cloudEnabled) DeviceAccess.headers(payload) else emptyMap(),
                 if (cloudEnabled) 45_000 else 180_000)
-            if (cloudEnabled && code == 401) return Outcome.Error("Acceso al piloto vencido.")
+            if (cloudEnabled && code == 401) return Outcome.Error("Acceso no verificado. Revisa la fecha y hora del celular.")
+            if (cloudEnabled && code == 403) return Outcome.Error("Acceso al piloto cerrado para este dispositivo.")
+            if (cloudEnabled && code == 429) return Outcome.Error("Acceso temporalmente limitado. Inténtalo en un minuto.")
             if (code !in 200..299) {
                 val err = runCatching { JSONObject(raw).optString("error") }.getOrDefault("")
                 return if (err.contains("not found", ignoreCase = true))

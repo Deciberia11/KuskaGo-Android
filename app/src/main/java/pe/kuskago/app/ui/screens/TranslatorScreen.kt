@@ -138,7 +138,6 @@ fun TranslatorScreen(onBack: () -> Unit) {
         val online = network?.getNetworkCapabilities(network.activeNetwork)
             ?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
         if (AiClient.cloudEnabled && !online) return unavailable("Sin internet.")
-        if (AiClient.cloudEnabled && !AiClient.pilotAvailable) return unavailable("Acceso al piloto no disponible.")
         aiLoading = true
         val requestedSettings = ai
         val requestedText = docText

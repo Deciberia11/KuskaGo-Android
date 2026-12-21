@@ -58,15 +58,7 @@ android {
     }
 
     buildTypes {
-        // Solo para el APK de prueba. La invitación compartida es revocable.
-        debug {
-            val props = Properties()
-            val source = rootProject.file("local.properties")
-            if (source.exists()) source.inputStream().use { props.load(it) }
-            buildConfigField("String", "KUSKA_PILOT_CODE", quotedConfig(props.getProperty("KUSKA_PILOT_CODE", "").trim()))
-        }
         release {
-            buildConfigField("String", "KUSKA_PILOT_CODE", quotedConfig(""))
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
