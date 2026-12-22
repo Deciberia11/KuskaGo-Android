@@ -4,6 +4,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -28,11 +31,14 @@ import pe.kuskago.app.data.AccessPrefs
  *   Tinta           #14302A  texto                                       (sobre crema 13.6:1, AAA)
  */
 object K {
+    // 0: identidad original; 1: reforzado; 2: alto contraste sobre fondo claro.
+    var contrastLevel by mutableIntStateOf(0)
+
     // ---- Paleta base ----
     val Verde = Color(0xFF0B7A55)
     val VerdeOscuro = Color(0xFF075C40)
     val VerdeBrillante = Color(0xFF22B573)     // solo decorativo (barras, franja), nunca texto
-    val Menta = Color(0xFFDFF5EA)
+    val Menta get() = if (contrastLevel == 2) Color.White else Color(0xFFDFF5EA)
     val Oro = Color(0xFFF5B700)
     val Terracota = Color(0xFFC2410C)
     val TerracotaText = Color(0xFF9A3412)    // texto terracota sobre su fondo suave (6:1)
@@ -42,38 +48,38 @@ object K {
     val Crema = Color(0xFFFFFAF0)
 
     // ---- Principal ----
-    val Green = Verde
+    val Green get() = when (contrastLevel) { 2 -> Color(0xFF064C35); 1 -> VerdeOscuro; else -> Verde }
     val GreenDark = VerdeOscuro
     val GreenLight = VerdeBrillante
-    val GreenSoft = Menta
-    val GreenSoftBorder = Color(0xFFB5E6CD)
-    val Mint = Menta
+    val GreenSoft get() = Menta
+    val GreenSoftBorder get() = if (contrastLevel > 0) Green else Color(0xFF5B8871)
+    val Mint get() = Menta
 
     // ---- Éxito ----
     val SelvaText = Color(0xFF0A6E4F)          // 5.5:1 sobre menta
-    val OkBg = Menta
-    val OkBorder = GreenSoftBorder
+    val OkBg get() = Menta
+    val OkBorder get() = GreenSoftBorder
 
     // ---- Avisos (oro) ----
-    val WarnBg = Color(0xFFFFF3C4)
-    val WarnBorder = Color(0xFFF5D46B)
-    val WarnText = Color(0xFF7A5200)           // 6.2:1 sobre su fondo
+    val WarnBg get() = if (contrastLevel == 2) Color.White else Color(0xFFFFF3C4)
+    val WarnBorder get() = if (contrastLevel > 0) Border else Color(0xFF8A722B)
+    val WarnText get() = if (contrastLevel > 0) Color(0xFF563800) else Color(0xFF7A5200)           // 6.2:1 sobre su fondo
 
     // ---- Neutros ----
-    val Bg = Crema
-    val Ink = Color(0xFF14302A)
-    val Border = Color(0xFFE6DFD0)
-    val RowBorder = Color(0xFFF0EADD)
-    val Muted = Color(0xFF56625D)              // 6.1:1 sobre crema
-    val Muted2 = Color(0xFF5C6863)             // 5.6:1
-    val Label = Color(0xFF34443F)
-    val Faint = Color(0xFFB8B2A4)
+    val Bg get() = if (contrastLevel == 2) Color.White else Crema
+    val Ink get() = if (contrastLevel == 2) Color.Black else Color(0xFF14302A)
+    val Border get() = when (contrastLevel) { 2 -> Color(0xFF202C27); 1 -> Color(0xFF56625D); else -> Color(0xFF78877E) }
+    val RowBorder get() = if (contrastLevel > 0) Border else Color(0xFFF0EADD)
+    val Muted get() = when (contrastLevel) { 2 -> Color(0xFF202C27); 1 -> Color(0xFF34443F); else -> Color(0xFF56625D) }              // 6.1:1 sobre crema
+    val Muted2 get() = if (contrastLevel > 0) Muted else Color(0xFF5C6863)             // 5.6:1
+    val Label get() = if (contrastLevel == 2) Color.Black else Color(0xFF34443F)
+    val Faint get() = Muted
     val Track = Color(0xFFEDE7DA)
     val White = Color(0xFFFFFFFF)
 
     // ---- Alertas ----
     val ErrorBg = Color(0xFFFDE7E7)
-    val ErrorBorder = Color(0xFFF5B5B5)
+    val ErrorBorder get() = if (contrastLevel > 0) Border else Color(0xFFB75A5A)
     val ErrorTitle = Color(0xFFB3261E)         // 5.5:1 sobre su fondo
     val ErrorBody = Color(0xFF7F1D1D)
     val Badge = Rojo
@@ -81,10 +87,10 @@ object K {
     val ContrastBg = Color(0xFF0F1A17)
 
     // ---- Categorías (fondo suave + texto/ícono fuerte) ----
-    val SkyBg = Color(0xFFE3F0FB); val SkyBorder = Color(0xFFB6D4F2); val SkyText = Celeste       // 5.0:1
-    val MustardBg = WarnBg; val MustardBorder = WarnBorder; val MustardText = WarnText
-    val PurpleBg = Color(0xFFF1E8FB); val PurpleBorder = Color(0xFFD9C3F2); val PurpleText = Morado // 6.2:1
-    val OrangeBg = Color(0xFFFDE8DC); val OrangeBorder = Color(0xFFF6C3A6)
+    val SkyBg get() = if (contrastLevel == 2) Color.White else Color(0xFFE3F0FB); val SkyBorder get() = if (contrastLevel > 0) Border else Color(0xFF567DA1); val SkyText get() = if (contrastLevel > 0) Color(0xFF0C3870) else Celeste       // 5.0:1
+    val MustardBg get() = WarnBg; val MustardBorder get() = WarnBorder; val MustardText = WarnText
+    val PurpleBg get() = if (contrastLevel == 2) Color.White else Color(0xFFF1E8FB); val PurpleBorder get() = if (contrastLevel > 0) Border else Color(0xFF82679B); val PurpleText get() = if (contrastLevel > 0) Color(0xFF44206F) else Morado // 6.2:1
+    val OrangeBg get() = if (contrastLevel == 2) Color.White else Color(0xFFFDE8DC); val OrangeBorder get() = if (contrastLevel > 0) Border else Color(0xFFA56C4E)
 
     // ---- Nombres usados en la versión anterior (se mantienen para no romper pantallas) ----
     val Mar = Verde
@@ -92,7 +98,7 @@ object K {
     val Sierra = Oro
     val Costa = Crema
     val Bandera = Rojo
-    val Pizarra = Ink
+    val Pizarra get() = Ink
 
     // ---- Franja andina ----
     val Mustard = Oro

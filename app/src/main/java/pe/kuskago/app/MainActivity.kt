@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.SystemBarStyle
 import androidx.compose.animation.Crossfade
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,6 +26,7 @@ import pe.kuskago.app.data.KuskaStore
 import pe.kuskago.app.ui.screens.AccessibilityScreen
 import pe.kuskago.app.ui.screens.AlertsScreen
 import pe.kuskago.app.ui.screens.CitizenRouteScreen
+import pe.kuskago.app.ui.screens.BeforeVisitScreen
 import pe.kuskago.app.ui.screens.DocumentsScreen
 import pe.kuskago.app.ui.screens.EditProfileScreen
 import pe.kuskago.app.ui.screens.FamilyScreen
@@ -53,7 +55,10 @@ import pe.kuskago.app.ui.theme.textScale
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.BLACK),
+            navigationBarStyle = SystemBarStyle.light(0xFFFFFAF0.toInt(), 0xFF14302A.toInt()),
+        )
         setContent {
             KuskaTheme {
                 KuskaGoApp()
@@ -67,7 +72,7 @@ enum class Route {
     Home, HomeSimple, Search, Profile, Accessibility,
     TramiteDetail, RequisitoDetail, Templates, Translator, TramiteWizard,
     Documents, Family, Help, CitizenRoute, Alerts, EditProfile, SimpleFlow,
-    MyTramites, CompleteGuide, Support,
+    MyTramites, CompleteGuide, Support, BeforeVisit,
 }
 
 /** Pila de navegación simple: ir a una pantalla que ya está en la pila vuelve a ella. */
@@ -131,6 +136,8 @@ fun KuskaGoApp() {
         }
     }
     var wizardType by rememberSaveable { mutableStateOf("terreno") }
+    var familyWizardDnis by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var selectedTramiteId by rememberSaveable { mutableStateOf<Long?>(null) }
     var detailTab by rememberSaveable { mutableStateOf("resumen") }
     var profileUpdated by rememberSaveable { mutableStateOf(false) }
 
@@ -144,10 +151,11 @@ fun KuskaGoApp() {
     val currentRoute = if (nav.current == Route.Home || nav.current == Route.HomeSimple) selectedHome() else nav.current
     val go: (Route) -> Unit = { r ->
         if (r == Route.TramiteDetail) detailTab = "resumen"
+        if (r == Route.MyTramites) selectedTramiteId = null
         nav.go(if (r == Route.Home || r == Route.HomeSimple) selectedHome() else r)
     }
     val openEntity: () -> Unit = { detailTab = "entidad"; nav.go(Route.TramiteDetail) }
-    val openWizard: (String) -> Unit = { t -> wizardType = t; nav.go(Route.TramiteWizard) }
+    val openWizard: (String) -> Unit = { t -> familyWizardDnis=emptyList(); wizardType = t; nav.go(Route.TramiteWizard) }
 
     LaunchedEffect(nav.current) {
         if (nav.current != Route.Profile) profileUpdated = false
@@ -158,6 +166,10 @@ fun KuskaGoApp() {
     // "Texto grande" de las preferencias se aplica a TODA la app (se vuelve a leer al cambiar de pantalla).
     val appTextScale = remember(nav.current) {
         store.currentUser()?.dni?.let { store.getPrefs(it) }.textScale()
+    }
+    LaunchedEffect(nav.current) {
+        val prefs = store.currentUser()?.dni?.let { store.getPrefs(it) }
+        pe.kuskago.app.ui.theme.K.contrastLevel = if (prefs?.contrast == true) prefs.contrastLevel else 0
     }
     val baseDensity = LocalDensity.current
 
@@ -199,6 +211,7 @@ fun KuskaGoApp() {
                 store = store,
                 onExit = { nav.back() },
                 onGoToLogin = { nav.go(Route.Login) },
+                onSupport = { nav.go(Route.Support) },
             )
 
             Route.Preferences -> PreferencesScreen(
@@ -232,6 +245,7 @@ fun KuskaGoApp() {
 
             Route.TramiteWizard -> TramiteWizardScreen(
                 type = wizardType,
+                familyDnis = familyWizardDnis,
                 store = store,
                 onExit = { nav.back() },
                 go = go,
@@ -260,7 +274,7 @@ fun KuskaGoApp() {
                 store = store,
                 onExit = { nav.back() },
                 go = go,
-                onFamilyWizard = { openWizard("herencia") },
+                onFamilyWizard = { dnis -> openWizard("herencia"); familyWizardDnis=dnis },
             )
 
             Route.Help -> HelpScreen(onExit = { nav.back() }, go = go)
@@ -270,30 +284,39 @@ fun KuskaGoApp() {
             Route.Support -> SupportScreen(onBack = { nav.back() })
 
             Route.MyTramites -> MyTramitesScreen(
+                initialTramiteId = selectedTramiteId,
                 store = store,
                 onBack = { nav.back() },
                 go = go,
                 onOpenWizard = openWizard,
             )
 
+            Route.BeforeVisit -> BeforeVisitScreen(store, { nav.back() },
+                { nav.go(Route.CitizenRoute) }, openWizard)
+
             Route.CitizenRoute -> CitizenRouteScreen(
                 store = store,
                 onExit = { nav.back() },
                 go = go,
                 onEntity = openEntity,
+                onOpenWizard = openWizard,
             )
 
-            Route.Alerts -> AlertsScreen(store = store, onExit = { nav.back() }, go = go)
+            Route.Alerts -> AlertsScreen(store = store, onExit = { nav.back() }, go = go,
+                onOpenTramite = { id ->
+                    if (store.getTramites().any { it.id==id }) { selectedTramiteId=id; nav.go(Route.MyTramites) }
+                })
 
             Route.SimpleFlow -> SimpleFlowScreen(onExit = { nav.back() }, go = go)
 
             Route.Profile -> ProfileScreen(
                 store = store,
                 showUpdated = profileUpdated,
-                onAccountDeleted = { nav.reset(Route.Welcome, Route.Login) },
+                onAccountDeleted = { familyWizardDnis=emptyList(); selectedTramiteId=null; nav.reset(Route.Welcome, Route.Login) },
                 onBack = { nav.back() },
                 go = go,
                 onLogout = {
+                    familyWizardDnis=emptyList(); selectedTramiteId=null
                     store.setRememberSession(false)
                     store.setCurrentUser(null)
                     nav.reset(Route.Welcome, Route.Login)

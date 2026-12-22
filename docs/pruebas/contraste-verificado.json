@@ -1,0 +1,662 @@
+[
+  {
+    "level": 0,
+    "foreground": "Ink",
+    "background": "Bg",
+    "fg": "14302A",
+    "bg": "FFFAF0",
+    "ratio": 13.583,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 0,
+    "foreground": "Muted",
+    "background": "Bg",
+    "fg": "56625D",
+    "bg": "FFFAF0",
+    "ratio": 6.115,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 0,
+    "foreground": "Muted2",
+    "background": "White",
+    "fg": "5C6863",
+    "bg": "FFFFFF",
+    "ratio": 5.809,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 0,
+    "foreground": "Faint",
+    "background": "White",
+    "fg": "56625D",
+    "bg": "FFFFFF",
+    "ratio": 6.362,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 0,
+    "foreground": "Label",
+    "background": "White",
+    "fg": "34443F",
+    "bg": "FFFFFF",
+    "ratio": 10.271,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 0,
+    "foreground": "White",
+    "background": "Green",
+    "fg": "FFFFFF",
+    "bg": "0B7A55",
+    "ratio": 5.345,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 0,
+    "foreground": "GreenDark",
+    "background": "GreenSoft",
+    "fg": "075C40",
+    "bg": "DFF5EA",
+    "ratio": 7.034,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 0,
+    "foreground": "Muted",
+    "background": "GreenSoft",
+    "fg": "56625D",
+    "bg": "DFF5EA",
+    "ratio": 5.57,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 0,
+    "foreground": "WarnText",
+    "background": "WarnBg",
+    "fg": "7A5200",
+    "bg": "FFF3C4",
+    "ratio": 6.218,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 0,
+    "foreground": "SkyText",
+    "background": "SkyBg",
+    "fg": "1565C0",
+    "bg": "E3F0FB",
+    "ratio": 4.959,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 0,
+    "foreground": "PurpleText",
+    "background": "PurpleBg",
+    "fg": "6F35B5",
+    "bg": "F1E8FB",
+    "ratio": 6.197,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 0,
+    "foreground": "TerracotaText",
+    "background": "OrangeBg",
+    "fg": "9A3412",
+    "bg": "FDE8DC",
+    "ratio": 6.177,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 0,
+    "foreground": "ErrorTitle",
+    "background": "ErrorBg",
+    "fg": "B3261E",
+    "bg": "FDE7E7",
+    "ratio": 5.528,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 0,
+    "foreground": "ErrorBody",
+    "background": "ErrorBg",
+    "fg": "7F1D1D",
+    "bg": "FDE7E7",
+    "ratio": 8.474,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 0,
+    "foreground": "Border",
+    "background": "White",
+    "fg": "78877E",
+    "bg": "FFFFFF",
+    "ratio": 3.773,
+    "minimum": 3,
+    "passed": true
+  },
+  {
+    "level": 0,
+    "foreground": "Border",
+    "background": "Bg",
+    "fg": "78877E",
+    "bg": "FFFAF0",
+    "ratio": 3.627,
+    "minimum": 3,
+    "passed": true
+  },
+  {
+    "level": 0,
+    "foreground": "GreenSoftBorder",
+    "background": "GreenSoft",
+    "fg": "5B8871",
+    "bg": "DFF5EA",
+    "ratio": 3.533,
+    "minimum": 3,
+    "passed": true
+  },
+  {
+    "level": 0,
+    "foreground": "WarnBorder",
+    "background": "WarnBg",
+    "fg": "8A722B",
+    "bg": "FFF3C4",
+    "ratio": 4.172,
+    "minimum": 3,
+    "passed": true
+  },
+  {
+    "level": 0,
+    "foreground": "SkyBorder",
+    "background": "SkyBg",
+    "fg": "567DA1",
+    "bg": "E3F0FB",
+    "ratio": 3.742,
+    "minimum": 3,
+    "passed": true
+  },
+  {
+    "level": 0,
+    "foreground": "PurpleBorder",
+    "background": "PurpleBg",
+    "fg": "82679B",
+    "bg": "F1E8FB",
+    "ratio": 4.052,
+    "minimum": 3,
+    "passed": true
+  },
+  {
+    "level": 0,
+    "foreground": "OrangeBorder",
+    "background": "OrangeBg",
+    "fg": "A56C4E",
+    "bg": "FDE8DC",
+    "ratio": 3.657,
+    "minimum": 3,
+    "passed": true
+  },
+  {
+    "level": 0,
+    "foreground": "ErrorBorder",
+    "background": "ErrorBg",
+    "fg": "B75A5A",
+    "bg": "FDE7E7",
+    "ratio": 3.841,
+    "minimum": 3,
+    "passed": true
+  },
+  {
+    "level": 1,
+    "foreground": "Ink",
+    "background": "Bg",
+    "fg": "14302A",
+    "bg": "FFFAF0",
+    "ratio": 13.583,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 1,
+    "foreground": "Muted",
+    "background": "Bg",
+    "fg": "34443F",
+    "bg": "FFFAF0",
+    "ratio": 9.872,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 1,
+    "foreground": "Muted2",
+    "background": "White",
+    "fg": "34443F",
+    "bg": "FFFFFF",
+    "ratio": 10.271,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 1,
+    "foreground": "Faint",
+    "background": "White",
+    "fg": "34443F",
+    "bg": "FFFFFF",
+    "ratio": 10.271,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 1,
+    "foreground": "Label",
+    "background": "White",
+    "fg": "34443F",
+    "bg": "FFFFFF",
+    "ratio": 10.271,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 1,
+    "foreground": "White",
+    "background": "Green",
+    "fg": "FFFFFF",
+    "bg": "075C40",
+    "ratio": 8.034,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 1,
+    "foreground": "GreenDark",
+    "background": "GreenSoft",
+    "fg": "075C40",
+    "bg": "DFF5EA",
+    "ratio": 7.034,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 1,
+    "foreground": "Muted",
+    "background": "GreenSoft",
+    "fg": "34443F",
+    "bg": "DFF5EA",
+    "ratio": 8.993,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 1,
+    "foreground": "WarnText",
+    "background": "WarnBg",
+    "fg": "563800",
+    "bg": "FFF3C4",
+    "ratio": 9.621,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 1,
+    "foreground": "SkyText",
+    "background": "SkyBg",
+    "fg": "0C3870",
+    "bg": "E3F0FB",
+    "ratio": 9.984,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 1,
+    "foreground": "PurpleText",
+    "background": "PurpleBg",
+    "fg": "44206F",
+    "bg": "F1E8FB",
+    "ratio": 10.509,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 1,
+    "foreground": "TerracotaText",
+    "background": "OrangeBg",
+    "fg": "9A3412",
+    "bg": "FDE8DC",
+    "ratio": 6.177,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 1,
+    "foreground": "ErrorTitle",
+    "background": "ErrorBg",
+    "fg": "B3261E",
+    "bg": "FDE7E7",
+    "ratio": 5.528,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 1,
+    "foreground": "ErrorBody",
+    "background": "ErrorBg",
+    "fg": "7F1D1D",
+    "bg": "FDE7E7",
+    "ratio": 8.474,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 1,
+    "foreground": "Border",
+    "background": "White",
+    "fg": "56625D",
+    "bg": "FFFFFF",
+    "ratio": 6.362,
+    "minimum": 3,
+    "passed": true
+  },
+  {
+    "level": 1,
+    "foreground": "Border",
+    "background": "Bg",
+    "fg": "56625D",
+    "bg": "FFFAF0",
+    "ratio": 6.115,
+    "minimum": 3,
+    "passed": true
+  },
+  {
+    "level": 1,
+    "foreground": "GreenSoftBorder",
+    "background": "GreenSoft",
+    "fg": "075C40",
+    "bg": "DFF5EA",
+    "ratio": 7.034,
+    "minimum": 3,
+    "passed": true
+  },
+  {
+    "level": 1,
+    "foreground": "WarnBorder",
+    "background": "WarnBg",
+    "fg": "56625D",
+    "bg": "FFF3C4",
+    "ratio": 5.717,
+    "minimum": 3,
+    "passed": true
+  },
+  {
+    "level": 1,
+    "foreground": "SkyBorder",
+    "background": "SkyBg",
+    "fg": "56625D",
+    "bg": "E3F0FB",
+    "ratio": 5.491,
+    "minimum": 3,
+    "passed": true
+  },
+  {
+    "level": 1,
+    "foreground": "PurpleBorder",
+    "background": "PurpleBg",
+    "fg": "56625D",
+    "bg": "F1E8FB",
+    "ratio": 5.355,
+    "minimum": 3,
+    "passed": true
+  },
+  {
+    "level": 1,
+    "foreground": "OrangeBorder",
+    "background": "OrangeBg",
+    "fg": "56625D",
+    "bg": "FDE8DC",
+    "ratio": 5.378,
+    "minimum": 3,
+    "passed": true
+  },
+  {
+    "level": 1,
+    "foreground": "ErrorBorder",
+    "background": "ErrorBg",
+    "fg": "56625D",
+    "bg": "FDE7E7",
+    "ratio": 5.381,
+    "minimum": 3,
+    "passed": true
+  },
+  {
+    "level": 2,
+    "foreground": "Ink",
+    "background": "Bg",
+    "fg": "000000",
+    "bg": "FFFFFF",
+    "ratio": 21.0,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 2,
+    "foreground": "Muted",
+    "background": "Bg",
+    "fg": "202C27",
+    "bg": "FFFFFF",
+    "ratio": 14.473,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 2,
+    "foreground": "Muted2",
+    "background": "White",
+    "fg": "202C27",
+    "bg": "FFFFFF",
+    "ratio": 14.473,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 2,
+    "foreground": "Faint",
+    "background": "White",
+    "fg": "202C27",
+    "bg": "FFFFFF",
+    "ratio": 14.473,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 2,
+    "foreground": "Label",
+    "background": "White",
+    "fg": "000000",
+    "bg": "FFFFFF",
+    "ratio": 21.0,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 2,
+    "foreground": "White",
+    "background": "Green",
+    "fg": "FFFFFF",
+    "bg": "064C35",
+    "ratio": 10.034,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 2,
+    "foreground": "GreenDark",
+    "background": "GreenSoft",
+    "fg": "075C40",
+    "bg": "FFFFFF",
+    "ratio": 8.034,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 2,
+    "foreground": "Muted",
+    "background": "GreenSoft",
+    "fg": "202C27",
+    "bg": "FFFFFF",
+    "ratio": 14.473,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 2,
+    "foreground": "WarnText",
+    "background": "WarnBg",
+    "fg": "563800",
+    "bg": "FFFFFF",
+    "ratio": 10.707,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 2,
+    "foreground": "SkyText",
+    "background": "SkyBg",
+    "fg": "0C3870",
+    "bg": "FFFFFF",
+    "ratio": 11.569,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 2,
+    "foreground": "PurpleText",
+    "background": "PurpleBg",
+    "fg": "44206F",
+    "bg": "FFFFFF",
+    "ratio": 12.486,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 2,
+    "foreground": "TerracotaText",
+    "background": "OrangeBg",
+    "fg": "9A3412",
+    "bg": "FFFFFF",
+    "ratio": 7.307,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 2,
+    "foreground": "ErrorTitle",
+    "background": "ErrorBg",
+    "fg": "B3261E",
+    "bg": "FDE7E7",
+    "ratio": 5.528,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 2,
+    "foreground": "ErrorBody",
+    "background": "ErrorBg",
+    "fg": "7F1D1D",
+    "bg": "FDE7E7",
+    "ratio": 8.474,
+    "minimum": 4.5,
+    "passed": true
+  },
+  {
+    "level": 2,
+    "foreground": "Border",
+    "background": "White",
+    "fg": "202C27",
+    "bg": "FFFFFF",
+    "ratio": 14.473,
+    "minimum": 3,
+    "passed": true
+  },
+  {
+    "level": 2,
+    "foreground": "Border",
+    "background": "Bg",
+    "fg": "202C27",
+    "bg": "FFFFFF",
+    "ratio": 14.473,
+    "minimum": 3,
+    "passed": true
+  },
+  {
+    "level": 2,
+    "foreground": "GreenSoftBorder",
+    "background": "GreenSoft",
+    "fg": "064C35",
+    "bg": "FFFFFF",
+    "ratio": 10.034,
+    "minimum": 3,
+    "passed": true
+  },
+  {
+    "level": 2,
+    "foreground": "WarnBorder",
+    "background": "WarnBg",
+    "fg": "202C27",
+    "bg": "FFFFFF",
+    "ratio": 14.473,
+    "minimum": 3,
+    "passed": true
+  },
+  {
+    "level": 2,
+    "foreground": "SkyBorder",
+    "background": "SkyBg",
+    "fg": "202C27",
+    "bg": "FFFFFF",
+    "ratio": 14.473,
+    "minimum": 3,
+    "passed": true
+  },
+  {
+    "level": 2,
+    "foreground": "PurpleBorder",
+    "background": "PurpleBg",
+    "fg": "202C27",
+    "bg": "FFFFFF",
+    "ratio": 14.473,
+    "minimum": 3,
+    "passed": true
+  },
+  {
+    "level": 2,
+    "foreground": "OrangeBorder",
+    "background": "OrangeBg",
+    "fg": "202C27",
+    "bg": "FFFFFF",
+    "ratio": 14.473,
+    "minimum": 3,
+    "passed": true
+  },
+  {
+    "level": 2,
+    "foreground": "ErrorBorder",
+    "background": "ErrorBg",
+    "fg": "202C27",
+    "bg": "FDE7E7",
+    "ratio": 12.241,
+    "minimum": 3,
+    "passed": true
+  }
+]

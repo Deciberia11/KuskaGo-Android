@@ -1,5 +1,10 @@
 package pe.kuskago.app.ui.components
 
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -15,6 +20,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
@@ -53,6 +59,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -104,7 +111,7 @@ fun TopBar(
         val shape = RoundedCornerShape(10.dp)
         Box(
             modifier = Modifier
-                .size(40.dp)
+                .size(48.dp)
                 .clip(shape)
                 .background(K.White)
                 .border(1.dp, K.Border, shape)
@@ -142,9 +149,9 @@ fun PrimaryButton(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = minHeight),
+            .heightIn(min = minHeight.coerceAtLeast(48.dp)),
         shape = RoundedCornerShape(16.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = containerColor, contentColor = K.White),
+        colors = ButtonDefaults.buttonColors(containerColor = containerColor, contentColor = K.White, disabledContainerColor = K.Track, disabledContentColor = K.Muted),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp, pressedElevation = 1.dp),
     ) {
         IconLabel(text, fontSize = fontSize, fontWeight = FontWeight.Bold, fontFamily = KFont.Button, textAlign = TextAlign.Center)
@@ -165,7 +172,7 @@ fun SecondaryButton(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = minHeight),
+            .heightIn(min = minHeight.coerceAtLeast(48.dp)),
         shape = RoundedCornerShape(if (minHeight < 50.dp) 12.dp else 16.dp),
         border = BorderStroke(1.5.dp, borderColor),
         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
@@ -177,7 +184,7 @@ fun SecondaryButton(
 
 @Composable
 fun GhostButton(text: String, onClick: () -> Unit, fontSize: TextUnit = 13.5.sp) {
-    TextButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+    TextButton(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
         IconLabel(text, color = K.Green, fontWeight = FontWeight.Bold, fontSize = fontSize, fontFamily = KFont.Button)
     }
 }
@@ -225,9 +232,10 @@ fun ErrorCard(title: String, body: String, modifier: Modifier = Modifier) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FieldLabel(text: String, extra: String? = null) {
-    Row(modifier = Modifier.padding(bottom = 6.dp)) {
+    FlowRow(modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
         Text(text, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = K.Label)
         if (extra != null) {
             Text(" $extra", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = K.Muted2)
@@ -258,7 +266,8 @@ fun KTextField(
         minLines = minLines,
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 52.dp),
+            .heightIn(min = 52.dp)
+            .semantics { contentDescription = placeholder },
         placeholder = {
             Text(
                 placeholder,
@@ -326,6 +335,10 @@ fun CheckboxCard(
             .background(if (checked) K.GreenSoft else K.White)
             .border(1.5.dp, if (checked) K.Green else K.Border, shape)
             .clickable(enabled = enabled, role = role, onClick = onClick)
+            .semantics(mergeDescendants = true) {
+                if (role == Role.RadioButton) selected = checked
+                else if (role == Role.Checkbox) toggleableState = if (checked) ToggleableState.On else ToggleableState.Off
+            }
             .padding(15.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(13.dp),
@@ -375,12 +388,12 @@ fun TextSizeSelector(selected: Int, onSelect: (Int) -> Unit) {
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .height(44.dp)
+                        .heightIn(min = 48.dp).padding(vertical = 8.dp)
                         .clip(shape)
                         .background(if (active) K.Green else K.White)
                         .border(1.5.dp, if (active) K.Green else K.Border, shape)
                         .clickable(role = Role.RadioButton) { onSelect(n) }
-                        .semantics { contentDescription = "Tamaño $n" },
+                        .semantics { contentDescription = "Tamaño $n, ${SIZE_LABEL[n]}"; this.selected = active },
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -477,12 +490,12 @@ fun IconBox(icon: String, description: String, onClick: () -> Unit, badge: Strin
         val shape = RoundedCornerShape(12.dp)
         Box(
             modifier = Modifier
-                .size(42.dp)
+                .size(48.dp)
                 .clip(shape)
                 .background(K.White)
                 .border(1.dp, K.Border, shape)
                 .clickable(role = Role.Button, onClick = onClick)
-                .semantics { contentDescription = description },
+                .semantics { contentDescription = if (badge == null) description else "$description, $badge pendientes" },
             contentAlignment = Alignment.Center,
         ) {
             KIcon(icon, size = 22.dp, tint = K.Ink)
@@ -491,16 +504,16 @@ fun IconBox(icon: String, description: String, onClick: () -> Unit, badge: Strin
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .offset(x = 5.dp, y = (-5).dp)
-                    .size(18.dp)
-                    .clip(CircleShape)
-                    .background(K.Bg)
-                    .padding(2.dp)
-                    .clip(CircleShape)
-                    .background(K.Badge),
+                    .offset(x = 6.dp, y = (-6).dp)
+                    .defaultMinSize(minWidth = 22.dp, minHeight = 22.dp)
+                    .background(K.Badge, RoundedCornerShape(99.dp))
+                    .border(2.dp, K.White, RoundedCornerShape(99.dp))
+                    .padding(horizontal = 5.dp, vertical = 3.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(badge, color = K.White, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold)
+                Text(badge, color = K.White, fontSize = 11.sp, lineHeight = 13.sp,
+                    fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
+                    style = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false)))
             }
         }
     }
@@ -516,7 +529,7 @@ fun Chip(text: String, background: Color, color: Color) {
             .background(background)
             .padding(horizontal = 11.dp, vertical = 5.dp),
     ) {
-        IconLabel(text, fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = color)
+        IconLabel(text, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = color)
     }
 }
 

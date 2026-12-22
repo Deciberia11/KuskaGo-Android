@@ -110,10 +110,10 @@ Utiliza las versiones de Gradle y de sus plugins incluidas en el proyecto. Abre 
 
 **Personal:**
 - Mis documentos: subir PDF o foto del teléfono, crear documentos de texto, ver, compartir, reemplazar y eliminar (se guardan en el teléfono).
-- Mi familia: agregar familiares (con validación de DNI) y crear trámite familiar de herencia.
+- Mi familia: agregar, editar y quitar familiares; elegir nombres para revisarlos en la ficha de sucesión.
 - Pedir ayuda: tema → canal → respuesta que lleva a la pantalla adecuada.
-- Ruta Ciudadana: pasos que se marcan como completados (se guardan), explicación de cada paso y **mapa real (OpenStreetMap)** con los puntos de atención de tu distrito, tu ubicación, distancia y "Cómo llegar" (abre Google Maps).
-- KuskaAlert: avisos **generados desde Mis trámites** (documento listo, recordatorio si no lo presentas en 3 días, esperando respuesta) + filtros Todas / Importantes / Urgentes. El número de la campana en Inicio es real.
+- Ruta Ciudadana: pasos que se marcan como completados (se guardan), explicación de cada paso y **mapa real (OpenStreetMap)** con búsqueda de sedes según trámite y ubicación actual, distancia y "Cómo llegar" (abre Google Maps).
+- KuskaAlert: avisos locales de documentos y presentaciones registradas, con leído/no leído por cuenta y acceso al trámite exacto. La campana cuenta los avisos sin leer.
 - Perfil y Editar datos: nombre, celular, distrito y foto de perfil. La foto se elige desde el teléfono y se guarda para esa cuenta.
 - Flujo completo en modo sencillo con botones grandes y voz.
 
@@ -201,7 +201,7 @@ Al iniciar un trámite, el formulario se rellena con lo que la app ya sabe del u
 3. Al terminar, guarda las nuevas respuestas para el próximo trámite
    (por ejemplo, la ubicación del terreno sirve para *Registro de terreno* y *Constancia de posesión*).
 El usuario puede ver y borrar estos datos en **Perfil → Editar datos**.
-La base de datos está en la **versión 3** con migraciones (`MIGRATION_1_2`, `MIGRATION_2_3`), así que al actualizar la app no se pierden los datos existentes.
+La base de datos está en la **versión 4** con migraciones definidas en `KuskaDatabase.kt`, así que al actualizar la app no se pierden los datos existentes.
 
 ### Mis trámites
 Cada formulario completado se registra en la tabla `tramite` con su estado:
@@ -222,9 +222,10 @@ Cada formulario completado se registra en la tabla `tramite` con su estado:
 
 ### Mapa (OpenStreetMap, gratis y sin clave)
 - Librería **osmdroid** (`org.osmdroid:osmdroid-android`), código en `ui/screens/RouteMap.kt`.
-- Los puntos (Municipalidad, Banco de la Nación, COFOPRI, RENIEC) se buscan en el **distrito del perfil**
-  con **Nominatim** (`data/maps/PlaceFinder.kt`), respetando su política: 1 consulta/segundo, User-Agent propio
-  y caché en el teléfono (cada búsqueda se hace una sola vez).
+- Las sedes se buscan desde una posición GPS/red reciente, según trámite e institución,
+  en un radio de 15 o 30 km. Nominatim tiene prioridad y Overpass actúa como alternativa.
+  Las conexiones tienen plazo total, cancelación y caché; se conserva la búsqueda externa.
+  La distancia es en línea recta y se debe confirmar dirección y competencia con la entidad.
 - "Mi ubicación" pide permiso de ubicación (opcional) y muestra la distancia a cada punto.
 - En el emulador, la ubicación se simula en *Extended controls (⋯) → Location*.
 
@@ -266,7 +267,7 @@ En producción se usarían funciones `suspend` con corrutinas.
 ## Diferencias con la versión web
 
 - Las contraseñas se guardan como hash SHA-256 (la versión web las guardaba en texto plano).
-- "Recuperar contraseña" sí actualiza la contraseña si la cuenta existe y ambas contraseñas coinciden.
+- La recuperación real por correo/SMS requiere un servicio externo y continúa pendiente.
 - "Escuchar explicación" usa el motor de Texto a Voz del teléfono en español.
 
 
@@ -292,7 +293,7 @@ los documentos guardados en versiones anteriores.
 
 Otras mejoras: etiquetas en Avisos y Perfil, estado seleccionado accesible en la
 navegación, limpieza de búsquedas y restricciones para datos incompletos.
-La recuperación por SMS/correo sigue siendo una simulación del prototipo.
+La recuperación real por SMS/correo está pendiente de integrar un servicio de autenticación; la pantalla actual no envía códigos reales.
 
 
 ## Foto de perfil
@@ -319,3 +320,27 @@ aplicación en segundo plano.
   Ruta Ciudadana, KuskaAlert, Pedir ayuda, Traductor, Avisos y Perfil.
 - Los cuatro botones principales de Inicio comparten ancho y altura.
 - Etiquetas visibles en Avisos y Perfil y monograma K ampliado en la bienvenida.
+
+
+## Revisión de usabilidad, familia y avisos
+
+La revisión integra los cambios remotos de automatización y KuskaIA sin cambiar aún
+el número de producto. El siguiente número se prepara únicamente al acordar una
+entrega con el equipo.
+
+- [Accesibilidad y experiencia de uso](docs/ACCESIBILIDAD_Y_USABILIDAD.md): alcance,
+  mediciones y límites de la revisión.
+- [Ejemplos de uso](docs/EJEMPLOS_DE_USO.md): recorridos de familia, avisos, mapa,
+  preparación de visita y funcionamiento local.
+- [Matriz y evidencias](docs/pruebas/MATRIZ_DE_VALIDACION.md): separa resultados
+  observados de pruebas pendientes del nuevo APK.
+
+Mi familia permite editar y quitar registros y elegir nombres para revisar en la
+ficha de sucesión. KuskaAlert utiliza los trámites guardados, conserva leído/no leído
+por cuenta y abre el registro exacto. No programa recordatorios externos ni declara
+estados recibidos de una entidad. Las sedes se consultan desde la ubicación actual
+con servicios colaborativos y alternativa externa; confirmar su competencia y dirección.
+
+Para repetir el cálculo de contraste: `python docs/pruebas/verificar_contraste.py`.
+El cálculo no certifica todas las pantallas. Compilar, instalar y completar la matriz
+antes de publicar la entrega firmada.

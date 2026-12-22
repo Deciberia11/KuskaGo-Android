@@ -5,6 +5,8 @@ import androidx.compose.ui.platform.LocalContext
 import pe.kuskago.app.ui.components.openUri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Box
@@ -91,15 +93,17 @@ private fun nextStep(t: MyTramite): String = when (t.status) {
 // =============================================================
 // MIS TRÁMITES — seguimiento real (tabla tramite)
 // =============================================================
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MyTramitesScreen(
     store: KuskaStore,
     onBack: () -> Unit,
     go: (Route) -> Unit,
     onOpenWizard: (String) -> Unit,
+    initialTramiteId: Long? = null,
 ) {
     var items by remember { mutableStateOf(store.getTramites()) }
-    var openId by rememberSaveable { mutableLongStateOf(-1L) }
+    var openId by rememberSaveable(initialTramiteId) { mutableLongStateOf(initialTramiteId ?: -1L) }
     var confirmDelete by remember { mutableStateOf(false) }
     val open = items.firstOrNull { it.id == openId }
 
@@ -148,8 +152,8 @@ fun MyTramitesScreen(
                                         Text(t.title, fontWeight = FontWeight.ExtraBold, fontSize = 14.5.sp, color = K.Ink)
                                         Text("${t.entity} · ${dateLabel(t.updated)}", fontSize = 12.sp, color = K.Muted)
                                     }
-                                    Chip(st.label, st.bg, st.fg)
                                 }
+                                Chip(st.label, st.bg, st.fg)
                                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {
                                     KProgress(t.progress / 100f, Modifier.weight(1f))
                                     Text("${t.progress}%", fontWeight = FontWeight.ExtraBold, fontSize = 12.5.sp, color = K.Ink, modifier = Modifier.padding(start = 10.dp))
@@ -161,7 +165,7 @@ fun MyTramitesScreen(
                     PrimaryButton("＋ Iniciar un trámite", { go(Route.Search) })
                 } else {
                     val st = styleFor(open.status)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 14.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 14.dp)) {
                         Chip(open.entity, K.SkyBg, K.SkyText)
                         Chip(st.label, st.bg, st.fg)
                     }

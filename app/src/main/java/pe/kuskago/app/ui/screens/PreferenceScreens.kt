@@ -51,7 +51,7 @@ private enum class PrefKey(val icon: String, val title: String, val shortTitle: 
     BIG("Aa", "Texto grande", "Texto grande", "Letras más grandes"),
     LISTEN(":volumeup:", "Prefiero escuchar", "Prefiero escuchar", "Audio en cada paso"),
     GUIDED(":arrowforward:", "Necesito ayuda paso a paso", "Ayuda paso a paso", "Modo guiado y sencillo"),
-    CONTRAST(":contrast:", "Alto contraste", "Alto contraste", "Colores más visibles"),
+    CONTRAST(":contrast:", "Contraste de pantalla", "Contraste de pantalla", "Elige entre estándar, reforzado y alto"),
     SIMPLE(":chat:", "Lenguaje sencillo", "Lenguaje sencillo", "Palabras fáciles de entender"),
     TRANSLATE(":translate:", "Traducir automáticamente", "Traductor automático", "Explica términos difíciles"),
 }
@@ -111,6 +111,7 @@ fun PreferencesScreen(
     var p by remember { mutableStateOf(store.getPrefs(dni) ?: AccessPrefs()) }
     fun save(newPrefs: AccessPrefs) {
         p = newPrefs
+        K.contrastLevel = if (newPrefs.contrast) newPrefs.contrastLevel else 0
         store.savePrefs(dni, newPrefs)
     }
 
@@ -164,6 +165,9 @@ fun PreferencesScreen(
                 if (key == PrefKey.BIG && p.big) {
                     TextSizeSelector(p.textSize) { save(p.copy(textSize = it)) }
                 }
+                if (key == PrefKey.CONTRAST) {
+                    ContrastSelector(p) { save(it) }
+                }
             }
 
             Text(
@@ -178,15 +182,15 @@ fun PreferencesScreen(
                     .fillMaxWidth()
                     .padding(bottom = 22.dp)
                     .then(target("preview")),
-                background = if (p.contrast) K.ContrastBg else K.White,
-                borderColor = if (p.contrast) K.ContrastBg else K.Border,
+                background = K.White,
+                borderColor = K.Border,
             ) {
                 Text(
                     preview,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = previewSize.sp,
                     lineHeight = (previewSize * 1.35f).sp,
-                    color = if (p.contrast) K.White else K.Ink,
+                    color = K.Ink,
                     modifier = Modifier.padding(bottom = 6.dp),
                 )
                 if (p.listen) {
@@ -204,8 +208,8 @@ fun PreferencesScreen(
                 }
                 if (p.translate) {
                     HorizontalDivider(color = K.Border, modifier = Modifier.padding(top = 12.dp, bottom = 12.dp))
-                    val labelColor = if (p.contrast) K.Faint else K.Muted2
-                    val textColor = if (p.contrast) K.White else K.Ink
+                    val labelColor = K.Muted2
+                    val textColor = K.Ink
                     Text("TÉRMINO OFICIAL", fontSize = px(11f), fontWeight = FontWeight.ExtraBold, color = labelColor)
                     Text(
                         "Constancia de posesión debidamente suscrita",
@@ -248,6 +252,7 @@ fun AccessibilityScreen(store: KuskaStore, onBack: () -> Unit) {
     var p by remember { mutableStateOf(store.getPrefs(dni) ?: AccessPrefs(big = true, simple = true)) }
     fun save(newPrefs: AccessPrefs) {
         p = newPrefs
+        K.contrastLevel = if (newPrefs.contrast) newPrefs.contrastLevel else 0
         store.savePrefs(dni, newPrefs)
     }
 
@@ -275,7 +280,7 @@ fun AccessibilityScreen(store: KuskaStore, onBack: () -> Unit) {
                     onClick = { save(p.toggle(key)) },
                     modifier = Modifier.padding(bottom = 10.dp).then(target(key.name)),
                 ) {
-                    Row(Modifier.weight(1f)) {
+                    Column(Modifier.weight(1f)) {
                         IconLabel(
                             "${key.icon}  ${key.shortTitle}",
                             fontWeight = FontWeight.ExtraBold,
@@ -287,6 +292,15 @@ fun AccessibilityScreen(store: KuskaStore, onBack: () -> Unit) {
                 if (key == PrefKey.BIG && p.big) {
                     TextSizeSelector(p.textSize) { save(p.copy(textSize = it)) }
                 }
+                if (key == PrefKey.CONTRAST) {
+                    ContrastSelector(p) { save(it) }
+                }
+            }
+            KCard(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                Text("Vista previa del tamaño", color = K.Ink, fontWeight = FontWeight.Bold)
+                Text("Revisa los requisitos de tu trámite antes de acudir a la entidad.",
+                    color = K.Ink, fontSize = (15f * p.textScale()).sp)
+                Text("Las pantallas permiten desplazarse cuando el texto necesita más espacio.", color = K.Muted, fontSize = 12.sp)
             }
             Spacer(Modifier.height(8.dp))
         }
@@ -297,5 +311,30 @@ fun AccessibilityScreen(store: KuskaStore, onBack: () -> Unit) {
             })
         }
     }
+    }
+}
+
+@Composable
+private fun ContrastSelector(prefs: AccessPrefs, onSelect: (AccessPrefs) -> Unit) {
+    Text("Elige el contraste que te resulte más cómodo", fontSize = 13.sp,
+        fontWeight = FontWeight.Bold, color = K.Ink, modifier = Modifier.padding(bottom = 8.dp))
+    val current = if (prefs.contrast) prefs.contrastLevel else 0
+    listOf(
+        Triple(0, "Estándar", "Colores de KuskaGo con campos y controles bien delimitados."),
+        Triple(1, "Reforzado", "Botones más oscuros, bordes definidos y texto secundario más visible."),
+        Triple(2, "Alto", "Fondos claros uniformes, texto muy oscuro y bordes fuertes."),
+    ).forEach { (level, title, description) ->
+        CheckboxCard(checked = current == level, role = Role.RadioButton,
+            onClick = { onSelect(prefs.copy(contrast = level != 0, contrastLevel = if (level == 0) prefs.contrastLevel else level)) },
+            modifier = Modifier.padding(bottom = 8.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text(title, color = K.Ink, fontWeight = FontWeight.Bold)
+                Text(description, color = K.Muted, fontSize = 12.sp)
+            }
+        }
+    }
+    KCard(Modifier.fillMaxWidth().padding(bottom = 14.dp), borderColor = K.Border) {
+        Text("Vista previa del contraste", color = K.Ink, fontWeight = FontWeight.Bold)
+        Text("Así se verán los textos y los bordes. Puedes cambiarlo cuando quieras.", color = K.Muted, fontSize = 13.sp)
     }
 }

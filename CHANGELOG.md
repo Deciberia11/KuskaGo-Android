@@ -3,6 +3,22 @@
 El historial cubre la aplicación Android y el monitor de requisitos. Las revisiones
 de contenido aprobadas en el catálogo conservan su propio contador.
 
+## Sin publicar — revisión de usabilidad y navegación
+
+- Mi familia: utilidad explícita, edición y retirada con confirmación, validación de
+  duplicados y selección de nombres para revisar en la ficha de sucesión.
+- KuskaAlert: avisos basados en los registros del usuario, estados leído/no leído
+  persistentes por cuenta y acceso al trámite concreto. Se retiran ejemplos y
+  opciones de recordatorio que no programaban una acción real.
+- Pantallas: distribución adaptable, etiquetas y acciones que pueden crecer con
+  texto grande; niveles de contraste reactivos y estados accesibles de selección.
+- Ruta Ciudadana y preparación de visita mantienen listas independientes por trámite.
+- Mapa: búsqueda acotada, conexiones cancelables con plazo total, encuadre de sedes
+  y búsqueda externa. Se prioriza el proveedor que respondió a la consulta pública de prueba.
+- Documentación: recorridos de uso, matriz y resultados de contraste. La compilación
+  y las pruebas del nuevo APK, TalkBack, PDFs y actualización con datos siguen pendientes.
+- La disponibilidad del mapa depende de los proveedores y sus datos colaborativos.
+
 ## 1.0.0-alpha.2 · 2026-12-20
 
 Código Android 3 · Requisitos `c151501605107b30df3e7941c9edf5e083650a55`

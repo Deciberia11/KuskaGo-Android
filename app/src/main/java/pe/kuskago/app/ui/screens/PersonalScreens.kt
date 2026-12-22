@@ -95,10 +95,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private val WarnBg = K.WarnBg
-private val WarnText = K.WarnText
-private val UrgentBg = K.ErrorBg
-private val UrgentText = K.ErrorTitle
 
 private fun nowLabel(): String = SimpleDateFormat("d MMM yyyy", Locale.forLanguageTag("es-PE")).format(Date())
 
@@ -317,110 +313,6 @@ fun DocumentsScreen(store: KuskaStore, onExit: () -> Unit, go: (Route) -> Unit) 
 // 13. MI FAMILIA
 // =============================================================
 @Composable
-fun FamilyScreen(store: KuskaStore, onExit: () -> Unit, go: (Route) -> Unit, onFamilyWizard: () -> Unit) {
-    val family = remember { mutableStateListOf<FamilyMember>().apply { addAll(store.getFamily()) } }
-    var step by rememberSaveable { mutableStateOf("list") }
-    var chosen by rememberSaveable { mutableIntStateOf(0) }
-    var fName by rememberSaveable { mutableStateOf("") }
-    var fRel by rememberSaveable { mutableStateOf("") }
-    var fDni by rememberSaveable { mutableStateOf("") }
-    var error by remember { mutableStateOf<String?>(null) }
-
-    val titles = mapOf("list" to "Mi familia", "add" to "Agregar familiar", "select" to "Crear trámite familiar", "herencia" to "Trámite familiar")
-    BackHandler(enabled = step != "list") { step = "list" }
-
-    fun iconFor(rel: String): String {
-        val r = rel.lowercase()
-        return when {
-            "madre" in r || "abuela" in r -> ":elderly:"
-            "padre" in r || "abuelo" in r -> ":elderly:"
-            "hijo" in r -> ":face:"
-            "hija" in r -> ":face:"
-            "esposa" in r || "cónyuge" in r || "conyuge" in r || "esposo" in r -> ":favorite:"
-            else -> ":person:"
-        }
-    }
-
-    Screen {
-        TopBar(onBack = { if (step != "list") step = "list" else onExit() }, title = titles[step])
-        Box(Modifier.weight(1f)) {
-            Scroll {
-                when (step) {
-                    "list" -> {
-                        family.forEach { m ->
-                            ListItemRow(m.icon, m.name, "${m.relation} · DNI ${m.dni}", trailing = null)
-                        }
-                        Spacer(Modifier.height(16.dp))
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            SecondaryButton("Agregar familiar", { fName = ""; fRel = ""; fDni = ""; error = null; step = "add" })
-                            PrimaryButton("Crear trámite familiar", { if (family.isNotEmpty()) step = "select" })
-                        }
-                    }
-
-                    "add" -> {
-                        error?.let { ErrorCard("Revisa los datos", it, Modifier.padding(bottom = 14.dp)) }
-                        FieldLabel("Nombre completo")
-                        KTextField(fName, { fName = it; error = null }, "Nombre del familiar", Modifier.padding(bottom = 14.dp))
-                        FieldLabel("Parentesco")
-                        KTextField(fRel, { fRel = it; error = null }, "Ej. Madre, hijo, cónyuge", Modifier.padding(bottom = 14.dp))
-                        FieldLabel("DNI")
-                        KTextField(
-                            fDni, { fDni = it.filter { c -> c.isDigit() }.take(8); error = null }, "DNI del familiar",
-                            Modifier.padding(bottom = 22.dp), keyboardType = KeyboardType.Number,
-                        )
-                        PrimaryButton("Guardar familiar", {
-                            error = when {
-                                fName.isBlank() -> "Escribe el nombre completo del familiar."
-                                fRel.isBlank() -> "Indica el parentesco (madre, hijo, cónyuge…)."
-                                fDni.length != 8 -> "El DNI debe tener exactamente 8 números."
-                                else -> null
-                            }
-                            if (error == null) {
-                                family.add(FamilyMember(fName.trim(), fRel.trim().replaceFirstChar { it.uppercase() }, fDni, iconFor(fRel)))
-                                store.saveFamily(family.toList())
-                                step = "list"
-                            }
-                        })
-                    }
-
-                    "select" -> {
-                        Hint("¿Para quién es este trámite?")
-                        family.forEachIndexed { i, m ->
-                            ChoiceCard("${m.icon}  ${m.name}", { chosen = i; step = "herencia" }, Modifier.padding(bottom = 10.dp))
-                        }
-                        SectionLabel("Trámite sugerido", Modifier.padding(top = 8.dp, bottom = 8.dp))
-                        KCard(Modifier.fillMaxWidth()) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                KIcon(":accountbalance:", size = 28.dp, tint = K.Green)
-                                Column {
-                                    Text("Herencia / Sucesión", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = K.Ink)
-                                    Text("Registro de sucesión intestada", fontSize = 12.sp, color = K.Muted)
-                                }
-                            }
-                        }
-                    }
-
-                    else -> { // herencia
-                        val titular = family.getOrNull(chosen)?.name ?: ""
-                        val others = family.filterIndexed { i, _ -> i != chosen }.joinToString(", ") { "${it.name} (heredero)" }
-                        Text("Herencia / Sucesión", fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = K.Ink, modifier = Modifier.padding(bottom = 14.dp))
-                        InfoCard("Personas involucradas", "$titular (titular)" + if (others.isNotBlank()) " · $others" else "")
-                        InfoCard("Documentos", "Partida de defunción, DNI de herederos, declaratoria de herederos")
-                        InfoCard("Ruta orientativa", "4 pasos · Notaría o Juzgado de Paz Letrado")
-                        InfoCard("Entidad", "SUNARP — Registro de sucesión")
-                        InfoCard("Seguimiento", "Podrás ver el avance en Mis trámites.")
-                        Spacer(Modifier.height(8.dp))
-                        PrimaryButton("Crear Ruta Ciudadana familiar", { go(Route.CitizenRoute) })
-                        Spacer(Modifier.height(10.dp))
-                        SecondaryButton("Llenar solicitud de sucesión", onFamilyWizard)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun InfoCard(title: String, body: String) {
     KCard(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
         Text(title, fontWeight = FontWeight.ExtraBold, fontSize = 13.5.sp, color = K.Ink, modifier = Modifier.padding(bottom = 6.dp))
@@ -515,83 +407,64 @@ private val ROUTE_EXPLAIN = mapOf(
 )
 
 @Composable
-fun CitizenRouteScreen(store: KuskaStore, onExit: () -> Unit, go: (Route) -> Unit, onEntity: () -> Unit) {
-    val context = LocalContext.current
-    var view by rememberSaveable { mutableStateOf("list") }
-    var selected by rememberSaveable { mutableIntStateOf(1) }
-    var done by remember { mutableStateOf(store.getRouteDone()) }
-    var explain by rememberSaveable { mutableStateOf(false) }
-
-    BackHandler(enabled = view != "list") { view = "list" }
-    val current = (1..5).firstOrNull { it !in done }
-
+fun CitizenRouteScreen(store: KuskaStore, onExit: () -> Unit, go: (Route) -> Unit,
+    onEntity: () -> Unit, onOpenWizard: (String) -> Unit = {}) {
+    val tramites = remember { store.getTramites() }
+    var selectedId by rememberSaveable { mutableStateOf(tramites.firstOrNull()?.id) }
+    val tramite = tramites.firstOrNull { it.id == selectedId }
+    var done by remember(selectedId) { mutableStateOf(selectedId?.let { store.getRouteDone(it) } ?: emptySet()) }
+    var map by rememberSaveable { mutableStateOf(false) }
+    BackHandler(enabled = map) { map = false }
+    val steps = listOf(
+        "Revisar requisitos" to "Consulta la guía y confirma el procedimiento que corresponde a tu caso y localidad.",
+        "Preparar documentos" to "Reúne los documentos que pide la guía. Generar un PDF no equivale a presentarlo.",
+        "Confirmar atención" to "Consulta con la entidad el canal, horario y si necesitas cita. Confirma los pagos solo en fuentes oficiales.",
+        "Presentar solicitud" to "Guarda el cargo o número de expediente cuando la entidad reciba tu solicitud.",
+        "Consultar respuesta" to "Revisa el estado en el canal oficial y atiende las observaciones si las hubiera."
+    )
     Screen {
-        TopBar(
-            onBack = { if (view != "list") view = "list" else onExit() },
-            title = when (view) { "list" -> "Tu ruta ciudadana"; "map" -> "Puntos de atención"; else -> "Paso de tu ruta" },
-        )
-        if (view == "map") {
-            // Mapa real (OpenStreetMap) con los puntos de atención del distrito del usuario
-            Box(Modifier.weight(1f)) { RouteMapSection(store) }
-        } else Box(Modifier.weight(1f)) {
-            Scroll {
-                when (view) {
-                    "list" -> {
-                        Hint("Ruta de terreno. El avance se marca manualmente y no confirma una inscripción.")
-                        KProgress(done.size / 5f, Modifier.padding(bottom = 6.dp))
-                        Text("${done.size} de 5 pasos completados", fontSize = 12.sp, color = K.Muted2, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
-                        (1..5).forEach { n ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable(role = Role.Button) { selected = n; explain = false; view = "detail" }
-                                    .padding(vertical = 10.dp),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                StepDot(if (n in done) ":check:" else "$n", if (n in done) 2 else if (n == current) 1 else 0)
-                                Column(Modifier.weight(1f)) {
-                                    Text(ROUTE_NAMES.getValue(n), fontWeight = FontWeight.ExtraBold, fontSize = 14.5.sp, color = K.Ink)
-                                    Text(ROUTE_SUBS.getValue(n), fontSize = 12.sp, color = K.Muted)
-                                }
-                                Text("›", color = K.Faint, fontSize = 20.sp)
-                            }
-                        }
-                        Spacer(Modifier.height(14.dp))
-                        SecondaryButton(":locationon: Ver mapa y puntos de atención", { view = "map" }, minHeight = 46.dp, fontSize = 14.sp)
-                    }
-
-                    "map" -> {}
-
-                    else -> {
-                        val isDone = selected in done
-                        Text(ROUTE_NAMES.getValue(selected), fontWeight = FontWeight.ExtraBold, fontFamily = KFont.Title, fontSize = 17.sp, color = K.Ink, modifier = Modifier.padding(bottom = 6.dp))
-                        Box(Modifier.padding(bottom = 18.dp)) {
-                            if (isDone) Chip("Completado", K.OkBg, K.GreenDark) else Chip("Pendiente", WarnBg, WarnText)
-                        }
-                        if (explain) {
-                            KCard(Modifier.fillMaxWidth().padding(bottom = 14.dp), background = K.GreenSoft, borderColor = K.GreenSoftBorder) {
-                                Text(ROUTE_EXPLAIN.getValue(selected), fontSize = 13.5.sp, color = K.Ink, lineHeight = 20.sp)
-                            }
-                        }
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            SecondaryButton(if (explain) "Ocultar explicación" else "Ver explicación", { explain = !explain })
-                            SecondaryButton("Mis documentos", { go(Route.Documents) })
-                            SecondaryButton("Usar plantilla", { go(Route.Templates) })
-                            SecondaryButton("Consultar entidad", onEntity)
-                            if (isDone) {
-                                GhostButton("Marcar como pendiente", {
-                                    done = done - selected; store.saveRouteDone(done); view = "list"
-                                })
-                            } else {
-                                PrimaryButton("Marcar como completado", {
-                                    done = done + selected; store.saveRouteDone(done); view = "list"
-                                })
-                            }
+        TopBar(onBack = { if (map) map = false else onExit() }, title = "Tu ruta ciudadana")
+        if (map) {
+            Box(Modifier.weight(1f)) { RouteMapSection(store, tramite?.type ?: "dni") }
+        } else Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+            if (tramites.isEmpty()) {
+                Text("Todavía no tienes trámites guardados. Inicia uno para organizar su ruta.", color = K.Ink,
+                    modifier = Modifier.padding(vertical = 16.dp))
+                PrimaryButton("Buscar un trámite", { go(Route.Search) })
+            } else {
+                Text("Elige tu trámite", color = K.Ink, fontWeight = FontWeight.Bold)
+                tramites.forEach { item ->
+                    pe.kuskago.app.ui.components.CheckboxCard(selectedId == item.id, { selectedId = item.id },
+                        role = Role.RadioButton, modifier = Modifier.padding(top = 8.dp)) {
+                        Column(Modifier.weight(1f)) {
+                            Text(item.title, fontWeight = FontWeight.Bold, color = K.Ink)
+                            Text(item.entity, fontSize = 12.sp, color = K.Muted)
                         }
                     }
                 }
+                tramite?.let { item ->
+                    Text("Ruta de ${item.title}", fontSize = 17.sp, fontWeight = FontWeight.Bold,
+                        color = K.Ink, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
+                    Text("Avance personal marcado por ti. No consulta ni confirma el estado oficial de la entidad.", color = K.Muted, fontSize = 12.sp)
+                    KProgress(done.size / 5f, Modifier.padding(vertical = 10.dp))
+                    Text("${done.size} de 5 pasos completados", color = K.Ink)
+                    steps.forEachIndexed { index, (title, description) ->
+                        val number = index + 1
+                        pe.kuskago.app.ui.components.CheckboxCard(number in done, {
+                            done = if (number in done) done - number else done + number
+                            store.saveRouteDone(item.id, done)
+                        }, modifier = Modifier.padding(top = 10.dp)) {
+                            Column(Modifier.weight(1f)) {
+                                Text("$number. $title", color = K.Ink, fontWeight = FontWeight.Bold)
+                                Text(description, color = K.Muted, fontSize = 12.sp)
+                            }
+                        }
+                    }
+                    SecondaryButton("Ver guía y requisitos de este trámite", { onOpenWizard(item.type) }, Modifier.padding(top = 14.dp))
+                    SecondaryButton("Mis documentos", { go(Route.Documents) }, Modifier.padding(top = 8.dp))
+                }
             }
+            SecondaryButton(":locationon: Buscar entidades para el trámite", { map = true }, Modifier.padding(top = 12.dp, bottom = 20.dp))
         }
     }
 }
@@ -599,170 +472,6 @@ fun CitizenRouteScreen(store: KuskaStore, onExit: () -> Unit, go: (Route) -> Uni
 // =============================================================
 // 16. KUSKAALERT (avisos)
 // =============================================================
-internal data class Alert(
-    val id: String, val kind: String, val chip: String, val when_: String,
-    val title: String, val summary: String, val body: String, val action: String, val route: Route,
-)
-
-/** Avisos de ejemplo del prototipo (sobre el trámite "Registro de terreno" en curso). */
-private val DEMO_ALERTS = listOf(
-    Alert(
-        "urgent", "urgent", "URGENTE", "Hace 1 hora", "Tienes 2 días para responder una observación",
-        "La entidad encontró un documento que debes corregir.",
-        "La entidad revisó tus documentos y encontró algo que debes corregir antes de continuar.",
-        "Adjuntar ahora", Route.Documents,
-    ),
-    Alert(
-        "important", "important", "IMPORTANTE", "Ayer", "Tu trámite cambió de estado",
-        "Antes: En revisión → Ahora: Observado",
-        "Tu Registro de terreno pasó de \"En revisión\" a \"Observado\". Revisa qué debes corregir.",
-        "Ver trámite", Route.TramiteDetail,
-    ),
-    Alert(
-        "info", "info", "INFORMATIVA", "Hace 3 días", "Tienes un trámite pendiente",
-        "Registro de terreno · Progreso 60% · Te falta completar 2 requisitos",
-        "Registro de terreno lleva 60% de avance. Te faltan 2 requisitos por completar.",
-        "Continuar trámite", Route.TramiteDetail,
-    ),
-)
-
-private fun relativeDay(ms: Long): String {
-    val days = ((System.currentTimeMillis() - ms) / 86_400_000L).toInt()
-    return when {
-        days <= 0 -> "Hoy"
-        days == 1 -> "Ayer"
-        else -> "Hace $days días"
-    }
-}
-
-/**
- * Avisos reales a partir de "Mis trámites" + los avisos de ejemplo del prototipo.
- *  - Documento listo hace 3 días o más sin presentar → URGENTE
- *  - Documento listo                                → IMPORTANTE
- *  - Presentado, esperando respuesta                → INFORMATIVA
- */
-internal fun buildAlerts(store: KuskaStore): List<Alert> {
-    val real = store.getTramites().mapNotNull { t ->
-        val days = ((System.currentTimeMillis() - t.updated) / 86_400_000L).toInt()
-        when (t.status) {
-            KuskaStore.STATUS_GENERATED -> if (days >= 3) Alert(
-                "t${t.id}", "urgent", "URGENTE", relativeDay(t.updated),
-                "No olvides presentar: ${t.title}",
-                "Tu documento está listo hace $days días y aún no lo presentas.",
-                "Tu solicitud de ${t.title} ya está lista. Imprímela, fírmala y preséntala en ${t.entity}. " +
-                    "Cuando lo hagas, márcala como presentada en Mis trámites.",
-                "Ver en Mis trámites", Route.MyTramites,
-            ) else Alert(
-                "t${t.id}", "important", "IMPORTANTE", relativeDay(t.updated),
-                "Tu documento está listo: ${t.title}",
-                "Imprímelo, fírmalo y preséntalo en ${t.entity}.",
-                "Generaste tu solicitud de ${t.title}. El siguiente paso es presentarla en ${t.entity}. " +
-                    "Antes de viajar, revisa que tengas todos los requisitos.",
-                "Ver en Mis trámites", Route.MyTramites,
-            )
-            KuskaStore.STATUS_SUBMITTED -> Alert(
-                "t${t.id}", "info", "INFORMATIVA", relativeDay(t.updated),
-                "Esperando respuesta: ${t.title}",
-                "${t.entity} está revisando tu solicitud.",
-                "Presentaste tu solicitud de ${t.title} en ${t.entity}. Cuando recibas la respuesta, márcala en Mis trámites.",
-                "Ver en Mis trámites", Route.MyTramites,
-            )
-            else -> null
-        }
-    }
-    val hasDemo = store.getTramites().any { it.status == KuskaStore.STATUS_IN_PROGRESS }
-    return real + if (hasDemo) DEMO_ALERTS else emptyList()
-}
-
-private fun alertColors(kind: String): Pair<Color, Color> = when (kind) {
-    "urgent" -> UrgentBg to UrgentText
-    "important" -> WarnBg to WarnText
-    else -> K.SkyBg to K.SkyText
-}
-
-@Composable
-fun AlertsScreen(store: KuskaStore, onExit: () -> Unit, go: (Route) -> Unit) {
-    val alerts = remember { buildAlerts(store) }
-    val context = LocalContext.current
-    var filter by rememberSaveable { mutableStateOf("all") }
-    var openId by rememberSaveable { mutableStateOf<String?>(null) }
-
-    BackHandler(enabled = openId != null) { openId = null }
-    val open = alerts.firstOrNull { it.id == openId }
-
-    Screen {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) {
-                TopBar(onBack = { if (open != null) openId = null else onExit() }, title = if (open == null) "KuskaAlert" else "Notificación")
-            }
-            Box(
-                Modifier
-                    .padding(end = 20.dp, top = 8.dp)
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(K.White)
-                    .border(1.dp, K.Border, RoundedCornerShape(10.dp))
-                    .clickable(role = Role.Button) { go(Route.Profile) },
-                contentAlignment = Alignment.Center,
-            ) { KIcon(":settings:", size = 22.dp, tint = K.Ink) }
-        }
-        if (open == null) {
-            val counts = mapOf(
-                "all" to alerts.size,
-                "important" to alerts.count { it.kind == "important" },
-                "urgent" to alerts.count { it.kind == "urgent" },
-            )
-            PillTabs(
-                tabs = listOf(
-                    "all" to "Todas (${counts["all"]})",
-                    "important" to "Importantes (${counts["important"]})",
-                    "urgent" to "Urgentes (${counts["urgent"]})",
-                ),
-                selected = filter,
-                onSelect = { filter = it },
-            )
-        }
-        Box(Modifier.weight(1f)) {
-            Scroll {
-                if (open == null) {
-                    if (alerts.isEmpty()) {
-                        IconLabel(":celebration: No tienes avisos por ahora.", fontSize = 14.sp, color = K.Muted, modifier = Modifier.padding(vertical = 30.dp))
-                    }
-                    alerts.filter { filter == "all" || it.kind == filter }.forEach { a ->
-                        val (bg, fg) = alertColors(a.kind)
-                        KCard(
-                            Modifier.fillMaxWidth().padding(bottom = 10.dp),
-                            background = if (a.kind == "urgent") K.ErrorBg else K.White,
-                            borderColor = if (a.kind == "urgent") K.ErrorBorder else K.Border,
-                            onClick = { openId = a.id },
-                        ) {
-                            Box(Modifier.padding(bottom = 8.dp)) { Chip("${a.chip} · ${a.when_}", bg, fg) }
-                            Text(a.title, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = K.Ink, modifier = Modifier.padding(bottom = 4.dp))
-                            Text(a.summary, fontSize = 12.5.sp, color = K.Muted)
-                        }
-                    }
-                } else {
-                    val (bg, fg) = alertColors(open.kind)
-                    Box(Modifier.padding(bottom = 16.dp)) { Chip(open.chip, bg, fg) }
-                    Text(open.title, fontFamily = KFont.Title, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = K.Ink, lineHeight = 25.sp, modifier = Modifier.padding(bottom = 10.dp))
-                    Text(open.body, fontSize = 13.5.sp, color = K.Label, lineHeight = 21.sp, modifier = Modifier.padding(bottom = 24.dp))
-                    PrimaryButton(open.action, { go(open.route) })
-                    SectionLabel("Recordarme", Modifier.padding(top = 18.dp, bottom = 4.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        listOf("Mañana", "En una semana", "No recordarme").forEach { label ->
-                            TextButton(onClick = {
-                                context.toast(if (label == "No recordarme") "Listo, no te lo recordaremos" else "Te lo recordaremos: ${label.lowercase()}")
-                                openId = null
-                            }) { Text(label, color = K.Green, fontWeight = FontWeight.Bold, fontSize = 12.5.sp) }
-                        }
-                    }
-                }
-            }
-        }
-        MainBottomNav(Route.Alerts, go)
-    }
-}
-
 // =============================================================
 // 18b. EDITAR DATOS
 // =============================================================

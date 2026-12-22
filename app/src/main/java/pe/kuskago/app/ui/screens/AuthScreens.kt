@@ -4,7 +4,10 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -30,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -53,6 +57,7 @@ import pe.kuskago.app.ui.components.SuccessCheck
 import pe.kuskago.app.ui.components.TopBar
 import pe.kuskago.app.ui.theme.K
 import pe.kuskago.app.ui.theme.KFont
+import pe.kuskago.app.ui.components.GhostButton
 import pe.kuskago.app.ui.components.IconLabel
 import pe.kuskago.app.ui.components.KIcon
 
@@ -67,76 +72,35 @@ private fun onlyDigits(text: String, max: Int) = text.filter { it.isDigit() }.ta
 // =============================================================
 @Composable
 fun WelcomeScreen(onStart: () -> Unit, onHaveAccount: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    0f to K.GreenSoft,
-                    0.55f to K.Bg,
-                    1f to K.Bg,
-                )
-            )
-            .systemBarsPadding()
-            .padding(bottom = 32.dp),
-    ) {
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(
+        listOf(K.GreenSoft, K.Bg, K.Bg))).systemBarsPadding()) {
         AndeanStripe()
-        Spacer(Modifier.weight(0.6f))
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 28.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            Image(
-                painter = painterResource(R.drawable.ic_logo),
-                contentDescription = "Logo de KuskaGo",
-                modifier = Modifier.size(152.dp),
-            )
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(
-                    "KuskaGo",
-                    fontFamily = KFont.Title,
-                    fontSize = 26.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = K.GreenDark,
-                    letterSpacing = (-0.5).sp,
-                )
+        BoxWithConstraints(Modifier.weight(1f)) {
+            val viewport = maxHeight
+            val logoSize = if (viewport < 600.dp) 96.dp else 136.dp
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+                .heightIn(min = viewport).padding(horizontal = 24.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.SpaceEvenly,
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Image(painterResource(R.drawable.ic_logo), "Logo de KuskaGo", Modifier.size(logoSize))
+                    Text("KuskaGo", fontFamily = KFont.Title, fontSize = 26.sp,
+                        fontWeight = FontWeight.ExtraBold, color = K.GreenDark)
+                    Text("Tu aliado en cada paso, más cerca de ti.", fontSize = 13.5.sp,
+                        color = K.Muted, textAlign = TextAlign.Center)
+                }
+                Text("Trámites más simples.\nMenos complicaciones. Más oportunidades.",
+                    Modifier.fillMaxWidth().padding(vertical = 20.dp), fontFamily = KFont.Title,
+                    fontSize = 19.sp, lineHeight = 26.sp, fontWeight = FontWeight.ExtraBold,
+                    color = K.Ink, textAlign = TextAlign.Center)
             }
-            Text(
-                "Tu aliado en cada paso, más cerca de ti.",
-                fontSize = 13.5.sp,
-                color = K.Muted,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center,
-            )
         }
-        Spacer(Modifier.weight(1f))
-        Text(
-            "Trámites más simples.\nMenos viajes. Más oportunidades.",
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 26.dp),
-            fontFamily = KFont.Title,
-            fontSize = 19.sp,
-            fontWeight = FontWeight.ExtraBold,
-            color = K.Ink,
-            textAlign = TextAlign.Center,
-            lineHeight = 26.sp,
-        )
-        Spacer(Modifier.weight(1f))
-        Column(
-            modifier = Modifier.padding(horizontal = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            PrimaryButton("Comenzar", onStart)
-            SecondaryButton("Ya tengo una cuenta", onHaveAccount)
+        Column(Modifier.fillMaxWidth().padding(horizontal=24.dp,vertical=12.dp),
+            verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            PrimaryButton("Comenzar",onStart)
+            SecondaryButton("Ya tengo una cuenta",onHaveAccount)
         }
-        Spacer(Modifier.weight(0.6f))
         AndeanStripe()
     }
 }
@@ -174,115 +138,49 @@ fun LoginScreen(
         error = LoginError.NOT_FOUND
     }
 
+    val compact = LocalConfiguration.current.screenHeightDp < 760
     Screen {
         TopBar(onBack = onBack)
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 8.dp),
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 6.dp, bottom = 22.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Image(painterResource(R.drawable.ic_logo), "Logo de KuskaGo", Modifier.size(64.dp))
-                Text("KuskaGo", fontFamily = KFont.Title, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = K.GreenDark)
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = 4.dp)) {
+            if (!compact) {
+                Image(painterResource(R.drawable.ic_logo), "Logo de KuskaGo",
+                    Modifier.size(48.dp).align(Alignment.CenterHorizontally))
+                Spacer(Modifier.height(8.dp))
             }
-            Text(
-                "Inicia sesión",
-                fontFamily = KFont.Title,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = K.Ink,
-                modifier = Modifier.padding(bottom = 14.dp),
-            )
-
+            Text("Inicia sesión", fontFamily = KFont.Title, fontSize = 22.sp,
+                fontWeight = FontWeight.ExtraBold, color = K.Ink, modifier = Modifier.padding(bottom = 14.dp))
             error?.let {
                 val (title, body) = when (it) {
-                    LoginError.EMPTY -> "Completa tus datos" to "Ingresa tu DNI y contraseña para continuar."
-                    LoginError.FORMAT -> "DNI inválido" to "El DNI debe tener exactamente 8 números, sin letras ni caracteres especiales."
-                    LoginError.NOT_FOUND -> "Datos no válidos" to "Ese DNI no está registrado o los datos son incorrectos. Prueba con 12345678 o crea una cuenta nueva abajo."
+                    LoginError.EMPTY -> "Completa tus datos" to "Ingresa tu DNI y contraseña."
+                    LoginError.FORMAT -> "DNI inválido" to "Ingresa los ocho dígitos de tu DNI."
+                    LoginError.NOT_FOUND -> "Datos no válidos" to "Revisa tu DNI y contraseña."
                 }
-                ErrorCard(title, body, Modifier.padding(bottom = 16.dp))
+                ErrorCard(title, body, Modifier.padding(bottom = 10.dp))
             }
-
             FieldLabel("DNI")
-            KTextField(
-                value = dni,
-                onValueChange = { dni = onlyDigits(it, 8); error = null },
-                placeholder = "Ingresa tu DNI (prueba: 12345678)",
-                keyboardType = KeyboardType.Number,
-                modifier = Modifier.padding(bottom = 16.dp),
-            )
+            KTextField(dni, { dni = onlyDigits(it, 8); error = null }, "Ingresa tu DNI",
+                Modifier.padding(bottom = 12.dp), keyboardType = KeyboardType.Number)
             FieldLabel("Contraseña")
-            KTextField(
-                value = pass,
-                onValueChange = { pass = it; error = null },
-                placeholder = "Ingresa tu contraseña",
-                password = true,
-                modifier = Modifier.padding(bottom = 6.dp),
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 18.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clickable(role = Role.Checkbox) { rememberMe = !rememberMe },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Checkbox(
-                        checked = rememberMe,
-                        onCheckedChange = null,
-                        colors = CheckboxDefaults.colors(checkedColor = K.Green),
-                        modifier = Modifier.padding(12.dp),
-                    )
-                    Text("Recordarme", fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = K.Label)
-                }
-                Text(
-                    "¿Olvidaste tu contraseña?",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = K.Green,
-                    modifier = Modifier
-                        .clickable(role = Role.Button, onClick = onForgot)
-                        .padding(vertical = 12.dp),
-                )
+            KTextField(pass, { pass = it; error = null }, "Ingresa tu contraseña",
+                Modifier.padding(bottom = 4.dp), password = true)
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                .toggleable(rememberMe, role = Role.Checkbox, onValueChange = { rememberMe = it }),
+                verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(rememberMe, null, colors = CheckboxDefaults.colors(checkedColor = K.Green))
+                Text("Recordarme", fontSize = 13.5.sp, color = K.Label)
             }
-            if (dni.length != 8 || pass.isBlank()) {
-                Hint("Para continuar, ingresa los 8 dígitos del DNI y tu contraseña.")
-            }
-            PrimaryButton("Iniciar sesión", ::attemptLogin, enabled = DNI_REGEX.matches(dni.trim()) && pass.isNotBlank())
-
-            KCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 26.dp),
-                background = K.MustardBg,
-                borderColor = K.MustardBorder,
-                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                KIcon(":editnote:", size = 34.dp, tint = K.WarnText)
-                Text("¿Primera vez en KuskaGo?", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = K.Ink)
-                Text(
-                    "Crea tu cuenta gratis en 1 minuto para guardar tus trámites y documentos.",
-                    fontSize = 12.5.sp,
-                    color = K.Muted,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(bottom = 4.dp),
-                )
-                PrimaryButton("Crear cuenta nueva", onSignUp, containerColor = K.MustardText)
-            }
-            Spacer(Modifier.height(20.dp))
+            GhostButton("¿Olvidaste tu contraseña?", onForgot, fontSize = 13.sp)
+            Spacer(Modifier.height(8.dp))
+            PrimaryButton("Iniciar sesión", ::attemptLogin,
+                enabled = DNI_REGEX.matches(dni.trim()) && pass.isNotBlank())
+            Spacer(Modifier.height(12.dp))
+        }
+        Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("¿Primera vez en KuskaGo?", fontSize = 13.sp, color = K.Ink,
+                fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.CenterHorizontally))
+            SecondaryButton("Crear cuenta nueva", onSignUp)
         }
     }
 }
@@ -449,159 +347,30 @@ private fun androidx.compose.foundation.layout.ColumnScope.SignUpForm(
 // =============================================================
 // 4. RECUPERAR CONTRASEÑA
 // =============================================================
-private enum class ForgotStep { DNI, CHANNEL, CODE, NEW_PASS, CONFIRM }
-
 @Composable
-fun ForgotPasswordScreen(store: KuskaStore, onExit: () -> Unit, onGoToLogin: () -> Unit) {
-    var step by rememberSaveable { mutableStateOf(ForgotStep.DNI) }
+fun ForgotPasswordScreen(store: KuskaStore, onExit: () -> Unit, onGoToLogin: () -> Unit, onSupport: () -> Unit = {}) {
     var dni by rememberSaveable { mutableStateOf("") }
-    var channelEmail by rememberSaveable { mutableStateOf(false) }
-    var code by rememberSaveable { mutableStateOf("") }
-    var newPass by rememberSaveable { mutableStateOf("") }
-    var newPass2 by rememberSaveable { mutableStateOf("") }
-    var recoveryError by rememberSaveable { mutableStateOf<String?>(null) }
-
-    val account = remember(dni) { store.getUser(dni.trim()) }
-    val hasEmail = !account?.email.isNullOrBlank()
-
-    fun back() {
-        if (step.ordinal > 0) step = ForgotStep.entries[step.ordinal - 1] else onExit()
-    }
-    BackHandler(enabled = step.ordinal > 0) { back() }
-
+    var email by rememberSaveable { mutableStateOf("") }
+    var requested by rememberSaveable { mutableStateOf(false) }
     Screen {
-        TopBar(onBack = ::back, title = "Recuperar contraseña")
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 6.dp),
-        ) {
-            recoveryError?.let { ErrorCard("No se pudo continuar", it, Modifier.padding(bottom = 16.dp)) }
-            when (step) {
-                ForgotStep.DNI -> {
-                    Hint("Ingresa tu DNI para verificar tu identidad.")
-                    FieldLabel("DNI")
-                    KTextField(
-                        dni, { dni = onlyDigits(it, 8) }, "Ingresa tu DNI",
-                        Modifier.padding(bottom = 26.dp), keyboardType = KeyboardType.Number,
-                    )
-                    PrimaryButton("Continuar", { channelEmail = false; step = ForgotStep.CHANNEL }, enabled = DNI_REGEX.matches(dni.trim()))
-                }
-
-                ForgotStep.CHANNEL -> {
-                    Hint("¿Cómo quieres recibir tu código de verificación?")
-                    Column(
-                        modifier = Modifier.padding(bottom = 26.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        CheckboxCard(
-                            checked = !channelEmail,
-                            onClick = { channelEmail = false },
-                            showBox = false,
-                            role = Role.RadioButton,
-                        ) {
-                            IconLabel(":smartphone: SMS al 9xx xxx x21", fontWeight = FontWeight.Bold, color = K.Ink, modifier = Modifier.weight(1f))
-                        }
-                        if (hasEmail) {
-                            CheckboxCard(
-                                checked = channelEmail,
-                                onClick = { channelEmail = true },
-                                showBox = false,
-                                role = Role.RadioButton,
-                            ) {
-                                IconLabel(
-                                    ":email: Correo ${maskEmail(account!!.email)}",
-                                    fontWeight = FontWeight.Bold,
-                                    color = K.Ink,
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
-                        } else {
-                            CheckboxCard(checked = false, onClick = {}, showBox = false, enabled = false) {
-                                Column(Modifier.weight(1f)) {
-                                    IconLabel(":email: Correo electrónico", fontWeight = FontWeight.Bold, color = K.Ink)
-                                    Text("No registraste un correo", fontSize = 12.sp, color = K.Muted2, fontWeight = FontWeight.SemiBold)
-                                }
-                            }
-                        }
-                    }
-                    PrimaryButton("Enviar código", { step = ForgotStep.CODE })
-                }
-
-                ForgotStep.CODE -> {
-                    Hint("Ingresa el código de 6 dígitos que enviamos.")
-                    KTextField(
-                        value = code,
-                        onValueChange = { code = onlyDigits(it, 6) },
-                        placeholder = "• • • • • •",
-                        keyboardType = KeyboardType.NumberPassword,
-                        textStyle = TextStyle(
-                            fontFamily = KFont.Body,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = 8.sp,
-                            textAlign = TextAlign.Center,
-                            color = K.Ink,
-                        ),
-                        placeholderAlign = TextAlign.Center,
-                        modifier = Modifier.padding(bottom = 12.dp),
-                    )
-                    Text(
-                        "Reenviar código",
-                        fontSize = 13.sp,
-                        color = K.Green,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier
-                            .clickable(role = Role.Button) { code = "" }
-                            .padding(vertical = 6.dp),
-                    )
-                    Spacer(Modifier.height(20.dp))
-                    PrimaryButton("Verificar", { step = ForgotStep.NEW_PASS }, enabled = code.length == 6)
-                }
-
-                ForgotStep.NEW_PASS -> {
-                    FieldLabel("Nueva contraseña")
-                    KTextField(newPass, { newPass = it }, "Crea una nueva contraseña", Modifier.padding(bottom = 16.dp), password = true)
-                    FieldLabel("Confirmar contraseña")
-                    KTextField(newPass2, { newPass2 = it }, "Repite la contraseña", Modifier.padding(bottom = 26.dp), password = true)
-                    PrimaryButton("Guardar contraseña", {
-                        recoveryError = null
-                        if (store.updatePassword(dni.trim(), newPass)) {
-                            step = ForgotStep.CONFIRM
-                        } else {
-                            recoveryError = "No encontramos una cuenta registrada con ese DNI. Revisa el número antes de continuar."
-                        }
-                    }, enabled = newPass.isNotBlank() && newPass == newPass2)
-                    if (newPass2.isNotEmpty() && newPass != newPass2) {
-                        Hint("Las contraseñas deben coincidir para poder guardarlas.")
-                    }
-                }
-
-                ForgotStep.CONFIRM -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 6.dp, vertical = 30.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        SuccessCheck(80.dp)
-                        Text("Contraseña actualizada", fontFamily = KFont.Title, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = K.Ink)
-                        Text(
-                            "Ya puedes iniciar sesión con tu nueva contraseña.",
-                            fontSize = 14.sp,
-                            color = K.Muted,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                }
+        TopBar(onBack = onExit, title = "Recuperar contraseña")
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
+            Text("La recuperación por correo todavía no está habilitada en este piloto. No se enviarán SMS ni correos desde esta pantalla.",
+                color = K.Ink, modifier = Modifier.padding(bottom = 16.dp))
+            FieldLabel("DNI de tu cuenta")
+            KTextField(dni, { dni = onlyDigits(it, 8); requested = false }, "8 dígitos",
+                Modifier.padding(bottom = 12.dp), keyboardType = KeyboardType.Number)
+            FieldLabel("Correo registrado")
+            KTextField(email, { email = it; requested = false }, "usuario@correo.com",
+                Modifier.padding(bottom = 16.dp), keyboardType = KeyboardType.Email)
+            PrimaryButton("Enviar enlace de recuperación", {}, enabled = false)
+            SecondaryButton("Contactar soporte", onSupport, Modifier.padding(top = 12.dp))
+            if (requested) {
+                Text("Para recuperar esta cuenta hace falta activar el servicio de correo y verificar que eres su titular. No se ha enviado ningún mensaje ni cambiado tu contraseña.",
+                    color = K.Muted, modifier = Modifier.padding(vertical = 16.dp))
             }
-        }
-        if (step == ForgotStep.CONFIRM) {
-            Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 20.dp)) {
-                PrimaryButton("Volver a iniciar sesión", onGoToLogin)
-            }
+            Spacer(Modifier.height(12.dp))
+            PrimaryButton("Volver a iniciar sesión", onGoToLogin)
         }
     }
 }

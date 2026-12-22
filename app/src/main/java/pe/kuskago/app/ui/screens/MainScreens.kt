@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -69,21 +71,28 @@ import java.text.Normalizer
 
 @Composable
 private fun BrandHeader(onColor: Boolean = false, trailing: @Composable () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(
-            modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(9.dp),
-        ) {
-            Image(painterResource(R.drawable.ic_logo), null, Modifier.size(36.dp))
-            Text("KuskaGo", fontFamily = KFont.Title, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = if (onColor) K.White else K.GreenDark, letterSpacing = (-0.3).sp)
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 6.dp)) {
+        val stacked = maxWidth < 320.dp || LocalDensity.current.fontScale > 1.3f
+        if (stacked) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                BrandWordmark(onColor)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { trailing() }
+            }
+        } else {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { BrandWordmark(onColor) }
+                trailing()
+            }
         }
-        trailing()
+    }
+}
+
+@Composable
+private fun BrandWordmark(onColor: Boolean) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        Image(painterResource(R.drawable.ic_logo), null, Modifier.size(30.dp))
+        Text("KuskaGo", fontFamily = KFont.Title, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold,
+            color = if (onColor) K.White else K.GreenDark, letterSpacing = (-0.3).sp)
     }
 }
 
@@ -93,29 +102,33 @@ private fun BrandHeader(onColor: Boolean = false, trailing: @Composable () -> Un
 @Composable
 fun HomeScreen(store: KuskaStore, go: (Route) -> Unit, target: (String) -> Modifier = { Modifier }) {
     val profile = remember { store.getProfile() }
-    val prefs = remember { store.getPrefs(store.currentUser()?.dni.orEmpty()) }
     val scale = 1f   // el "Texto grande" ya se aplica a toda la app desde MainActivity
-    val contrast = prefs?.contrast == true
+    val contrast = false // La paleta global aplica el nivel de contraste guardado.
     val firstName = profile.name.trim().split(" ").firstOrNull().orEmpty().ifEmpty { "vecino" }
     val textColor = if (contrast) K.White else K.Ink
 
     Screen(background = if (contrast) K.ContrastBg else K.Bg) {
+        BoxWithConstraints(Modifier.weight(1f)) {
+        val scrollBanner = maxHeight < 520.dp || LocalDensity.current.fontScale > 1.3f
+        Column {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
         BrandHeader(onColor = contrast) {
             Row(modifier = target("perfil"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val pending = remember { buildAlerts(store).count { it.kind != "info" } }
-                IconBox(":notifications:", "Avisos", { go(Route.Alerts) }, badge = if (pending > 0) "$pending" else null, labelColor = textColor)
+                val revision by store.alertChanges.collectAsState()
+                val pending = remember(revision) { unreadAlertCount(store) }
+                IconBox(":notifications:", "Avisos", { go(Route.Alerts) }, badge = if (pending > 99) "99+" else if (pending > 0) "$pending" else null, labelColor = textColor)
                 IconBox(":person:", "Perfil", { go(Route.Profile) }, labelColor = textColor)
             }
         }
-        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 18.dp)) {
+        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 8.dp)) {
             Row(
-                modifier = Modifier.padding(bottom = 14.dp),
+                modifier = Modifier.padding(bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                ProfileAvatar(store.profilePhoto(), Modifier.size(52.dp), name = profile.name)
+                ProfileAvatar(store.profilePhoto(), Modifier.size(44.dp), name = profile.name)
                 Column(Modifier.weight(1f)) {
-                    Text("¡Hola, $firstName!", fontSize = (20 * scale).sp, fontWeight = FontWeight.ExtraBold, color = textColor)
+                    Text("¡Hola, $firstName!", fontSize = (18 * scale).sp, fontWeight = FontWeight.ExtraBold, color = textColor)
                     Text("¿En qué podemos ayudarte hoy?", fontSize = 13.5.sp, color = if (contrast) K.Faint else K.Muted, fontWeight = FontWeight.SemiBold)
                 }
             }
@@ -137,8 +150,6 @@ fun HomeScreen(store: KuskaStore, go: (Route) -> Unit, target: (String) -> Modif
         }
         Column(
             modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
                 .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 6.dp),
         ) {
 
@@ -151,43 +162,44 @@ fun HomeScreen(store: KuskaStore, go: (Route) -> Unit, target: (String) -> Modif
                 val labelHeight = listOf("Buscar trámite", "Mis trámites", "Mis documentos", "Mi familia").maxOf { label ->
                     textMeasurer.measure(label, style = tileTextStyle, constraints = Constraints(maxWidth = labelWidth)).size.height
                 }
-                val tileHeight = with(density) { labelHeight.toDp() + 74.dp }.coerceAtLeast(96.dp)
+                val tileHeight = with(density) { labelHeight.toDp() + 56.dp }.coerceAtLeast(80.dp)
                 Column {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 12.dp)) {
-                HomeTile(":description:", "Buscar trámite", K.Menta, K.GreenSoftBorder, K.VerdeOscuro, cardFont, Modifier.weight(1f).height(tileHeight).then(target("buscar"))) { go(Route.Search) }
-                HomeTile(":factcheck:", "Mis trámites", K.SkyBg, K.SkyBorder, K.SkyText, cardFont, Modifier.weight(1f).height(tileHeight).then(target("tramites"))) { go(Route.MyTramites) }
+                HomeTile(":description:", "Buscar trámite", K.Menta, K.GreenSoftBorder, K.VerdeOscuro, cardFont, Modifier.weight(1f).heightIn(min = tileHeight).then(target("buscar"))) { go(Route.Search) }
+                HomeTile(":factcheck:", "Mis trámites", K.SkyBg, K.SkyBorder, K.SkyText, cardFont, Modifier.weight(1f).heightIn(min = tileHeight).then(target("tramites"))) { go(Route.MyTramites) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 12.dp)) {
-                HomeTile(":folder:", "Mis documentos", K.MustardBg, K.MustardBorder, K.MustardText, cardFont, Modifier.weight(1f).height(tileHeight).then(target("documentos"))) { go(Route.Documents) }
-                HomeTile(":familyrestroom:", "Mi familia", K.PurpleBg, K.PurpleBorder, K.PurpleText, cardFont, Modifier.weight(1f).height(tileHeight).then(target("familia"))) { go(Route.Family) }
+                HomeTile(":folder:", "Mis documentos", K.MustardBg, K.MustardBorder, K.MustardText, cardFont, Modifier.weight(1f).heightIn(min = tileHeight).then(target("documentos"))) { go(Route.Documents) }
+                HomeTile(":familyrestroom:", "Mi familia", K.PurpleBg, K.PurpleBorder, K.PurpleText, cardFont, Modifier.weight(1f).heightIn(min = tileHeight).then(target("familia"))) { go(Route.Family) }
             }
 
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 16.dp)) {
-                QuickAction(":explore:", "Ruta Ciudadana", K.Verde, Modifier.weight(1f).then(target("ruta"))) { go(Route.CitizenRoute) }
-                QuickAction(":notifications:", "KuskaAlert", K.Rojo, Modifier.weight(1f).then(target("alertas"))) { go(Route.Alerts) }
-                QuickAction(":supportagent:", "Pedir ayuda", K.Terracota, Modifier.weight(1f).then(target("ayuda"))) { go(Route.Help) }
-                QuickAction(":recordvoiceover:", "Traductor", K.Celeste, Modifier.weight(1f).then(target("traductor"))) { go(Route.Translator) }
-            }
-
-            KCard(
-                Modifier.fillMaxWidth(),
-                background = K.GreenSoft,
-                borderColor = K.GreenSoftBorder,
-                onClick = { go(Route.TramiteDetail) },
-            ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    KIcon(":directionsbus:", size = 28.dp, tint = K.Green)
-                    Column(Modifier.weight(1f)) {
-                        Text("No viajes todavía", fontWeight = FontWeight.ExtraBold, fontSize = 13.5.sp, color = K.Ink)
-                        Text("Te ayudamos a verificar que tengas todo antes de desplazarte", fontSize = 12.sp, color = K.Muted)
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val fontScale = LocalDensity.current.fontScale
+                val columns = when { maxWidth < 280.dp || fontScale > 1.8f -> 1; maxWidth < 360.dp || fontScale > 1.2f -> 2; else -> 4 }
+                val actions = listOf(
+                    HomeAction(":explore:","Ruta Ciudadana",K.Verde,Route.CitizenRoute,"ruta"),
+                    HomeAction(":notifications:","KuskaAlert",K.Rojo,Route.Alerts,"alertas"),
+                    HomeAction(":supportagent:","Pedir ayuda",K.Terracota,Route.Help,"ayuda"),
+                    HomeAction(":recordvoiceover:","Traductor",K.Celeste,Route.Translator,"traductor"))
+                Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                    actions.chunked(columns).forEach { group ->
+                        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                            group.forEach { item -> QuickAction(item.icon,item.label,item.color,
+                                Modifier.weight(1f).then(target(item.key))) { go(item.route) } }
+                        }
                     }
-                    Text("›", color = K.Green, fontWeight = FontWeight.ExtraBold, fontFamily = KFont.Title, fontSize = 20.sp)
                 }
             }
+
             Spacer(Modifier.height(14.dp))
+        }
+        if (scrollBanner) BeforeVisitBanner(go)
+        }
+        if (!scrollBanner) BeforeVisitBanner(go)
+        }
         }
         MainBottomNav(Route.Home, go)
     }
@@ -205,16 +217,19 @@ private fun HomeTile(
     onClick: () -> Unit,
 ) {
     KCard(
-        modifier = modifier.heightIn(min = 96.dp),
+        modifier = modifier.heightIn(min = 80.dp),
         background = bg,
         borderColor = border,
         onClick = onClick,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        KIcon(icon, size = 34.dp, tint = textColor)
+        KIcon(icon, size = 28.dp, tint = textColor)
         Text(label, fontWeight = FontWeight.ExtraBold, fontSize = fontSize, color = textColor)
     }
 }
+
+private data class HomeAction(val icon: String,val label: String,val color: Color,val route: Route,val key: String)
 
 @Composable
 private fun QuickAction(icon: String, label: String, color: Color, modifier: Modifier, onClick: () -> Unit) {
@@ -425,3 +440,24 @@ fun ProfileScreen(
     }
 }
 
+
+@Composable
+private fun BeforeVisitBanner(go: (Route) -> Unit) {
+        Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+            KCard(
+                Modifier.fillMaxWidth(),
+                background = K.GreenSoft,
+                borderColor = K.GreenSoftBorder,
+                onClick = { go(Route.BeforeVisit) },
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    KIcon(":directionsbus:", size = 28.dp, tint = K.Green)
+                    Column(Modifier.weight(1f)) {
+                        Text("No viajes todavía", fontWeight = FontWeight.ExtraBold, fontSize = 13.5.sp, color = K.Ink)
+                        Text("Comprueba documentos, sede, horario y cita antes de acudir", fontSize = 12.sp, color = K.Muted)
+                    }
+                    Text("›", color = K.Green, fontWeight = FontWeight.ExtraBold, fontFamily = KFont.Title, fontSize = 20.sp)
+                }
+            }
+        }
+}

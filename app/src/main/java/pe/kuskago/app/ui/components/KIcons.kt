@@ -285,6 +285,6 @@ fun IconLabel(
             icon, null, modifier = Modifier.size(iconSize),
             tint = if (iconColor == Color.Unspecified) androidx.compose.material3.LocalContentColor.current else iconColor,
         )
-        Text(label, color = color, fontSize = fontSize, fontWeight = fontWeight, fontFamily = fontFamily, textAlign = textAlign, lineHeight = lineHeight)
+        Text(label, modifier = Modifier.weight(1f, fill = false), color = color, fontSize = fontSize, fontWeight = fontWeight, fontFamily = fontFamily, textAlign = textAlign, lineHeight = lineHeight)
     }
 }

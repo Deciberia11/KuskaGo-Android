@@ -1,6 +1,9 @@
 package pe.kuskago.app.data
 
 import android.content.Context
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import pe.kuskago.app.data.db.DatoUsuarioEntity
 import pe.kuskago.app.data.db.DocumentoEntity
 import pe.kuskago.app.data.db.FamiliarEntity
@@ -31,6 +34,7 @@ data class AccessPrefs(
     val simple: Boolean = false,
     val translate: Boolean = false,
     val textSize: Int = 3,
+    val contrastLevel: Int = 2,
 )
 
 data class Profile(val name: String, val dni: String, val phone: String, val place: String)
@@ -70,6 +74,26 @@ data class FamilyMember(val name: String, val relation: String, val dni: String,
 class KuskaStore(context: Context) {
 
     private val appContext = context.applicationContext
+    private val alertRevision = MutableStateFlow(0)
+    val alertChanges: StateFlow<Int> = alertRevision.asStateFlow()
+    fun refreshAlerts() { alertRevision.value = alertRevision.value + 1 }
+
+    private fun alertKey(id: String): String? {
+        val account = currentUser()?.dni ?: return null
+        if (id.length > 180 || !id.matches(Regex("t[0-9]+:(GENERADO|PRESENTADO):[0-9]+:(true|false)"))) return null
+        return "alert_read_${account}_$id"
+    }
+    fun isAlertRead(id: String): Boolean = alertKey(id)?.let { settings.getBoolean(it,false) } ?: true
+    fun markAlertRead(id: String) { markAlertsRead(listOf(id)) }
+    fun markAlertsRead(ids: List<String>) {
+        val editor=settings.edit()
+        ids.mapNotNull(::alertKey).forEach { editor.putBoolean(it,true) }
+        editor.apply(); refreshAlerts()
+    }
+    fun markAlertUnread(id: String) {
+        alertKey(id)?.let { settings.edit().remove(it).apply() }; refreshAlerts()
+    }
+
     private val db = KuskaDatabase.get(context)
     private val usuarios = db.usuarioDao()
     private val sesion = db.sesionDao()
@@ -121,7 +145,7 @@ class KuskaStore(context: Context) {
     private fun clearAccountGuideState(dni: String) {
         val editor = settings.edit()
         settings.all.keys.filter { key ->
-            key == "preferences_setup_done_$dni" ||
+            key == "preferences_setup_done_$dni" || key.startsWith("route_steps_${dni}_") || key.startsWith("visit_checks_${dni}_") || key.startsWith("alert_read_${dni}_") ||
                 (key.startsWith("tutorial_") && key.endsWith("_$dni"))
         }.forEach { editor.remove(it) }
         editor.apply()
@@ -140,7 +164,7 @@ class KuskaStore(context: Context) {
                 sesion.cerrar()
             }
             clearAccountGuideState(dni)
-            settings.edit().remove("profile_photo_$dni").putBoolean("remember_session", false).apply()
+            settings.edit().remove("contrast_level_$dni").remove("profile_photo_$dni").putBoolean("remember_session", false).apply()
             // Solo borra la copia privada creada por la app, nunca un archivo de la galería.
             photo?.let { path ->
                 runCatching {
@@ -249,6 +273,7 @@ class KuskaStore(context: Context) {
             listen = p.escuchar,
             guided = p.pasoAPaso,
             contrast = p.altoContraste,
+            contrastLevel = settings.getInt("contrast_level_$dni", 2).coerceIn(1, 2),
             simple = p.lenguajeSencillo,
             translate = p.traducir,
             textSize = if (p.tamanoTexto in 1..5) p.tamanoTexto else 3,
@@ -257,6 +282,7 @@ class KuskaStore(context: Context) {
 
     fun savePrefs(dni: String, p: AccessPrefs) {
         if (dni.isBlank() || usuarios.buscar(dni) == null) return
+        settings.edit().putInt("contrast_level_$dni", p.contrastLevel.coerceIn(1, 2)).apply()
         preferencias.guardar(
             PreferenciasEntity(
                 dni = dni,
@@ -346,6 +372,33 @@ class KuskaStore(context: Context) {
     fun saveRouteDone(done: Set<Int>) {
         val dni = dniActual() ?: return
         pasosRuta.reemplazar(dni, done.sorted().map { PasoRutaEntity(dni, it) })
+    }
+
+    /** Avance manual independiente por cuenta y por trámite; no altera los registros antiguos. */
+    fun getRouteDone(tramiteId: Long): Set<Int> {
+        val dni = dniActual() ?: return emptySet()
+        if (getTramites().none { it.id == tramiteId }) return emptySet()
+        return settings.getString("route_steps_${dni}_$tramiteId", "").orEmpty().split(",")
+            .mapNotNull { it.toIntOrNull() }.filter { it in 1..5 }.toSet()
+    }
+
+    fun saveRouteDone(tramiteId: Long, done: Set<Int>) {
+        val dni = dniActual() ?: return
+        if (getTramites().none { it.id == tramiteId }) return
+        settings.edit().putString("route_steps_${dni}_$tramiteId",
+            done.filter { it in 1..5 }.sorted().joinToString(",")).apply()
+    }
+
+    fun getVisitChecks(id: Long): Set<Int> {
+        val dni = dniActual() ?: return emptySet()
+        if (getTramites().none { it.id == id }) return emptySet()
+        return settings.getString("visit_checks_${dni}_$id", "").orEmpty().split(",")
+            .mapNotNull { it.toIntOrNull() }.filter { it in 1..5 }.toSet()
+    }
+    fun saveVisitChecks(id: Long, checks: Set<Int>) {
+        val dni = dniActual() ?: return
+        if (getTramites().none { it.id == id }) return
+        settings.edit().putString("visit_checks_${dni}_$id", checks.filter { it in 1..5 }.sorted().joinToString(",")).apply()
     }
 
     // ======================= MEMORIA DE DATOS PARA TRÁMITES =======================

@@ -2,6 +2,7 @@ package pe.kuskago.app.data.maps
 
 import android.content.Context
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -61,10 +62,60 @@ object PlaceFinder {
                 } finally {
                     conn.disconnect()
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 null   // sin internet o servicio no disponible: la app sigue funcionando sin el punto
             }
         }
+    }
+
+    /** Búsqueda acotada y solicitada expresamente. Caché nueva: no reutiliza puntos antiguos. */
+    suspend fun offices(context: Context, entity: String, lat: Double, lon: Double,
+        radiusKm: Double = 15.0): List<OfficePolicy.Candidate> = withContext(Dispatchers.IO) {
+        require(lat.isFinite() && lon.isFinite() && lat in -90.0..90.0 && lon in -180.0..180.0)
+        require(radiusKm in 1.0..30.0)
+        val cache = context.getSharedPreferences("kuskago_geocoder_offices_v4", Context.MODE_PRIVATE)
+        val roundedLat = kotlin.math.round(lat * 100) / 100
+        val roundedLon = kotlin.math.round(lon * 100) / 100
+        val key = "$entity:$roundedLat:$roundedLon:$radiusKm"
+        val cached = cache.getString(key,null)
+        val ttl = cache.getLong("ttl:$key",120_000L)
+        val fresh = System.currentTimeMillis() - cache.getLong("time:$key", 0) in 0..ttl
+        var raw = if (fresh) cache.getString(key, null) else null
+        val fromCache = raw != null
+        if (raw == null) mutex.withLock {
+            val wait = 1100 - (System.currentTimeMillis() - lastCall)
+            if (wait > 0) delay(wait)
+            lastCall = System.currentTimeMillis()
+            val dy = (radiusKm + 2) / 111.0
+            val dx = dy / kotlin.math.cos(Math.toRadians(roundedLat)).coerceAtLeast(0.1)
+            val box = listOf(roundedLon-dx, roundedLat+dy, roundedLon+dx, roundedLat-dy).joinToString(",")
+            val url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=30&countrycodes=pe" +
+                "&addressdetails=1&namedetails=1&extratags=1&bounded=1&viewbox=$box&accept-language=es&q=" + URLEncoder.encode(entity, "UTF-8")
+            raw = MapHttp.fetch(url,timeoutMillis=8000)
+            JSONArray(raw)
+
+        }
+        val array = JSONArray(raw ?: "[]")
+        val result = (0 until array.length()).mapNotNull { index ->
+            val o = array.getJSONObject(index)
+            val names = o.optJSONObject("namedetails")
+            val name = o.optString("name").ifBlank { names?.optString("name").orEmpty() }.ifBlank { names?.optString("official_name").orEmpty() }.ifBlank { o.optJSONObject("extratags")?.optString("operator").orEmpty() }
+            val extra = o.optJSONObject("extratags")
+            val category = o.optString("category",o.optString("class"))
+            val kind = o.optString("type")
+            val safeCategory = if (category == "place" && kind in setOf("house","building","office") && OfficePolicy.matches(name,entity)) "named_office" else category
+            val identity = listOf(name, names?.optString("official_name").orEmpty(), extra?.optString("operator").orEmpty()).joinToString(" · ")
+            val c = OfficePolicy.Candidate(o.optString("lat").toDoubleOrNull() ?: return@mapNotNull null,
+                o.optString("lon").toDoubleOrNull() ?: return@mapNotNull null,
+                name, o.optString("display_name"), safeCategory,
+                kind, o.optJSONObject("address")?.optString("country_code").orEmpty(), identity)
+            c.takeIf { OfficePolicy.accepted(it, entity, lat, lon, radiusKm) }
+        }.distinctBy { "${it.lat},${it.lon}" }.sortedBy { OfficePolicy.distanceKm(lat, lon, it.lat, it.lon) }
+        if (!fromCache) cache.edit().putString(key,raw).putLong("time:$key",System.currentTimeMillis())
+            .putLong("ttl:$key",if (result.isEmpty()) 120_000 else 86_400_000).apply()
+        result
     }
 
     /** Dirección aproximada de unas coordenadas (geocodificación inversa con Nominatim). */
@@ -109,6 +160,8 @@ object PlaceFinder {
                 } finally {
                     conn.disconnect()
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 null
             }

@@ -52,7 +52,7 @@ fun PreferenceTutorial(
             PreferenceStep("simple_mode", "Modo sencillo", "Ofrece botones grandes y menos opciones. Elige este modo si necesitas avanzar paso a paso."),
             PreferenceStep("BIG", "Texto grande", "Activa esta opción para ampliar las letras. Al activarla aparece un selector del 1 al 5 para elegir el tamaño."),
             PreferenceStep("LISTEN", "Prefiero escuchar", "Activa la ayuda por voz en los pasos que la ofrecen. Escuchar explicación inicia la lectura y Detener explicación la detiene."),
-            PreferenceStep("CONTRAST", "Alto contraste", "Ofrece colores más visibles en las secciones compatibles para ayudarte a distinguir el contenido."),
+            PreferenceStep("CONTRAST", "Alto contraste", "Elige contraste estándar, reforzado o alto. Revisa la vista previa; tu elección se guarda para tu cuenta."),
             PreferenceStep("SIMPLE", "Lenguaje sencillo", "Usa palabras más fáciles de entender en las secciones que ofrecen esta adaptación."),
             PreferenceStep("TRANSLATE", "Traducir automáticamente", "Muestra explicaciones de términos difíciles donde está disponible esta opción. También tienes el Traductor en Inicio.")
         ) + (if (hasPreview) listOf(

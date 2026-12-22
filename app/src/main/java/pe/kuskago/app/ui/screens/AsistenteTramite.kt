@@ -32,15 +32,15 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 @Composable
-fun TramiteWizardScreen(type: String, store: KuskaStore, onExit: () -> Unit, go: (Route) -> Unit) {
-    key(type) {
+fun TramiteWizardScreen(type: String, store: KuskaStore, onExit: () -> Unit, go: (Route) -> Unit, familyDnis: List<String> = emptyList()) {
+    key(type, familyDnis) {
         if (type == "pension65") Pension65Form(store, onExit, go)
-        else AsistenteTramite(type, store, onExit, go)
+        else AsistenteTramite(type, store, onExit, go, familyDnis = familyDnis)
     }
 }
 
 @Composable
-internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit, ir: (Route) -> Unit, zona: String? = null) {
+internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit, ir: (Route) -> Unit, zona: String? = null, familyDnis: List<String> = emptyList()) {
     val contexto = LocalContext.current
     val scope = rememberCoroutineScope()
     val ubigeo = remember {
@@ -56,6 +56,13 @@ internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit
         if (zona != null) putString("zona", zona)
         guiaTramite(tipo, emptyMap()).grupos.flatMap { it.second }.forEach { campo ->
             campo.clave?.let { clave -> putString(campo.id, perfil[clave].orEmpty()) }
+        }
+        if (tipo == "herencia" && familyDnis.isNotEmpty()) {
+            val family=store.getFamily().filter { it.dni in familyDnis }.distinctBy { it.dni }
+            family.forEachIndexed { index, member ->
+                putString("heredero${index+1}",member.name)
+                putString("otro${index+1}",if(index < family.lastIndex) "Sí" else "No")
+            }
         }
         if (tipo == "constancia" || tipo == "terreno") {
             ubigeo.inicial(mapOf("distrito" to perfil["predio_distrito"].orEmpty())).forEach { (k,v) -> putString(k,v) }
@@ -184,6 +191,8 @@ internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Chip(guia.entidad, K.SkyBg, K.SkyText)
+                if (tipo == "herencia" && familyDnis.isNotEmpty() && uriGuardada.isEmpty())
+                    Text("Se propusieron los nombres que elegiste en Mi familia. Revisa cada nombre y completa su vínculo con la persona fallecida.",color=K.Muted,fontSize=13.sp)
                 if (uriGuardada.isNotEmpty()) {
                     Text("PDF guardado", fontFamily = KFont.Title, fontSize = 19.sp, color = K.Ink, fontWeight = FontWeight.ExtraBold)
                     Text("Todavía no has presentado el trámite.", color = K.Muted, fontSize = 13.5.sp)

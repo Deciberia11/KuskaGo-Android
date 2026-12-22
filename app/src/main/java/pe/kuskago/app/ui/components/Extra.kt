@@ -38,6 +38,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
@@ -103,7 +106,7 @@ fun ListItemRow(
                 }
             }
             if (trailing != null) {
-                Text(trailing, color = trailingColor, fontSize = if (trailing == "›") 20.sp else 12.sp, fontWeight = FontWeight.ExtraBold)
+                Text(trailing, modifier = Modifier.widthIn(max = 100.dp), color = trailingColor, fontSize = if (trailing == "›") 20.sp else 12.sp, fontWeight = FontWeight.ExtraBold)
             }
         }
         Box(
@@ -155,8 +158,8 @@ fun PillTabs(tabs: List<Pair<String, String>>, selected: String, onSelect: (Stri
                 modifier = Modifier
                     .clip(RoundedCornerShape(12.dp))
                     .background(if (active) K.Green else Color.Transparent)
-                    .clickable(role = Role.Tab) { onSelect(id) }
-                    .heightIn(min = 40.dp)
+                    .clickable(role = Role.Tab) { onSelect(id) }.semantics { this.selected = active }
+                    .heightIn(min = 48.dp)
                     .padding(horizontal = 15.dp, vertical = 10.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -175,8 +178,8 @@ fun OptionChip(label: String, active: Boolean, onClick: () -> Unit) {
             .clip(shape)
             .background(if (active) K.Green else K.White)
             .border(1.5.dp, if (active) K.Green else K.Border, shape)
-            .clickable(role = Role.RadioButton, onClick = onClick)
-            .heightIn(min = 44.dp)
+            .clickable(role = Role.RadioButton, onClick = onClick).semantics { selected = active }
+            .heightIn(min = 48.dp)
             .padding(horizontal = 14.dp, vertical = 11.dp),
         contentAlignment = Alignment.Center,
     ) {

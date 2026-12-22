@@ -69,13 +69,13 @@ fun ScanDniCard(onResult: (DniData) -> Unit, modifier: Modifier = Modifier) {
     }
 
     KCard(modifier.fillMaxWidth(), background = K.SkyBg, borderColor = K.SkyBorder) {
-        IconLabel(":badge: Completar con mi DNI", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = K.Ink)
+        IconLabel(":badge: Completar con mi DNI (opcional)", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = K.Ink)
         Text(
             if (reading) "Leyendo tu DNI…"
-            else "Toma una foto de tu DNI (las dos caras) y llenamos tus datos. La foto no se guarda.",
+            else "Puedes escribir tus datos manualmente o usar una foto de tu DNI (las dos caras) para completarlos. La foto no se guarda.",
             fontSize = 12.5.sp, color = K.SkyText, modifier = Modifier.padding(top = 4.dp, bottom = 10.dp),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SecondaryButton(":photocamera: Foto del DNI", {
                 if (!reading) {
                     val dir = File(context.cacheDir, "dni").apply { mkdirs() }
@@ -85,10 +85,10 @@ fun ScanDniCard(onResult: (DniData) -> Unit, modifier: Modifier = Modifier) {
                     photoUri = uri
                     camera.launch(uri)
                 }
-            }, Modifier.weight(1f), minHeight = 44.dp, fontSize = 13.sp)
+            }, Modifier.fillMaxWidth(), minHeight = 48.dp, fontSize = 13.sp)
             SecondaryButton(":image: Elegir foto", {
                 if (!reading) gallery.launch("image/*")
-            }, Modifier.weight(1f), minHeight = 44.dp, fontSize = 13.sp)
+            }, Modifier.fillMaxWidth(), minHeight = 48.dp, fontSize = 13.sp)
         }
     }
 }
