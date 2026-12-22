@@ -3,8 +3,12 @@
 El historial cubre la aplicación Android y el monitor de requisitos. Las revisiones
 de contenido aprobadas en el catálogo conservan su propio contador.
 
-## Sin publicar — revisión de usabilidad y navegación
 
+## 1.0.0-alpha.3 · 2026-12-22
+
+Código Android 4 · Requisitos `c151501605107b30df3e7941c9edf5e083650a55`
+
+— revisión de usabilidad y navegación
 - Mi familia: utilidad explícita, edición y retirada con confirmación, validación de
   duplicados y selección de nombres para revisar en la ficha de sucesión.
 - KuskaAlert: avisos basados en los registros del usuario, estados leído/no leído
@@ -18,6 +22,7 @@ de contenido aprobadas en el catálogo conservan su propio contador.
 - Documentación: recorridos de uso, matriz y resultados de contraste. La compilación
   y las pruebas del nuevo APK, TalkBack, PDFs y actualización con datos siguen pendientes.
 - La disponibilidad del mapa depende de los proveedores y sus datos colaborativos.
+- Mejoras de accesibilidad, familia, avisos, navegación y búsqueda de sedes
 
 ## 1.0.0-alpha.2 · 2026-12-20
 
