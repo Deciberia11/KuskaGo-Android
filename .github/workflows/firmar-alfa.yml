@@ -33,7 +33,7 @@ jobs:
           grep -Fx "versionName=$VERSION" version.properties
           echo "KuskaGo v$VERSION · commit $commit" >> "$GITHUB_STEP_SUMMARY"
           export JAVA_HOME="$JAVA_HOME_21_X64"
-          bash ./gradlew --no-daemon :app:assembleRelease
+          bash ./gradlew --no-daemon --refresh-dependencies --stacktrace --info :app:assembleRelease
           test ! -e local.properties
           grep -F 'GEMINI_API_KEY = "";' app/build/generated/source/buildConfig/release/pe/kuskago/app/BuildConfig.java
           cp "app/build/outputs/apk/release/KuskaGo-$VERSION-release.apk" unsigned.apk
