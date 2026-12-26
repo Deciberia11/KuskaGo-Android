@@ -22,6 +22,8 @@ internal data class Pregunta(
 
     fun error(valor: String, hoy: LocalDate): String? {
         val v = valor.trim()
+        if (id == "puntosPlano") return validarPuntos(v)
+        if (id in listOf("refA", "refB") && v.length > 60) return "Usa hasta 60 caracteres."
         if (v.isEmpty()) return if (opcional) null else "Completa este dato."
         if (espacioPdf != null) RespuestasPdf.error(v.textoTramite(), espacioPdf)?.let { return it }
         if (opciones != null && v !in opciones) return "Selecciona una opción."
@@ -33,7 +35,7 @@ internal data class Pregunta(
         if (id == "correo" && !v.matches(Regex("""[^\s@]+@[^\s@]+\.[^\s@]+"""))) return "Revisa el correo."
         if (id == "telefono" && (v.count { it in '0'..'9' } < 6 || v.any { it !in "0123456789 +()-" })) return "Revisa el teléfono."
         if (id == "firmas" && v != "Sí") return "Reúne la firma de todos los colindantes antes de continuar."
-        if (id == "plano" && v != "Sí") return "Prepara el plano simple para adjuntarlo por separado."
+        if (id == "plano" && v == "Aún no") return "Prepara el plano simple para adjuntarlo por separado."
         if (id == "lotes" && (v.toIntOrNull() ?: 0) <= 0) return "Indica un número de lotes mayor que cero."
         if (id != "lotes" && digitos in listOf(8, 11) && v.length != digitos) return "Se necesitan $digitos dígitos."
         if (fecha) {
@@ -50,7 +52,7 @@ internal data class Guia(
     val titulo: String, val entidad: String, val documento: String,
     val indicaciones: List<String>, val enlaces: List<Pair<String, String>>,
     val grupos: List<Pair<String, List<Pregunta>>>, val solicitud: Boolean = false,
-    val colectivo: Boolean = false, val anexoLicencia: Int? = null
+    val colectivo: Boolean = false, val anexoLicencia: Int? = null, val carta: Carta? = null
 )
 
 private const val VES = "Villa El Salvador"
@@ -91,6 +93,16 @@ internal fun guiaTramite(
     val municipio = municipalidad(datos)
     val enlaces = buildList {
         val portal = municipios["$dep/$prov/"+datos["distrito"].orEmpty()]
+        if (tipo == "constancia" || tipo == "licencia") {
+            when (listOf(dep, prov, datos["distrito"]).joinToString("/")) {
+                "Cusco/Calca/Calca" -> add("Consultar FUT de Calca" to
+                    "https://www.gob.pe/institucion/municalca/informes-publicaciones/3282525-formulario-unico-de-tramite-fut")
+                "Arequipa/Islay/Cocachacra" -> add("Consultar FUT de Cocachacra" to
+                    "https://www.gob.pe/institucion/municocachacra/informes-publicaciones/3299186-formato-de-solicitud")
+                "Lima/Lima/San Borja" -> if (tipo == "licencia") add("Consultar formatos ITSE de San Borja" to
+                    "https://www.gob.pe/institucion/munisanborja/informes-publicaciones/7623216-formatos-de-solicitud-de-inspeccion-tecnica-de-seguridad-en-edificaciones-itse")
+            }
+        }
         if (ves) add("TUPA de Villa El Salvador" to TUPA)
         else if (portal?.tieneTupa == true) add("Publicaciones del TUPA municipal" to
             "https://www.gob.pe/institucion/${portal.slug}/informes-publicaciones/tipos/16-tupa")
@@ -125,7 +137,13 @@ internal fun guiaTramite(
                     add(Pregunta("numeroActa", "Número del acta", opcional = !ves))
                     add(Pregunta("fechaActa", "Fecha de expedición del acta", opcional = !ves))
                     add(elegir("firmas", "¿Todos los colindantes firmaron el acta?", "Sí", "Aún no"))
-                    add(elegir("plano", "¿Tienes el plano simple para adjuntarlo por separado?", "Sí", "Aún no"))
+                    add(elegir("plano", "Plano simple de ubicación", "Adjuntaré mi plano por separado", CROQUIS, "Aún no"))
+                    if (datos["plano"] == CROQUIS) {
+                        add(Pregunta("puntosPlano", "Ubicación y referencias"))
+                        add(Pregunta("refA", "Referencia A (calle o lugar cercano)"))
+                        add(Pregunta("refB", "Referencia B (calle o lugar cercano)"))
+                        add(Pregunta("accesoPlano", "¿Cómo se llega al predio?"))
+                    }
                 })
             }, solicitud = true
         )
@@ -138,10 +156,16 @@ internal fun guiaTramite(
                 Pregunta("objetivo", "¿Qué necesitas?", buildList {
                     add("Formalizar la posesión")
                     add("Inscribir un título existente")
-                    if (datos["zona"] == "Urbano") add(AnexoCofopri.opcion)
+                    if (datos["zona"] == "Urbano") {
+                        add(AnexoCofopri.opcion)
+                        add(Carta.EMPADRONAMIENTO.opcion)
+                    }
                 }))
             if (datos["zona"] == "Urbano" && datos["objetivo"] == AnexoCofopri.opcion)
                 return AnexoCofopri.guia(inicio)
+            if (datos["zona"] == "Urbano" && datos["objetivo"] == Carta.EMPADRONAMIENTO.opcion)
+                return Carta.EMPADRONAMIENTO.guiaCarta("COFOPRI", inicio, lugar, persona,
+                    listOf("Empadronamiento COFOPRI" to "https://www.gob.pe/institucion/cofopri/noticias/907270-accede-al-titulo-de-propiedad-que-documentos-debo-presentar"))
             if (inscripcion) return Guia("Registro de terreno", "SUNARP", "Consulta de inscripción registral",
                 listOf("Consulta en SUNARP el acto que vas a inscribir y la oficina registral del predio.",
                     "Identifica si existe partida registral y qué título sustenta la inscripción. Confirma los derechos registrales y el canal según el acto. Esta ficha no presenta el título."),
@@ -216,6 +240,8 @@ internal fun guiaTramite(
         "dni" -> guiaDni(datos)
         "herencia" -> guiaSucesion(datos)
         "licencia" -> {
+            if (datos[AnexosLicencia.selector] == Carta.LICENCIA.opcion)
+                return Carta.LICENCIA.guiaCarta(municipio, AnexosLicencia.inicio, lugar, persona, enlaces)
             AnexosLicencia.elegir(datos)?.let {
                 val fuentes = if (ves) enlaces + ("Formatos municipales e ITSE" to FORMATOS) else enlaces
                 return it.guia(municipio, lugar, fuentes)
@@ -413,14 +439,32 @@ private fun guiaDni(datos: Map<String, String>): Guia {
 private fun vinculo(id: String) = elegir(id, "Vínculo con la persona fallecida",
     "Hijo/a","Cónyuge","Conviviente","Padre o madre","Hermano/a","Otro")
 
+internal const val HEREDEROS = "Relación de presuntos herederos"
+internal const val BIENES = "Relación de bienes conocidos"
+private const val FICHA_SUCESION = "Ficha para sucesión intestada"
+
 private fun guiaSucesion(datos: Map<String, String>): Guia {
     val judicial = datos["ruta"] == "Judicial"
+    val salida = datos["salidaSucesion"] ?: FICHA_SUCESION
     val grupos = buildList {
+        add("Documento de sucesión" to listOf(elegir("salidaSucesion", "¿Qué necesitas preparar?", FICHA_SUCESION, HEREDEROS, BIENES)))
         add("Persona fallecida" to listOf(elegir("ruta","Vía de consulta","Notarial","Judicial"),
             Pregunta("fallecido","Nombres y apellidos"), Pregunta("fechaDefuncion","Fecha de fallecimiento"),
             Pregunta("ultimo","Dirección del último domicilio del fallecido")) + lugar +
             if (judicial) listOf(elegir("menores", "¿Hay herederos menores de edad o un Consejo de Familia ya constituido?", "Sí", "No", "No sé")) else emptyList())
-        add("Solicitante" to persona + listOf(vinculo("relacion"),
+        if (salida == BIENES) {
+            add("Solicitante" to persona)
+            var n = 1
+            do {
+                add("Bien $n" to listOf(Pregunta("bien$n", "Descripción y ubicación del bien"),
+                    Pregunta("registro$n", "Partida registral o referencia", opcional = true),
+                    elegir("otroBien$n", "¿Deseas añadir otro bien?", "Sí", "No")))
+                n++
+            } while (datos["otroBien${n - 1}"] == "Sí")
+            return@buildList
+        }
+        if (salida == HEREDEROS) add("Solicitante" to persona)
+        else add("Solicitante" to persona + listOf(vinculo("relacion"),
             elegir("bienesConocidos", "¿Conoces bienes de la persona fallecida?", "Sí", "No")) +
             if (datos["bienesConocidos"] == "Sí") listOf(Pregunta("bienes","Relación de bienes conocidos")) else emptyList())
         var i = 1
@@ -436,8 +480,9 @@ private fun guiaSucesion(datos: Map<String, String>): Guia {
         "Judicial" -> "Poder Judicial"
         "Notarial" -> "Notaría"
         else -> "Notaría o juzgado"
-    }, "Ficha para sucesión intestada", buildList {
-        add("La ficha organiza los datos. Incluye al solicitante en la lista de posibles herederos si corresponde.")
+    }, salida, buildList {
+        if (salida == BIENES) add("Incluye los bienes que conozcas. Esta relación no acredita la propiedad.")
+        else add("La ficha organiza los datos. Incluye al solicitante en la lista de posibles herederos si corresponde.")
         if (judicial) {
             add("Consulta al juzgado del último domicilio del fallecido. Lleva la solicitud firmada por el solicitante y su abogado, copia del DNI y la tasa judicial que corresponda.")
             if (datos["menores"] == "Sí") add("Informa al abogado para que se tenga en cuenta la notificación al Ministerio Público.")

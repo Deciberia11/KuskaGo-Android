@@ -17,7 +17,7 @@ internal class AnexosLicencia private constructor(private val datos: Map<String,
         private const val cesionario = "Cesionario"
         private const val mercado = "Mercado, galería o centro comercial"
         private val formatos = listOf("Ficha de preparación y requisitos", "Anexo 1 · Licencia, modificación o cese",
-            "Anexo 2 · Actividades simultáneas y adicionales", "Anexo 3 · Cambio de giro")
+            "Anexo 2 · Actividades simultáneas y adicionales", "Anexo 3 · Cambio de giro", Carta.LICENCIA.opcion)
         val inicio = "Documento de licencia" to listOf(Pregunta(selector, "¿Qué necesitas preparar?", formatos))
 
         fun elegir(datos: Map<String, String>): AnexosLicencia? {

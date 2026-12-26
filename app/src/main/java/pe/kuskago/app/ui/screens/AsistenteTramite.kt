@@ -73,6 +73,7 @@ internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit
     LaunchedEffect(tipo) {
         cargarGuia(contexto, tipo) { catalogo = it }
     }
+    val etiquetas = etiquetasGuia(tipo)
     val original = guiaTramite(tipo, datos, municipios)
 
     var paso by rememberSaveable { mutableIntStateOf(0) }
@@ -82,10 +83,12 @@ internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit
     var uriGuardada by rememberSaveable { mutableStateOf("") }
     var recordar by rememberSaveable { mutableStateOf(false) }
     var confirmado by remember { mutableStateOf(false) }
+    var gestoMapa by remember { mutableStateOf(false) }
     val revision = paso == original.grupos.size
     // Mantener los mismos pasos en la vista previa y en el PDF.
     val alRevisar = remember(revision) { catalogo }
     val guia = (if (revision) alRevisar else catalogo)?.aplicar(original, datos) ?: original
+    val revisados = recordarRevision(tipo + "|" + guia.documento + "|" + guia.entidad, guia.indicaciones)
     val nombre = rememberSaveable(guia.documento) {
         guia.documento + " - " + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS")) + ".pdf"
     }
@@ -104,7 +107,7 @@ internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit
             if (id == "titular" && guia.anexoLicencia == 1) {
                 listOf("solicitante", "dni", "ce", "ruc", "inscripcion", "firmante", "dniFirma").forEach { remove(it) }
             }
-            if (id == "zona" && datos["objetivo"] == AnexoCofopri.opcion) remove("objetivo")
+            if (id == "zona" && datos["objetivo"] in listOf(AnexoCofopri.opcion, Carta.EMPADRONAMIENTO.opcion)) remove("objetivo")
             if (id == "departamento") remove("provincia")
             if (id == "departamento" || id == "provincia") remove("distrito")
             if (id == "edad") {
@@ -118,7 +121,7 @@ internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit
                 remove("firmas")
             }
             if (tipo == "constancia" && id in setOf("departamento", "provincia", "distrito", "direccion")) {
-                listOf("pago", "recibo", "fechaPago", "acta", "numeroActa", "fechaActa", "firmas", "plano").forEach { remove(it) }
+                listOf("pago", "recibo", "fechaPago", "acta", "numeroActa", "fechaActa", "firmas", "plano", "puntosPlano", "refA", "refB", "accesoPlano").forEach { remove(it) }
             }
             if (tipo == "licencia" && id in setOf("departamento", "provincia", "distrito", "direccion")) {
                 listOf("riesgo", "zonificacion", "planosPrevios", "croquis", "aforo", "electricidad", "tierra", "seguridad",
@@ -146,22 +149,25 @@ internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit
         if (paso == 0 || uriGuardada.isNotEmpty()) salir() else mover(paso - 1)
     }
     BackHandler { volver() }
+    fun generarPdf(): ByteArray {
+        return if (guia.colectivo) {
+            contexto.assets.open("cofopri_anexo1.pdf").use {
+                AnexoCofopri.generar(it.readBytes(), datos)
+            }
+        } else if (guia.anexoLicencia != null) {
+            val anexo = requireNotNull(AnexosLicencia.elegir(datos))
+            contexto.assets.open("licencia_anexo${anexo.numero}.pdf").use {
+                anexo.generar(it.readBytes())
+            }
+        } else guia.pdf(contexto, secciones)
+    }
     val guardar = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
         if (uri != null) {
             guardando = true
             scope.launch {
                 try {
                     withContext(Dispatchers.IO) {
-                        val pdf = if (guia.colectivo) {
-                            contexto.assets.open("cofopri_anexo1.pdf").use {
-                                AnexoCofopri.generar(it.readBytes(), datos)
-                            }
-                        } else if (guia.anexoLicencia != null) {
-                            val anexo = requireNotNull(AnexosLicencia.elegir(datos))
-                            contexto.assets.open("licencia_anexo${anexo.numero}.pdf").use {
-                                anexo.generar(it.readBytes())
-                            }
-                        } else guia.pdf(secciones)
+                        val pdf = generarPdf()
                         checkNotNull(contexto.contentResolver.openOutputStream(uri, "wt")).use { it.write(pdf) }
                     }
                     uriGuardada = uri.toString()
@@ -188,24 +194,24 @@ internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit
     Screen {
         TopBar(onBack = ::volver, title = guia.titulo)
         key(paso, uriGuardada) {
-            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState(), enabled = !gestoMapa)
                 .padding(horizontal = 20.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Chip(guia.entidad, K.SkyBg, K.SkyText)
-                if (tipo == "herencia" && familyDnis.isNotEmpty() && uriGuardada.isEmpty())
+                if (tipo == "herencia" && datos["heredero1"] != null && familyDnis.isNotEmpty() && uriGuardada.isEmpty())
                     Text("Se propusieron los nombres que elegiste en Mi familia. Revisa cada nombre y completa su vínculo con la persona fallecida.",color=K.Muted,fontSize=13.sp)
                 if (uriGuardada.isNotEmpty()) {
                     Text("PDF guardado", fontFamily = KFont.Title, fontSize = 19.sp, color = K.Ink, fontWeight = FontWeight.ExtraBold)
                     Text("Todavía no has presentado el trámite.", color = K.Muted, fontSize = 13.5.sp)
                     PrimaryButton("Abrir PDF para imprimir", { contexto.openUri(uriGuardada) })
                     SecondaryButton("Ver en Mis trámites", { ir(Route.MyTramites) })
-                    Orientacion(guia)
+                    Orientacion(guia, etiquetas, revisados)
                 } else if (!revision) {
                     val (titulo, preguntas) = guia.grupos[paso]
                     KProgress(paso.toFloat() / guia.grupos.size)
                     Text("Paso ${paso + 1} de ${guia.grupos.size}", fontSize = 12.sp, color = K.Muted2, fontWeight = FontWeight.Bold)
                     Text(titulo, fontFamily = KFont.Title, fontSize = 19.sp, color = K.Ink, fontWeight = FontWeight.ExtraBold)
                     if (paso == 0 || (tipo == "licencia" && paso in 1..2) ||
-                        (tipo in setOf("licencia", "terreno", "constancia") && paso == guia.grupos.lastIndex)) Orientacion(guia)
+                        (tipo in setOf("licencia", "terreno", "constancia") && paso == guia.grupos.lastIndex)) Orientacion(guia, etiquetas, revisados)
                     for (campo in preguntas) key(campo.id) {
                         val id = campo.id
                         val valor = datos[id].orEmpty()
@@ -219,6 +225,7 @@ internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit
                         Column {
                             FieldLabel(campo.titulo, if (campo.opcional) "Opcional" else null)
                             when {
+                                id == "puntosPlano" -> SelectorPredio(valor, { gestoMapa = it }) { cambiar(id, it) }
                                 opciones != null -> SelectorTramite(campo.titulo, valor, opciones) { cambiar(id, it) }
                                 campo.fecha -> FechaTramite(valor) { cambiar(id, it) }
                                 else -> KTextField(valor, { nuevo ->
@@ -243,16 +250,19 @@ internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit
                         if (preguntas.all { it.error(datos[it.id].orEmpty(), LocalDate.now()) == null }) {
                             if (guia.colectivo && paso == guia.grupos.lastIndex && datos["dniRep1"] == datos["dniRep2"])
                                 error = "Los dos representantes deben tener DNI distintos."
+                            else if (guia.carta != null && paso == guia.grupos.lastIndex && datos["dni"] == datos["dniRepresentante"])
+                                error = "El titular y el representante deben tener DNI distintos."
                             else mover(paso + 1)
                         }
                     })
                 } else {
-                    if (guia.solicitud || guia.colectivo || tipo == "licencia" || tipo == "dni") Orientacion(guia)
+                    if (guia.solicitud || guia.carta != null || guia.colectivo || tipo == "licencia" || tipo == "dni") Orientacion(guia, etiquetas, revisados)
                     KCard(Modifier.fillMaxWidth()) {
                         Text(guia.documento, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = K.Ink)
                         secciones.forEach { parte ->
                             if (parte.titulo.isNotBlank()) Text(parte.titulo, fontWeight = FontWeight.Bold, color = K.Ink,
                                 fontSize = 14.sp, modifier = Modifier.padding(top = 12.dp))
+                            if (parte.puntos.isNotEmpty()) VistaCroquis(parte.puntos)
                             Text(parte.texto, color = K.Ink, fontSize = 13.sp, lineHeight = 20.sp)
                         }
                     }
@@ -266,6 +276,7 @@ internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit
                             Text("Recordar datos del inmueble o negocio en este dispositivo (opcional).", color = K.Ink, fontSize = 14.sp)
                         }
                     }
+                    if (!guardando) VistaPreviaPdf(::generarPdf)
                     PrimaryButton(if (guardando) "Guardando…" else "Guardar PDF", { error = ""; guardar.launch(nombre) },
                         enabled = confirmado && !guardando)
                     if (!guardando) SecondaryButton("Corregir datos", { mover(0) })
@@ -278,13 +289,13 @@ internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit
 }
 
 @Composable
-private fun Orientacion(guia: Guia) {
+private fun Orientacion(guia: Guia, etiquetas: Map<String, String>, revisados: MutableState<BooleanArray>) {
     val contexto = LocalContext.current
     var ver by rememberSaveable { mutableStateOf(false) }
     KCard(Modifier.fillMaxWidth(), background = K.SkyBg, borderColor = K.SkyBorder) {
-        Text(guia.indicaciones.first(), fontSize = 14.sp, color = K.Ink)
+        if (!ver) Text(etiquetas.orientar(guia.indicaciones.first()), fontSize = 14.sp, color = K.Ink)
         GhostButton(if (ver) "Ocultar requisitos" else "Ver requisitos", { ver = !ver })
-        if (ver) guia.indicaciones.drop(1).forEach { Text("• $it", fontSize = 13.5.sp, color = K.Ink, modifier = Modifier.padding(bottom = 6.dp)) }
+        if (ver) RevisionRequisitos(guia.indicaciones, etiquetas, revisados)
         guia.enlaces.forEach { (etiqueta, url) -> GhostButton(etiqueta, { contexto.openUrl(url) }) }
     }
 }

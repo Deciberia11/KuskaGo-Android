@@ -250,13 +250,14 @@ fun RouteMapSection(store: KuskaStore, initialType: String = "dni") {
 
 /** MapView de osmdroid dentro de Compose. */
 @Composable
-private fun OsmMap(
+internal fun OsmMap(
     modifier: Modifier,
     center: GeoPoint?,
     markers: List<Pair<String, GeoPoint>>,
     focus: GeoPoint?,
     showMyLocation: Boolean,
     onMapGesture: (Boolean) -> Unit,
+    selector: ((MapView?) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -302,9 +303,11 @@ private fun OsmMap(
                 else -> {}
             }
         }
+        selector?.invoke(mapView)
         lifecycle.addObserver(observer)
         mapView.onResume()
         onDispose {
+            selector?.invoke(null)
             lifecycle.removeObserver(observer)
             onMapGesture(false)
             mapView.onPause()
@@ -324,7 +327,7 @@ private fun OsmMap(
 
     // Ajustar la vista a todas las sedes: el zoom del GPS no debe dejarlas fuera de pantalla.
     LaunchedEffect(markers) {
-        if (markers.isNotEmpty()) {
+        if (selector == null && markers.isNotEmpty()) {
             val points = markers.map { it.second } + listOfNotNull(center)
             mapView.doOnLayout {
                 mapView.controller.stopAnimation(false)

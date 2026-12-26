@@ -22,7 +22,7 @@ internal data class CatalogoGuia(
     val claves: Map<String, String> = emptyMap()
 ) {
     fun aplicar(guia: Guia, datos: Map<String, String>): Guia {
-        if (guia.colectivo) return guia // El anexo tiene requisitos propios, distintos del empadronamiento individual.
+        if (guia.colectivo || guia.carta != null) return guia // El anexo tiene requisitos propios, distintos del empadronamiento individual.
         if (guia.anexoLicencia != null &&
             (guia.anexoLicencia != 1 || datos["operacion"] != "Licencia nueva")) return guia
         val lugar = listOf("departamento", "provincia", "distrito").joinToString("/") { datos[it].orEmpty() }

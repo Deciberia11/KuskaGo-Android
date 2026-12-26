@@ -4,6 +4,12 @@ El historial cubre la aplicación Android y el monitor de requisitos. Las revisi
 de contenido aprobadas en el catálogo conservan su propio contador.
 
 
+## 1.0.0-alpha.4 · 2026-12-25
+
+Código Android 5 · Requisitos `740b05259e0bcf01f34ce138621fb86128c102d3`
+
+- Mejoras en la generacion profesional de PDF, cartas poder, documentos de sucesion intestada, croquis georreferenciado, vista previa, impresion, revision interactiva de requisitos y monitoreo de formularios oficiales.
+
 ## 1.0.0-alpha.3 · 2026-12-22
 
 Código Android 4 · Requisitos `c151501605107b30df3e7941c9edf5e083650a55`

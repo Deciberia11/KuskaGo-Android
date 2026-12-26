@@ -24,9 +24,12 @@ private const val FORM = "https://cdn.www.gob.pe/uploads/document/file/7142749/6
 @Composable
 internal fun Pension65Card() {
     val context = LocalContext.current
+    val etiquetas = etiquetasGuia("pension65")
     var ficha by remember { mutableStateOf<FichaPension?>(null) }
     var expanded by rememberSaveable { mutableStateOf(false) }
     var status by remember { mutableStateOf("Cargando requisitos…") }
+    val pasos = ficha?.requisitos.orEmpty()
+    val revisados = recordarRevision("pension65", pasos)
     LaunchedEffect(Unit) {
         try {
             ficha = fichaPension(context, false)
@@ -49,10 +52,18 @@ internal fun Pension65Card() {
             Text(if (expanded) "Ocultar requisitos" else "Ver requisitos y formulario oficial", color = K.SkyText)
         }
         if (expanded) {
-            ficha?.requisitos?.forEach { Text("• $it", color = K.Ink, modifier = Modifier.padding(bottom = 6.dp)) }
+            RevisionRequisitos(pasos, etiquetas, revisados)
             Text(status + (ficha?.let { " · v${it.version}" } ?: ""), color = K.Muted, fontSize = 13.sp)
             TextButton(onClick = { context.openUrl(MIDIS) }) { Text("Consultar fuente del MIDIS", color = K.SkyText) }
             TextButton(onClick = { context.openUrl(FORM) }) { Text("Abrir Formulario 1000", color = K.SkyText) }
+            Text("Si ya recibes Pensión 65", fontWeight = FontWeight.Bold, color = K.Ink)
+            Text("El cobro por otra persona se tramita por separado. Revisa cuándo corresponde y qué documentos debes firmar.", color = K.Ink, fontSize = 14.sp)
+            TextButton(onClick = { context.openUrl("https://www.gob.pe/27357-autorizar-a-una-tercera-persona-para-cobrar-subvencion-de-pension-65") }) {
+                Text("Consultar el trámite de cobro por terceros", color = K.SkyText)
+            }
+            TextButton(onClick = { context.openUrl("https://www.gob.pe/institucion/pension65/informes-publicaciones/2910686-terceros-autorizados") }) {
+                Text("Ver solicitud, declaración jurada y revocatoria", color = K.SkyText)
+            }
         }
     }
 }

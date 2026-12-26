@@ -139,7 +139,13 @@ internal fun CatalogoGuia.combinar(
         }
         resultado.addAll(items)
     }
-    resultado.addAll(aplicables)
+    // Una ficha local puede preceder al DS 006-2026-VIVIENDA. Conservar el resto de la condición.
+    val copia = Regex("""\b(?:foto)?copias?\b.{0,45}\b(?:d\.?\s*n\.?\s*i|documento nacional de identidad)\b""")
+    for (item in aplicables) {
+        if (guia.solicitud && copia.containsMatchIn(claveGuia(item))) {
+            resultado.add("Para servicios básicos, el art. 28 modificado por el D. S. 006-2026-VIVIENDA pide el número de DNI. Verifica esta mención de copia en la ficha local antes de adjuntarla: $item")
+        } else resultado.add(item)
+    }
     // Mantener encabezados repetidos cuando introducen condiciones de grupos distintos.
     val vistos = mutableSetOf<String>()
     return resultado.filter { it.endsWith(":") || vistos.add(claveGuia(it)) }.ifEmpty { guia.indicaciones }
