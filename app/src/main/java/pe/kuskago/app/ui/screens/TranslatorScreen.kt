@@ -1,8 +1,5 @@
 package pe.kuskago.app.ui.screens
 
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -88,20 +85,6 @@ fun TranslatorScreen(onBack: () -> Unit) {
     var testMsg by remember { mutableStateOf<AiClient.Outcome?>(null) }
     var testing by remember { mutableStateOf(false) }
 
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-        if (uri != null) {
-            try {
-                context.contentResolver.openInputStream(uri)?.use { input ->
-                    question = ""
-                    docText = input.bufferedReader().readText().take(6000)
-                    result = null; aiText = null; aiError = null
-                }
-            } catch (e: Exception) {
-                docText = ""
-            }
-        }
-    }
-
     var localLoading by remember { mutableStateOf(false) }
     fun runLocal() {
         speak.stop()
@@ -185,7 +168,13 @@ fun TranslatorScreen(onBack: () -> Unit) {
                     fontSize = 13.5.sp, color = K.Muted, lineHeight = 19.sp, modifier = Modifier.padding(bottom = 12.dp),
                 )
                 Text("2. Agrega el texto", fontWeight = FontWeight.Bold, color = K.Ink, modifier = Modifier.padding(bottom = 8.dp))
-                SecondaryButton(":attachfile: Seleccionar archivo .txt", { picker.launch(arrayOf("text/plain")) }, Modifier.padding(bottom = 10.dp))
+                DocumentInput(docText) { imported ->
+                    speak.stop()
+                    docText = imported
+                    result = null
+                    aiText = null
+                    aiError = null
+                }
                 KTextField(
                     value = docText,
                     onValueChange = { docText = it.take(6000); result = null; aiText = null; aiError = null },

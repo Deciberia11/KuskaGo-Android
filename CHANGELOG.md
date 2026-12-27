@@ -4,6 +4,12 @@ El historial cubre la aplicación Android y el monitor de requisitos. Las revisi
 de contenido aprobadas en el catálogo conservan su propio contador.
 
 
+## 1.0.0-alpha.5 · 2026-12-27
+
+Código Android 6 · Requisitos `740b05259e0bcf01f34ce138621fb86128c102d3`
+
+- El traductor permite escanear con la cámara, importar fotos, PDF, DOCX, ODT y TXT, revisar el texto y elegir secciones de hasta 6.000 caracteres antes de pedir una explicación.
+
 ## 1.0.0-alpha.4 · 2026-12-25
 
 Código Android 5 · Requisitos `740b05259e0bcf01f34ce138621fb86128c102d3`

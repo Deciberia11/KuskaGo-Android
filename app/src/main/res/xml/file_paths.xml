@@ -2,4 +2,5 @@
 <!-- Carpeta temporal para la foto del DNI (se borra apenas se lee). -->
 <paths>
     <cache-path name="dni" path="dni/" />
+    <cache-path name="scans" path="scans/" />
 </paths>
