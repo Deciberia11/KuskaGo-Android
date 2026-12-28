@@ -60,10 +60,10 @@ private fun paginaPdf(dir: File, datos: ByteArray, numero: Int): Pair<Bitmap, In
 }
 
 @Composable
-internal fun VistaPreviaPdf(generar: () -> ByteArray) {
+internal fun VistaPreviaPdf(generar: () -> ByteArray, etiqueta: String = "Vista previa del PDF") {
     val contexto = LocalContext.current
     var abierta by remember { mutableStateOf(false) }
-    GhostButton("Vista previa del PDF", { abierta = true })
+    GhostButton(etiqueta, { abierta = true })
     if (!abierta) return
     var datos by remember { mutableStateOf<ByteArray?>(null) }
     var pagina by remember { mutableIntStateOf(0) }

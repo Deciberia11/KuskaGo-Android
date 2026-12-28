@@ -1,6 +1,5 @@
 package pe.kuskago.app.ui.screens
 
-import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Typeface
@@ -8,7 +7,6 @@ import android.graphics.pdf.PdfDocument
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
-import pe.kuskago.app.R
 import java.io.ByteArrayOutputStream
 
 // A4 en puntos. Márgenes de 3 cm arriba y a la izquierda, 2,5 cm a la derecha y abajo.
@@ -23,14 +21,26 @@ private class Hoja(val titulo: String) {
     val trazos = mutableListOf<(Canvas) -> Unit>()
 }
 
-internal fun Guia.pdf(contexto: Context, secciones: List<SeccionDocumento>): ByteArray =
-    Impresion(contexto, this).generar(secciones)
+internal fun Guia.pdf(secciones: List<SeccionDocumento>): ByteArray {
+    require(secciones.isNotEmpty() && secciones.all { it.parte == PartePdf.TEXTO })
+    return Impresion(this).generar(secciones)
+}
 
-private class Impresion(contexto: Context, val guia: Guia) {
-    private val regular = contexto.resources.getFont(R.font.open_sans_regular)
-    private val negrita = contexto.resources.getFont(R.font.open_sans_bold)
-    private val formal = guia.solicitud || guia.carta != null ||
-        guia.documento == HEREDEROS || guia.documento == BIENES
+internal fun Guia.seccionesRequisitos(fecha: String) = buildList {
+    add(SeccionDocumento("", "$titulo · $entidad\nFecha de consulta: $fecha"))
+    if (indicaciones.isNotEmpty()) add(SeccionDocumento("Pasos y requisitos", "", parte = PartePdf.PASOS))
+    if (enlaces.isNotEmpty()) add(SeccionDocumento("Fuentes de consulta", "", parte = PartePdf.FUENTES))
+}
+
+internal fun Guia.pdfRequisitos(fecha: String): ByteArray =
+    Impresion(this, requisitos = true).generar(seccionesRequisitos(fecha))
+
+private class Impresion(val guia: Guia, val requisitos: Boolean = false) {
+    // Formato supletorio para escritos libres. Las plantillas oficiales se rellenan aparte.
+    private val regular = Typeface.SANS_SERIF
+    private val negrita = Typeface.create(regular, Typeface.BOLD)
+    private val formal = !requisitos && (guia.solicitud || guia.carta != null ||
+        guia.documento == HEREDEROS || guia.documento == BIENES)
     private val hojas = mutableListOf<Hoja>()
     private var y = 85
     private val regla = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = 0.55f; color = 0xff777777.toInt() }
@@ -38,15 +48,15 @@ private class Impresion(contexto: Context, val guia: Guia) {
         typeface = fuente
         textSize = puntos
     }
-    private val cuerpo = tinta(regular, 11f)
-    private val fuerte = tinta(negrita, 11f)
-    private val detalle = tinta(regular, 9f)
+    private val cuerpo = tinta(regular, 12f)
+    private val fuerte = tinta(negrita, 12f)
+    private val detalle = tinta(regular, 10f)
     private val centro = Layout.Alignment.ALIGN_CENTER
     private fun texto(s: String, estilo: TextPaint = cuerpo, ancho: Int = ANCHO,
                       alineacion: Layout.Alignment = Layout.Alignment.ALIGN_NORMAL,
                       justificar: Boolean = false) =
         StaticLayout.Builder.obtain(s, 0, s.length, estilo, ancho)
-            .setAlignment(alineacion).setIncludePad(false).setLineSpacing(0f, 1f)
+            .setAlignment(alineacion).setIncludePad(false).setLineSpacing(0f, if (requisitos) 1f else 1.15f)
             .setJustificationMode(if (justificar) Layout.JUSTIFICATION_MODE_INTER_WORD else Layout.JUSTIFICATION_MODE_NONE)
             .build()
 
@@ -68,11 +78,11 @@ private class Impresion(contexto: Context, val guia: Guia) {
         hojas.add(Hoja(titulo))
         y = 85
         val rotulo = if (continuacion) "$titulo · continuación" else titulo
-        val t = texto(rotulo, tinta(negrita, if (continuacion) 11f else 15f),
-            alineacion = if (formal) centro else Layout.Alignment.ALIGN_NORMAL)
-        agregar(Fila(t.height + if (formal) 24 else 15) { c, top ->
+        val t = texto(if (!requisitos && !continuacion) rotulo.uppercase() else rotulo,
+            tinta(negrita, if (continuacion) 12f else 14f), alineacion = centro)
+        agregar(Fila(t.height + 24) { c, top ->
             c.imprimir(t, IZQ, top)
-            if (!formal) c.drawLine(85f, top + t.height + 6f, 524f, top + t.height + 6f, regla)
+            c.drawLine(85f, top + t.height + 8f, 524f, top + t.height + 8f, regla)
         })
     }
 
@@ -117,7 +127,7 @@ private class Impresion(contexto: Context, val guia: Guia) {
                 s.texto.lines().forEach { addAll(lineas(texto(it))) }
             }
             s.campos.isNotEmpty() -> for ((campo, valor) in s.campos) {
-                val a = texto(campo, cuerpo, 163)
+                val a = texto(campo, if (s.titulo.isBlank()) fuerte else cuerpo, 163)
                 val b = texto(valor, cuerpo, 260)
                 val h = maxOf(a.height, b.height)
                 if (h > ALTO - 150) {
@@ -141,13 +151,13 @@ private class Impresion(contexto: Context, val guia: Guia) {
                 addAll(lineas(texto("$nombre · $url", detalle), espacio = 4))
             }
             else -> s.texto.lines().forEach {
-                addAll(lineas(texto(it, justificar = formal && it.length > 110), espacio = if (formal) 8 else 4))
+                addAll(lineas(texto(it, justificar = !requisitos && it.length > 110), espacio = if (requisitos) 4 else 8))
             }
         }
     }
 
     fun generar(secciones: List<SeccionDocumento>): ByteArray {
-        nueva(guia.documento)
+        nueva(if (requisitos) "Hoja de requisitos" else guia.documento)
         val grupos = secciones.map { filas(it) }
         secciones.forEachIndexed { k, s ->
             val filas = grupos[k]
@@ -183,7 +193,7 @@ private class Impresion(contexto: Context, val guia: Guia) {
                 }
                 agregar(fila)
             }
-            y += if (formal) 10 else 7
+            y += if (requisitos) 7 else 12
         }
         val pdf = PdfDocument()
         return try {
@@ -192,8 +202,9 @@ private class Impresion(contexto: Context, val guia: Guia) {
                 try {
                     val c = pagina.canvas
                     hoja.trazos.forEach { it(c) }
-                    if (!formal) c.drawText("KuskaGo  ·  Orientación personal", 85f, 802f, detalle)
-                    if (!formal || hojas.size > 1) {
+                    if (!formal) c.drawText(if (requisitos) "KuskaGo  ·  Hoja de consulta independiente"
+                        else "KuskaGo  ·  Ficha de orientación personal", 85f, 802f, detalle)
+                    if (hojas.size > 1) {
                         val pie = "Página ${i + 1} de ${hojas.size}"
                         c.drawText(pie, 524f - detalle.measureText(pie), 802f, detalle)
                     }

@@ -95,6 +95,18 @@ internal fun guiaTramite(
         val portal = municipios["$dep/$prov/"+datos["distrito"].orEmpty()]
         if (tipo == "constancia" || tipo == "licencia") {
             when (listOf(dep, prov, datos["distrito"]).joinToString("/")) {
+                "San Martín/Lamas/Lamas" -> if (tipo == "constancia") add("Consultar FUT de Lamas" to
+                    "https://www.gob.pe/institucion/munilamas/informes-publicaciones/1772007-formato-unico-de-tramite")
+                "Huánuco/Leoncio Prado/Mariano Damaso Beraun" -> if (tipo == "constancia") add("Consultar FUT de Mariano Dámaso Beraún" to
+                    "https://www.gob.pe/institucion/munimarianodamasoberaun/informes-publicaciones/2538647-formulario-unico-de-tramite-fut")
+                "Pasco/Daniel Alcides Carrión/Yanahuanca" -> if (tipo == "constancia") add("Consultar FUT de Daniel Alcides Carrión" to
+                    "https://www.gob.pe/institucion/munidanielalcidescarrion/informes-publicaciones/2720399-formato-unico-de-tramite-fut")
+                "Lima/Cañete/San Antonio" -> if (tipo == "constancia") add("Consultar FUT de San Antonio (Cañete)" to
+                    "https://www.gob.pe/institucion/munisanantonio-canete/informes-publicaciones/3408331-formulario-unico-de-tramite-fut")
+                "Lima/Huarochiri/San Antonio" -> if (tipo == "constancia") add("Consultar solicitud y declaración jurada de San Antonio (Huarochirí)" to
+                    "https://www.gob.pe/institucion/munisanantonio-huarochiri/informes-publicaciones/2166677-solicitud-de-constancia-de-posesion")
+                "Ica/Chincha/Sunampe" -> if (tipo == "constancia") add("Consultar FUT de Sunampe" to
+                    "https://www.gob.pe/institucion/munisunampe/informes-publicaciones/6437756-formato-unico-de-tramite-fut-municipalidad-distrital-de-sunampe")
                 "Cusco/Calca/Calca" -> add("Consultar FUT de Calca" to
                     "https://www.gob.pe/institucion/municalca/informes-publicaciones/3282525-formulario-unico-de-tramite-fut")
                 "Arequipa/Islay/Cocachacra" -> add("Consultar FUT de Cocachacra" to

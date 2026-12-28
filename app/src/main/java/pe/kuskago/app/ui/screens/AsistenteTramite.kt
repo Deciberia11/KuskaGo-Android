@@ -159,7 +159,7 @@ internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit
             contexto.assets.open("licencia_anexo${anexo.numero}.pdf").use {
                 anexo.generar(it.readBytes())
             }
-        } else guia.pdf(contexto, secciones)
+        } else guia.pdf(secciones)
     }
     val guardar = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
         if (uri != null) {
@@ -256,7 +256,7 @@ internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit
                         }
                     })
                 } else {
-                    if (guia.solicitud || guia.carta != null || guia.colectivo || tipo == "licencia" || tipo == "dni") Orientacion(guia, etiquetas, revisados)
+                    Orientacion(guia, etiquetas, revisados)
                     KCard(Modifier.fillMaxWidth()) {
                         Text(guia.documento, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = K.Ink)
                         secciones.forEach { parte ->
@@ -281,6 +281,14 @@ internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit
                         enabled = confirmado && !guardando)
                     if (!guardando) SecondaryButton("Corregir datos", { mover(0) })
                 }
+                if (revision && !guardando) {
+                    KCard(Modifier.fillMaxWidth()) {
+                        Text("Hoja de requisitos", fontWeight = FontWeight.Bold, color = K.Ink)
+                        Text("Los pasos y enlaces se guardan en un PDF aparte para tu consulta.",
+                            color = K.Muted, fontSize = 13.sp)
+                        AccionesRequisitos(guia, fecha, nombre)
+                    }
+                }
                 if (error.isNotBlank()) Text(error, color = K.ErrorTitle, fontSize = 13.sp)
                 Spacer(Modifier.height(10.dp))
             }
@@ -298,4 +306,49 @@ private fun Orientacion(guia: Guia, etiquetas: Map<String, String>, revisados: M
         if (ver) RevisionRequisitos(guia.indicaciones, etiquetas, revisados)
         guia.enlaces.forEach { (etiqueta, url) -> GhostButton(etiqueta, { contexto.openUrl(url) }) }
     }
+}
+
+// Este archivo de consulta no registra un trámite ni duplica los datos del solicitante.
+@Composable
+internal fun AccionesRequisitos(guia: Guia, fecha: String, nombre: String) {
+    val contexto = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var guardando by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf("") }
+    var hojaGuardada by rememberSaveable { mutableStateOf("") }
+    fun generarHoja() = guia.pdfRequisitos(fecha)
+    val guardarHoja = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
+        if (uri != null) {
+            guardando = true
+            scope.launch {
+                try {
+                    withContext(Dispatchers.IO) {
+                        val hoja = generarHoja()
+                        checkNotNull(contexto.contentResolver.openOutputStream(uri, "wt")).use { it.write(hoja) }
+                    }
+                    hojaGuardada = uri.toString()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    error = "No se pudo guardar la hoja de requisitos. Prueba otra ubicación."
+                } finally {
+                    guardando = false
+                }
+            }
+        }
+    }
+    if (guardando) {
+        Text("Guardando requisitos…", color = K.Muted, fontSize = 13.sp)
+    } else {
+        VistaPreviaPdf(::generarHoja, "Vista previa de requisitos")
+        if (hojaGuardada.isBlank()) {
+            SecondaryButton("Guardar requisitos por separado", {
+                error = ""
+                guardarHoja.launch("Requisitos - $nombre")
+            })
+        } else {
+            SecondaryButton("Abrir hoja de requisitos", { contexto.openUri(hojaGuardada) })
+        }
+    }
+    if (error.isNotBlank()) Text(error, color = K.ErrorTitle, fontSize = 13.sp)
 }

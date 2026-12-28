@@ -18,6 +18,7 @@ import pe.kuskago.app.data.db.fichaPension
 import pe.kuskago.app.ui.components.KCard
 import pe.kuskago.app.ui.components.openUrl
 import pe.kuskago.app.ui.theme.K
+import java.time.LocalDate
 
 private const val FORM = "https://cdn.www.gob.pe/uploads/document/file/7142749/6130657-resolucion-de-direccion-ejecutiva-000087-2024-de.pdf?v=1730162576#page=3"
 
@@ -56,6 +57,12 @@ internal fun Pension65Card() {
             Text(status + (ficha?.let { " · v${it.version}" } ?: ""), color = K.Muted, fontSize = 13.sp)
             TextButton(onClick = { context.openUrl(MIDIS) }) { Text("Consultar fuente del MIDIS", color = K.SkyText) }
             TextButton(onClick = { context.openUrl(FORM) }) { Text("Abrir Formulario 1000", color = K.SkyText) }
+            if (pasos.isNotEmpty()) {
+                val fecha = LocalDate.now()
+                val guia = Guia("Pensión 65", "MIDIS", "Formulario 1000", pasos,
+                    listOf("Fuente del MIDIS" to MIDIS, "Formulario 1000" to FORM), emptyList())
+                AccionesRequisitos(guia, fecha.format(fechaTramite), "Pensión 65 - $fecha.pdf")
+            }
             Text("Si ya recibes Pensión 65", fontWeight = FontWeight.Bold, color = K.Ink)
             Text("El cobro por otra persona se tramita por separado. Revisa cuándo corresponde y qué documentos debes firmar.", color = K.Ink, fontSize = 14.sp)
             TextButton(onClick = { context.openUrl("https://www.gob.pe/27357-autorizar-a-una-tercera-persona-para-cobrar-subvencion-de-pension-65") }) {

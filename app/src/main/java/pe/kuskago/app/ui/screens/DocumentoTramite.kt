@@ -53,11 +53,12 @@ internal fun Guia.secciones(datos: Map<String, String>, fecha: String): List<Sec
     } else if (carta != null) {
         addAll(carta.contenido(entidad, datos, fechaLarga))
     } else if (solicitud) {
-        add(SeccionDocumento("A la $entidad",
+        add(bloque("", listOf("Destinatario" to entidad, "Asunto" to "Constancia de posesión para acceso a servicios básicos")))
+        add(SeccionDocumento("",
             "Yo, ${dato("nombre")}, con DNI N.º ${dato("dni")} y domicilio para notificaciones en ${dato("domicilio")}, solicito una constancia de posesión para acceder a servicios básicos."))
         val servicio = if (dato("servicio") == "Ambos") "Agua, desagüe y electricidad" else dato("servicio")
         val tiempo = dato("tiempo").takeIf { it.isNotBlank() }?.let { "\nTiempo de posesión: $it." }.orEmpty()
-        add(SeccionDocumento("Predio", "${dato("direccion")}, distrito de ${dato("distrito")}, provincia de ${dato("provincia")}, departamento de ${dato("departamento")}.$tiempo\nServicio solicitado: $servicio."))
+        add(SeccionDocumento("Ubicación del predio", "El predio se encuentra ubicado en ${dato("direccion")}, distrito de ${dato("distrito")}, provincia de ${dato("provincia")}, departamento de ${dato("departamento")}.$tiempo\nServicio solicitado: $servicio."))
         val verificacion = buildList {
             if (grupos.any { grupo -> grupo.second.any { it.id == "recibo" } } && dato("recibo").isNotEmpty()) {
                 add("Recibo N.º ${dato("recibo")} del ${dato("fechaPago")}.")
@@ -67,10 +68,11 @@ internal fun Guia.secciones(datos: Map<String, String>, fecha: String): List<Sec
             val expedicion = dato("fechaActa").takeIf { it.isNotEmpty() }?.let { " del $it" }.orEmpty()
             add("$acta$numero$expedicion.")
         }
-        add(SeccionDocumento("Verificación", verificacion.joinToString("\n")))
+        add(SeccionDocumento("Documentos de sustento", verificacion.joinToString("\n")))
         val plano = if (dato("plano") == CROQUIS) "Croquis referencial de ubicación del predio."
             else "Plano simple de ubicación del predio, por separado."
         add(SeccionDocumento("Anexo", plano))
+        add(SeccionDocumento("", "Por lo expuesto, solicito que se atienda mi petición."))
         add(firmaSolicitante())
         if (dato("plano") == CROQUIS) {
             val puntos = puntosPlano(dato("puntosPlano"))
@@ -88,14 +90,98 @@ internal fun Guia.secciones(datos: Map<String, String>, fecha: String): List<Sec
         if (colectivo) add(SeccionDocumento("Anexo 1 de COFOPRI", "Se completarán los datos del predio, los representantes y la cabecera del padrón. Revisa las cinco páginas impresas antes de firmar."))
         else if (anexoLicencia != null) add(SeccionDocumento("Anexo $anexoLicencia · DS 163-2020-PCM",
             "Se completarán los campos del modelo nacional. La ubicación identifica el municipio. La firma y las declaraciones personales quedan para completar en papel."))
-        else add(SeccionDocumento("Orientación personal · $fecha", "Documento de apoyo de KuskaGo. El trámite debe realizarse ante la entidad correspondiente."))
-        for ((titulo, campos) in grupos) {
-            val lineas = campos.filter {
-                it.id != "salidaSucesion" && !it.id.startsWith("otro") && it.id != "discapacidad" && dato(it.id).isNotBlank()
-            }.map { it.titulo to dato(it.id) }
-            if (lineas.isNotEmpty()) add(SeccionDocumento(titulo, lineas.joinToString("\n") { "${it.first}: ${it.second}" }, lineas))
+        else {
+            addAll(ficha(datos, fechaLarga))
+            return@buildList
         }
-        add(SeccionDocumento("Pasos y requisitos", indicaciones.mapIndexed { i, s -> "${i + 1}. $s" }.joinToString("\n"), parte = PartePdf.PASOS))
-        add(SeccionDocumento("Consulta oficial", enlaces.joinToString("\n") { "${it.first}\n${it.second}" }, parte = PartePdf.FUENTES))
+        // Solo revisión en pantalla. El archivo se rellena sobre la plantilla oficial.
+        for ((titulo, campos) in grupos) {
+            val lineas = campos.filter { dato(it.id).isNotBlank() && '¿' !in it.titulo && '?' !in it.titulo }
+                .map { it.titulo to dato(it.id) }
+            if (lineas.isNotEmpty()) add(bloque(titulo, lineas))
+        }
+    }
+}
+
+private fun bloque(titulo: String, valores: List<Pair<String, String>>) =
+    SeccionDocumento(titulo, valores.joinToString("\n") { "${it.first}: ${it.second}" }, valores)
+
+// La redacción impresa es independiente de las preguntas y del texto remoto.
+private fun Guia.ficha(datos: Map<String, String>, fecha: String): List<SeccionDocumento> = buildList {
+    val activos = grupos.flatMap { it.second }.mapTo(mutableSetOf()) { it.id }
+    fun valor(id: String) = if (id in activos) datos[id].orEmpty().trim().textoTramite()
+        .replace(Regex("\\s+"), " ") else ""
+    fun campos(titulo: String, vararg pares: Pair<String, String>) {
+        val filas = pares.filter { it.second.isNotBlank() }
+        if (filas.isNotEmpty()) add(bloque(titulo, filas))
+    }
+    fun ubicacion(id: String) = listOf(valor(id), valor("distrito").let { if (it.isBlank()) "" else "distrito de $it" },
+        valor("provincia").let { if (it.isBlank()) "" else "provincia de $it" },
+        valor("departamento").let { if (it.isBlank()) "" else "departamento de $it" })
+        .filter(String::isNotBlank).joinToString(", ")
+    fun estado(id: String) = when (val v = valor(id)) {
+        "No sé", "Por confirmar" -> "Sin confirmar"
+        else -> v
+    }
+    campos("", "Entidad de referencia" to entidad, "Fecha" to fecha)
+    when {
+        "zona" in activos -> {
+            val zona = valor("zona").lowercase()
+            val fin = when (valor("objetivo")) {
+                "Formalizar la posesión" -> "formalización de la posesión"
+                "Inscribir un título existente" -> "inscripción de un título existente"
+                else -> ""
+            }
+            add(SeccionDocumento("Identificación del predio",
+                "El predio $zona se encuentra ubicado en ${ubicacion("direccion")}." +
+                    if (fin.isNotBlank()) " La consulta se refiere a la $fin." else ""))
+            campos("Información registral", "Título" to valor("titulo"), "Partida registral" to valor("partidaPredio"))
+            campos("Datos de la posesión", "Solicitante" to valor("nombre"), "DNI" to valor("dni"),
+                "Área aproximada" to valor("area"), "Tiempo de posesión" to valor("tiempo"),
+                "Edificación" to when (valor("construccion")) {
+                    "Sí" -> "Con construcción"
+                    "No" -> "Sin construcción"
+                    else -> ""
+                }, "Pruebas de posesión" to valor("pruebas"))
+            campos("Características del predio rural", "Situación" to valor("destino"),
+                "Propiedad declarada" to estado("propiedad"), "Código catastral" to valor("catastro"),
+                "Actividad agraria y sustento" to valor("uso"))
+            campos("Cónyuge o conviviente", "Nombres y apellidos" to valor("nombreConyuge"),
+                "DNI" to valor("dniConyuge"))
+        }
+        "giro" in activos -> {
+            campos("Titular", "Tipo de titular" to valor("titular"), "Razón social" to valor("empresa"),
+                "Nombres y apellidos" to valor("nombre"), "RUC" to valor("ruc"), "DNI" to valor("dni"),
+                "Carné de extranjería" to valor("ce"), "Domicilio" to valor("domicilio"),
+                "Teléfono" to valor("telefono"), "Correo electrónico" to valor("correo"))
+            campos("Representación", "Representante" to valor("representante"), "DNI" to valor("dniRepresentante"),
+                "Carné de extranjería" to valor("ceRep"), "Poder" to valor("poder"),
+                "Partida electrónica" to valor("partida"), "Asiento" to valor("asiento"))
+            add(SeccionDocumento("Establecimiento",
+                "El establecimiento se encuentra ubicado en ${ubicacion("direccion")}."))
+            campos("", "Nombre comercial" to valor("negocio"), "Giro" to valor("giro"),
+                "Área solicitada" to valor("metros").takeIf(String::isNotBlank)?.let { "$it m²" }.orEmpty(),
+                "Zonificación" to valor("zonificacion"), "Nivel de riesgo" to valor("riesgo"),
+                "Tipo de licencia" to valor("especial"), "Duración" to valor("modalidad"),
+                "Plazo" to valor("plazo"), "Tipo de anuncio" to valor("tipoAnuncio"))
+            campos("Autorización sectorial", "Entidad" to valor("autoridad"), "Denominación" to valor("autorizacion"),
+                "Número" to valor("numeroAutorizacion"), "Fecha" to valor("fechaAutorizacion"))
+            if (valor("observaciones").isNotBlank()) add(SeccionDocumento("Observaciones", valor("observaciones")))
+        }
+        "fallecido" in activos -> {
+            campos("Persona fallecida", "Nombres y apellidos" to valor("fallecido"),
+                "Fecha de fallecimiento" to valor("fechaDefuncion"), "Último domicilio" to ubicacion("ultimo"))
+            campos("Solicitante", "Nombres y apellidos" to valor("nombre"), "DNI" to valor("dni"),
+                "Vínculo declarado" to valor("relacion"), "Vía de consulta" to valor("ruta"))
+            val personas = activos.filter { it.startsWith("heredero") && valor(it).isNotBlank() }
+                .map { valor(it.replaceFirst("heredero", "vinculo")) to valor(it) }
+            if (personas.isNotEmpty()) add(bloque("Presuntos herederos", personas))
+            if (valor("bienes").isNotBlank()) add(SeccionDocumento("Bienes conocidos", valor("bienes")))
+        }
+        "edad" in activos -> campos("Datos de la consulta", "Trámite" to titulo,
+            "Grupo de edad" to valor("edad"), "Documento" to valor("documento"),
+            "Vigencia" to estado("vigencia"), "Estado civil actualizado" to estado("civil"),
+            "Motivo del duplicado" to valor("motivo"))
+        else -> error("Falta definir el formato de la ficha")
     }
 }
