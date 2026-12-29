@@ -3,6 +3,13 @@
 El historial cubre la aplicación Android y el monitor de requisitos. Las revisiones
 de contenido aprobadas en el catálogo conservan su propio contador.
 
+## 1.0.0-alpha.6 · 2026-12-27
+
+Código Android 7 · Requisitos `740b05259e0bcf01f34ce138621fb86128c102d3`
+
+- Los documentos PDF presentan los datos del asistente con redacción formal, encabezados y tipografía independientes de la interfaz.
+- Los pasos, requisitos y enlaces se pueden consultar y guardar en un PDF aparte con numeración propia. Pensión 65 también ofrece esta opción junto al Formulario 1000.
+- Se añadieron enlaces a formularios municipales para orientar la solicitud de constancias de posesión.
 
 ## 1.0.0-alpha.5 · 2026-12-27
 
