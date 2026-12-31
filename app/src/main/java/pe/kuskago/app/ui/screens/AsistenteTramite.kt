@@ -48,7 +48,8 @@ internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit
     }
     val municipios = remember(tipo) {
         if (tipo == "constancia" || tipo == "licencia") {
-            contexto.assets.open("municipios.tsv").bufferedReader().useLines { leerMunicipios(it) }
+            val base = contexto.assets.open("municipios.tsv").bufferedReader().useLines { leerMunicipios(it) }
+            contexto.assets.open("ayacucho.tsv").bufferedReader().useLines { base.conSedes(it) }
         } else emptyMap()
     }
     var campos by rememberSaveable { mutableStateOf(Bundle().apply {
@@ -86,8 +87,9 @@ internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit
     var gestoMapa by remember { mutableStateOf(false) }
     val revision = paso == original.grupos.size
     // Mantener los mismos pasos en la vista previa y en el PDF.
-    val alRevisar = remember(revision) { catalogo }
-    val guia = (if (revision) alRevisar else catalogo)?.aplicar(original, datos) ?: original
+    // Al restaurar una revisión, esperar al primer catálogo y después conservar la selección.
+    val alRevisar = remember(tipo, revision, catalogo != null) { catalogo }
+    val guia = (if (revision) alRevisar else catalogo)?.aplicar(original, datos, municipios) ?: original
     val revisados = recordarRevision(tipo + "|" + guia.documento + "|" + guia.entidad, guia.indicaciones)
     val nombre = rememberSaveable(guia.documento) {
         guia.documento + " - " + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS")) + ".pdf"
@@ -131,6 +133,10 @@ internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit
                 listOf("poder", "partida", "asiento", "representante", "docRep", "ceRep", "dniRepresentante").forEach { remove(it) }
             }
             putString(id, valor)
+            if (id == "pruebas" && valor.isBlank()) {
+                keySet().filter { it.startsWith("fechaPrueba") || it.startsWith("otraPrueba") ||
+                    (it.startsWith("pruebas") && it != id) }.forEach { remove(it) }
+            }
             if (guia.grupos.any { grupo -> grupo.second.any { it.id == id && it.opciones != null } }) {
                 val nuevos = keySet().associateWith { getString(it).orEmpty() }
                 val visibles = guiaTramite(tipo, nuevos).grupos.flatMap { it.second }.map { it.id }.toSet()
@@ -282,6 +288,45 @@ internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit
                     if (!guardando) SecondaryButton("Corregir datos", { mover(0) })
                 }
                 if (revision && !guardando) {
+                    for (adjunto in guia.adjuntosDeFicha(datos)) key(adjunto.documento) {
+                        KCard(Modifier.fillMaxWidth()) {
+                            Text(adjunto.documento, fontWeight = FontWeight.Bold, color = K.Ink)
+                            val descripcion = when (adjunto.documento) {
+                                SUSTENTOS -> "Organiza los documentos que declaraste. Conserva los originales para la consulta."
+                                HEREDEROS -> "Incluye los nombres y vínculos declarados. La autoridad determina quiénes heredan."
+                                else -> "Incluye los bienes y las referencias que ingresaste. Esta relación no acredita propiedad."
+                            }
+                            Text(descripcion, color = K.Muted, fontSize = 13.sp)
+                            AccionesAdjunto("${adjunto.documento}.pdf", "relación", confirmado || uriGuardada.isNotEmpty()) {
+                                adjunto.pdf(adjunto.secciones(datos, fecha))
+                            }
+                        }
+                    }
+                    val fut = FutMunicipal.entries.singleOrNull { guia.solicitud && it.corresponde(datos) }
+                    if (fut != null) {
+                        val tipoFormato = if (fut == FutMunicipal.POCOLLAY || fut == FutMunicipal.SUPE)
+                            "formato municipal" else "FUT"
+                        val tituloFormato = "${tipoFormato.replaceFirstChar { it.uppercase() }} de ${fut.nombreDistrito}"
+                        val preparado = remember(datos, fut) { runCatching { fut.prepararConAvisos(datos) }.getOrNull() }
+                        KCard(Modifier.fillMaxWidth()) {
+                            Text(tituloFormato, fontWeight = FontWeight.Bold, color = K.Ink)
+                            if (preparado == null) {
+                                Text("Revisa si los datos caben en el formato. También puedes usar el formulario municipal en blanco desde los enlaces de consulta.", color = K.Muted, fontSize = 13.sp)
+                            } else {
+                                val aviso = when {
+                                    guia.mencionaPlanoTecnico -> "Confirma las especificaciones del plano. El croquis es solo complementario."
+                                    datos["plano"] == CROQUIS -> "Guarda el croquis con la solicitud principal."
+                                    else -> ""
+                                }
+                                val pendiente = if (preparado.pendientes.isEmpty()) "" else
+                                    "Completa a mano los campos que quedaron en blanco por falta de espacio o caracteres incompatibles (${preparado.pendientes.joinToString(", ")}). "
+                                Text("$pendiente${fut.completarAMano} $aviso".trim(), color = K.Muted, fontSize = 13.sp)
+                                AccionesAdjunto("$tituloFormato.pdf", tipoFormato, confirmado || uriGuardada.isNotEmpty()) {
+                                    contexto.assets.open(fut.archivo).use { fut.completar(it.readBytes(), preparado.respuestas) }
+                                }
+                            }
+                        }
+                    }
                     KCard(Modifier.fillMaxWidth()) {
                         Text("Hoja de requisitos", fontWeight = FontWeight.Bold, color = K.Ink)
                         Text("Los pasos y enlaces se guardan en un PDF aparte para tu consulta.",
@@ -303,7 +348,7 @@ private fun Orientacion(guia: Guia, etiquetas: Map<String, String>, revisados: M
     KCard(Modifier.fillMaxWidth(), background = K.SkyBg, borderColor = K.SkyBorder) {
         if (!ver) Text(etiquetas.orientar(guia.indicaciones.first()), fontSize = 14.sp, color = K.Ink)
         GhostButton(if (ver) "Ocultar requisitos" else "Ver requisitos", { ver = !ver })
-        if (ver) RevisionRequisitos(guia.indicaciones, etiquetas, revisados)
+        if (ver) RevisionRequisitos(guia.indicaciones, etiquetas, revisados, guia.inicioLocal)
         guia.enlaces.forEach { (etiqueta, url) -> GhostButton(etiqueta, { contexto.openUrl(url) }) }
     }
 }
@@ -311,12 +356,16 @@ private fun Orientacion(guia: Guia, etiquetas: Map<String, String>, revisados: M
 // Este archivo de consulta no registra un trámite ni duplica los datos del solicitante.
 @Composable
 internal fun AccionesRequisitos(guia: Guia, fecha: String, nombre: String) {
+    AccionesAdjunto("Requisitos - $nombre", "requisitos", true) { guia.pdfRequisitos(fecha) }
+}
+
+@Composable
+private fun AccionesAdjunto(nombre: String, tipo: String, habilitado: Boolean, generarHoja: () -> ByteArray) {
     val contexto = LocalContext.current
     val scope = rememberCoroutineScope()
     var guardando by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
     var hojaGuardada by rememberSaveable { mutableStateOf("") }
-    fun generarHoja() = guia.pdfRequisitos(fecha)
     val guardarHoja = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
         if (uri != null) {
             guardando = true
@@ -330,7 +379,7 @@ internal fun AccionesRequisitos(guia: Guia, fecha: String, nombre: String) {
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
-                    error = "No se pudo guardar la hoja de requisitos. Prueba otra ubicación."
+                    error = "No se pudo guardar el PDF. Prueba otra ubicación."
                 } finally {
                     guardando = false
                 }
@@ -338,16 +387,22 @@ internal fun AccionesRequisitos(guia: Guia, fecha: String, nombre: String) {
         }
     }
     if (guardando) {
-        Text("Guardando requisitos…", color = K.Muted, fontSize = 13.sp)
+        Text("Guardando PDF…", color = K.Muted, fontSize = 13.sp)
     } else {
-        VistaPreviaPdf(::generarHoja, "Vista previa de requisitos")
+        val etiqueta = when (tipo) {
+            "FUT" -> "del FUT"
+            "formato municipal" -> "del formato municipal"
+            "relación" -> "de la relación"
+            else -> "de requisitos"
+        }
+        VistaPreviaPdf(generarHoja, "Vista previa $etiqueta")
         if (hojaGuardada.isBlank()) {
-            SecondaryButton("Guardar requisitos por separado", {
+            if (habilitado) SecondaryButton("Guardar $tipo por separado", {
                 error = ""
-                guardarHoja.launch("Requisitos - $nombre")
+                guardarHoja.launch(nombre)
             })
         } else {
-            SecondaryButton("Abrir hoja de requisitos", { contexto.openUri(hojaGuardada) })
+            SecondaryButton(if (tipo == "requisitos") "Abrir hoja de requisitos" else "Abrir $tipo", { contexto.openUri(hojaGuardada) })
         }
     }
     if (error.isNotBlank()) Text(error, color = K.ErrorTitle, fontSize = 13.sp)

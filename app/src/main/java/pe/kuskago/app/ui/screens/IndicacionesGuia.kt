@@ -10,10 +10,22 @@ private fun claveGuia(valor: String): String =
     Normalizer.normalize(valor.lowercase(Locale.ROOT), Normalizer.Form.NFD)
         .replace(marcas, "").replace(espacios, " ").trim().trimEnd('.', ';')
 
+// El croquis no incorpora escala certificada, levantamiento catastral ni visado.
+private val palabraPlano = Regex("""\bplanos?\b""")
+private val detallePlano = Regex("""\b(?:escala|visad[oa]s?|georreferenciad[oa]s?|coordenadas|utm|perimetric[oa]s?|arquitecto|ingeniero|memoria descriptiva|profesional responsable)\b""")
+
+internal fun List<String>.mencionaPlanoTecnico() = any { item ->
+    val texto = claveGuia(item)
+    palabraPlano.containsMatchIn(texto) && detallePlano.containsMatchIn(texto)
+}
+
 // El identificador procede del catálogo del APK. El texto remoto puede cambiar de orden.
+internal const val TITULO_LOCAL = "Ficha municipal · Confirma qué condiciones se aplican a tu caso"
+internal data class PasosGuia(val pasos: List<String>, val inicioLocal: Int? = null)
+
 internal fun CatalogoGuia.combinar(
     guia: Guia, datos: Map<String, String>, municipales: List<String>
-): List<String> {
+): PasosGuia {
     val activos = guia.indicaciones.associateBy { claves[it] ?: it }
     fun lista(id: String) = activos[id]?.let { textos[it] }.orEmpty()
     val judicial = datos["ruta"] == "Judicial" && lista("herencia2").size > 1
@@ -116,16 +128,6 @@ internal fun CatalogoGuia.combinar(
                 }
                 continue
             }
-            id == "constancia1" && original && locales.any {
-                "solicitud" in it && "nombre" in it && "direccion" in it && ("dni" in it || "documento de identidad" in it)
-            } -> {
-                resultado.add("Para servicios básicos, firma la solicitud. La constancia no acredita propiedad.")
-                continue
-            }
-            id == "constancia2" && original && locales.any { "plano simple de ubicacion" in it } -> {
-                resultado.add("Adjunta el acta de verificación municipal o el acta policial de posesión. Todos los colindantes deben firmar el acta.")
-                continue
-            }
             id == "licencia7" && original && locales.any { "carta poder simple" in it && "persona natural" in it } -> {
                 resultado.add("Incluye la firma y el número de documento de identidad del titular en la carta.")
                 continue
@@ -139,14 +141,27 @@ internal fun CatalogoGuia.combinar(
         }
         resultado.addAll(items)
     }
+    // Conservar la regla nacional completa incluso cuando la ficha exige planos técnicos.
+    val vistos = mutableSetOf<String>()
+    fun unico(item: String) = item.endsWith(":") || vistos.add(claveGuia(item))
+    val generales = resultado.filter(::unico)
+    val localesFinales = mutableListOf<String>()
+    val planoGeneral = generales.any { "plano simple de ubicacion" in claveGuia(it) }
+    if (guia.solicitud && aplicables.mencionaPlanoTecnico()) {
+        localesFinales.add("La ficha menciona especificaciones técnicas para el plano. Confirma cuáles se aplican a tu predio. El croquis de KuskaGo es referencial y no sustituye un plano técnico.")
+    }
     // Una ficha local puede preceder al DS 006-2026-VIVIENDA. Conservar el resto de la condición.
     val copia = Regex("""\b(?:foto)?copias?\b.{0,45}\b(?:d\.?\s*n\.?\s*i|documento nacional de identidad)\b""")
     for (item in aplicables) {
+        if (guia.solicitud && planoGeneral && claveGuia(item) in setOf(
+                "plano simple de ubicacion del predio", "plano simple de ubicacion del terreno"
+            )) continue
         if (guia.solicitud && copia.containsMatchIn(claveGuia(item))) {
-            resultado.add("Para servicios básicos, el art. 28 modificado por el D. S. 006-2026-VIVIENDA pide el número de DNI. Verifica esta mención de copia en la ficha local antes de adjuntarla: $item")
-        } else resultado.add(item)
+            localesFinales.add("Para servicios básicos, el art. 28 modificado por el D. S. 006-2026-VIVIENDA pide el número de DNI. Verifica esta mención de copia en la ficha local antes de adjuntarla: $item")
+        } else localesFinales.add(item)
     }
     // Mantener encabezados repetidos cuando introducen condiciones de grupos distintos.
-    val vistos = mutableSetOf<String>()
-    return resultado.filter { it.endsWith(":") || vistos.add(claveGuia(it)) }.ifEmpty { guia.indicaciones }
+    val adicionales = localesFinales.filter(::unico)
+    val inicio = generales.size.takeIf { (guia.solicitud || datos["departamento"] == "Ayacucho") && adicionales.isNotEmpty() }
+    return PasosGuia((generales + adicionales).ifEmpty { guia.indicaciones }, inicio)
 }

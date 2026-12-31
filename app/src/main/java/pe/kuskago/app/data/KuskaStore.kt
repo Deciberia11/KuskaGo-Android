@@ -111,7 +111,7 @@ class KuskaStore(context: Context) {
             ?.takeIf { it.passHash.isNotBlank() }   // la cuenta demo no tiene contraseña propia
             ?.let { UserAccount(it.nombre, it.celular, it.passHash, it.correo) }
 
-    fun accountExists(dni: String): Boolean = usuarios.buscar(dni) != null
+    fun accountExists(dni: String): Boolean = dni == DEMO_DNI || usuarios.buscar(dni) != null
 
     fun saveUser(dni: String, name: String, phone: String, password: String, email: String) {
         require(!accountExists(dni)) { "Ya existe una cuenta con ese DNI." }
@@ -124,7 +124,6 @@ class KuskaStore(context: Context) {
                 correo = email,
             )
         )
-        sembrarDatosIniciales(dni)
         prepareFirstUse(dni)
     }
 
@@ -235,8 +234,9 @@ class KuskaStore(context: Context) {
             return
         }
         if (usuarios.buscar(user.dni) == null) {
-            usuarios.guardar(UsuarioEntity(dni = user.dni, nombre = user.name, distrito = "Puno"))
-            sembrarDatosIniciales(user.dni)
+            val demo = user.dni == DEMO_DNI
+            usuarios.guardar(UsuarioEntity(dni = user.dni, nombre = user.name, distrito = if (demo) "Puno" else ""))
+            if (demo) sembrarDatosIniciales(user.dni)
             prepareFirstUse(user.dni)
         }
         sesion.abrir(SesionEntity(dni = user.dni, nombre = user.name))
@@ -312,10 +312,10 @@ class KuskaStore(context: Context) {
         val cur = currentUser()
         val u = cur?.let { usuarios.buscar(it.dni) }
         return Profile(
-            name = u?.nombre?.takeIf { it.isNotBlank() } ?: cur?.name?.takeIf { it.isNotBlank() } ?: "Juan Quispe Mamani",
+            name = u?.nombre?.takeIf { it.isNotBlank() } ?: cur?.name?.takeIf { it.isNotBlank() } ?: "",
             dni = cur?.dni?.takeIf { it.isNotBlank() } ?: "----",
-            phone = u?.celular?.takeIf { it.isNotBlank() } ?: "9xx xxx x21",
-            place = u?.distrito?.takeIf { it.isNotBlank() } ?: "Puno",
+            phone = u?.celular.orEmpty(),
+            place = u?.distrito.orEmpty(),
         )
     }
 
@@ -328,7 +328,7 @@ class KuskaStore(context: Context) {
     // ======================= DOCUMENTOS =======================
 
     fun getDocs(): List<StoredDoc> {
-        val dni = dniActual() ?: return DEFAULT_DOCS
+        val dni = dniActual() ?: return emptyList()
         return documentos.listar(dni).map { StoredDoc(it.nombre, it.meta, it.icono, it.contenido, it.uri) }
     }
 
@@ -348,7 +348,7 @@ class KuskaStore(context: Context) {
     // ======================= FAMILIA =======================
 
     fun getFamily(): List<FamilyMember> {
-        val dni = dniActual() ?: return DEFAULT_FAMILY
+        val dni = dniActual() ?: return emptyList()
         return familiares.listar(dni).map { FamilyMember(it.nombre, it.parentesco, it.dniFamiliar, it.icono) }
     }
 
@@ -365,7 +365,7 @@ class KuskaStore(context: Context) {
     // ======================= RUTA CIUDADANA =======================
 
     fun getRouteDone(): Set<Int> {
-        val dni = dniActual() ?: return setOf(1, 2)
+        val dni = dniActual() ?: return emptySet()
         return pasosRuta.completados(dni).toSet()
     }
 
@@ -498,7 +498,7 @@ class KuskaStore(context: Context) {
 
     // ======================= DATOS DE EJEMPLO =======================
 
-    /** Al crear un usuario se cargan los datos de ejemplo del prototipo. */
+    /** Solo la cuenta de demostración recibe los ejemplos del prototipo. */
     private fun sembrarDatosIniciales(dni: String) {
         documentos.reemplazarLista(
             dni,

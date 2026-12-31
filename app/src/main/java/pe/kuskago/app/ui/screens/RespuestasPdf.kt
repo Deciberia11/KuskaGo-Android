@@ -22,6 +22,8 @@ internal class RespuestasPdf {
             }
         }
 
+        fun cabeEnNuevePuntos(texto: String, espacio: Int) = ancho(texto) * 9L <= espacio * 1000L
+
         fun error(texto: String, espacio: Int): String? = when {
             texto.any { it.isISOControl() } || !encoding.newEncoder().canEncode(texto) ->
                 "Revisa los caracteres del texto."

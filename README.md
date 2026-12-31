@@ -26,6 +26,44 @@ de Android y el commit del monitor que acompaña a la entrega. Para compilar
 basta este repositorio. El catálogo puede recibir nuevos requisitos sin cambiar
 la versión de la app. Room mantiene su propia versión de esquema.
 
+### Guías sin conexión y formularios municipales
+
+Los archivos originales de `app/src/main/assets` definen los textos y las
+jurisdicciones que reconoce la aplicación. Las listas `v2-*.json` aportan
+los requisitos actualizados. Si una lista incluida resulta ilegible, se usa
+la guía original. Room puede aportar una revisión superior y la descarga
+solo sustituye la selección si aumenta la versión. El índice de orientación
+`documentos.json` tiene un contador propio. Pensión 65 conserva su flujo independiente.
+
+Para actualizar las copias incluidas, ejecutar `scraper/catalogo_android.py`
+desde KuskaGo-Requisitos con la ruta de este proyecto como argumento.
+Los enlaces externos requieren conexión. Las plantillas FUT se incluyen en el APK.
+
+| Departamento | Provincia | Distrito | Ficha de constancia |
+|---|---|---|---|
+| Arequipa | Islay | Cocachacra | 25737 |
+| Arequipa | Islay | Deán Valdivia | 10769 |
+| Cajamarca | Celendín | Celendín | 22425 |
+| Ica | Chincha | Sunampe | 82936 |
+| Lima | Barranca | Supe | 67140 |
+| Piura | Paita | Tamarindo | 44764 |
+| San Martín | Lamas | Lamas | 13080 |
+| Tacna | Tacna | Pocollay | 89821 |
+
+En Supe se marca únicamente la casilla de constancia de posesión. El usuario
+completa los datos específicos del inmueble y revisa la declaración antes de firmar.
+En Pocollay se usa el modelo de mesa de partes con el lema original de 2025.
+Confirma su vigencia con la entidad antes de presentarlo.
+En Calca y Mochumí se enlazan los modelos de solicitud. En Mariano Dámaso Beraún
+la declaración jurada se ofrece para consulta y llenado personal.
+
+Cada plantilla tiene coordenadas propias en `FutMunicipal.kt` y una capa de
+respuestas de 8192 bytes. Para sustituir una plantilla, contrastar la huella
+del original con el monitor, revisar sus dimensiones y volver a ubicar los
+campos. Mantener la firma y los espacios reservados a la municipalidad en blanco.
+Las respuestas se imprimen a nueve puntos. Si el nombre, domicilio o fundamento
+no cabe completo, el aviso identifica qué dato falta completar en papel.
+
 Desde la raíz del proyecto, en PowerShell, consulta la versión o genera el APK.
 
 ```powershell
@@ -270,6 +308,14 @@ En producción se usarían funciones `suspend` con corrutinas.
 - La recuperación real por correo/SMS requiere un servicio externo y continúa pendiente.
 - "Escuchar explicación" usa el motor de Texto a Voz del teléfono en español.
 
+
+## Documentos adicionales desde la revisión
+
+En **Herencia / Sucesión**, elige **Ficha para sucesión intestada**. Registra a cada presunto heredero y su vínculo. Si conoces bienes, registra cada uno con su ubicación y, si la tienes, su referencia registral. En la revisión puedes previsualizar cada relación y guardarla por separado después de confirmar los datos. La relación de bienes solo aparece cuando declaras bienes conocidos.
+
+En **Registro de terreno**, selecciona **Formalizar la posesión**. Si ingresas un documento de posesión, puedes indicar su fecha y añadir más documentos. Guarda la relación por separado para organizar los originales. La opción de inscribir un título existente mantiene su propia ficha de consulta.
+
+Para comprobar las salidas, usa datos ficticios. Registra dos bienes y dos personas, revisa que cada PDF incluya solo su lista y vuelve a la ficha para indicar que no conoces bienes. La relación de bienes debe desaparecer. Prueba también dos documentos de posesión, uno sin fecha, y comprueba que al descartar el segundo desaparezca tanto de la ficha como de la relación. Los requisitos se consultan en un PDF independiente.
 
 ## Guía de primer uso
 

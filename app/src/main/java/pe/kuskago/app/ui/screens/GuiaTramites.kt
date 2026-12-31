@@ -35,7 +35,7 @@ internal data class Pregunta(
         if (id == "correo" && !v.matches(Regex("""[^\s@]+@[^\s@]+\.[^\s@]+"""))) return "Revisa el correo."
         if (id == "telefono" && (v.count { it in '0'..'9' } < 6 || v.any { it !in "0123456789 +()-" })) return "Revisa el teléfono."
         if (id == "firmas" && v != "Sí") return "Reúne la firma de todos los colindantes antes de continuar."
-        if (id == "plano" && v == "Aún no") return "Prepara el plano simple para adjuntarlo por separado."
+        if (id == "plano" && v == "Aún no") return "Prepara el plano que corresponda a tu predio para adjuntarlo por separado."
         if (id == "lotes" && (v.toIntOrNull() ?: 0) <= 0) return "Indica un número de lotes mayor que cero."
         if (id != "lotes" && digitos in listOf(8, 11) && v.length != digitos) return "Se necesitan $digitos dígitos."
         if (fecha) {
@@ -52,7 +52,9 @@ internal data class Guia(
     val titulo: String, val entidad: String, val documento: String,
     val indicaciones: List<String>, val enlaces: List<Pair<String, String>>,
     val grupos: List<Pair<String, List<Pregunta>>>, val solicitud: Boolean = false,
-    val colectivo: Boolean = false, val anexoLicencia: Int? = null, val carta: Carta? = null
+    val colectivo: Boolean = false, val anexoLicencia: Int? = null, val carta: Carta? = null,
+    val puntosSolicitud: Int? = null, val mencionaPlanoTecnico: Boolean = false,
+    val inicioLocal: Int? = null
 )
 
 private const val VES = "Villa El Salvador"
@@ -71,7 +73,22 @@ private fun elegir(id: String, titulo: String, vararg opciones: String) = Pregun
 private val persona = listOf(Pregunta("nombre", "Nombres y apellidos", clave = "nombre"), Pregunta("dni", "DNI", clave = "dni"))
 private val lugar = listOf(Pregunta("departamento", "Departamento"), Pregunta("provincia", "Provincia"), Pregunta("distrito", "Distrito"))
 
-internal data class PortalMunicipal(val slug: String, val tieneTupa: Boolean)
+internal data class PortalMunicipal(
+    val slug: String, val tieneTupa: Boolean, val sedes: Boolean = false,
+    val direccion: String = "", val publicacion: String = ""
+)
+
+internal fun Map<String, PortalMunicipal>.conSedes(filas: Sequence<String>) = toMutableMap().apply {
+    for (fila in filas) {
+        val c = fila.removeSuffix("-").split('\t')
+        if (c.size != 5) continue
+        val portal = get(c[0]) ?: continue
+        if (portal.slug == c[1] && c[0].startsWith("Ayacucho/") &&
+            (c[4].isEmpty() || c[4].matches(Regex("[0-9]+-[a-z0-9-]+")))) {
+            put(c[0], portal.copy(sedes = c[2] == "1", direccion = c[3], publicacion = c[4]))
+        }
+    }
+}
 
 internal fun leerMunicipios(lineas: Sequence<String>): Map<String, PortalMunicipal> {
     val slug = Regex("[a-z0-9-]+")
@@ -107,15 +124,31 @@ internal fun guiaTramite(
                     "https://www.gob.pe/institucion/munisanantonio-huarochiri/informes-publicaciones/2166677-solicitud-de-constancia-de-posesion")
                 "Ica/Chincha/Sunampe" -> if (tipo == "constancia") add("Consultar FUT de Sunampe" to
                     "https://www.gob.pe/institucion/munisunampe/informes-publicaciones/6437756-formato-unico-de-tramite-fut-municipalidad-distrital-de-sunampe")
-                "Cusco/Calca/Calca" -> add("Consultar FUT de Calca" to
+                "Cusco/Calca/Calca" -> if (tipo == "constancia") add("Consultar FUT de Calca" to
                     "https://www.gob.pe/institucion/municalca/informes-publicaciones/3282525-formulario-unico-de-tramite-fut")
-                "Arequipa/Islay/Cocachacra" -> add("Consultar FUT de Cocachacra" to
+                "Arequipa/Islay/Dean Valdivia" -> if (tipo == "constancia") add("Consultar FUT de Deán Valdivia" to
+                    "https://cdn.www.gob.pe/uploads/document/file/1256418/FORMULARIO%20UNICO%20DE%20TR%C3%81MITE.pdf")
+                "Piura/Paita/Tamarindo" -> if (tipo == "constancia") add("Consultar FUT de Tamarindo" to
+                    "https://www.gob.pe/institucion/munitamarindo/informes-publicaciones/4476213-formulario-unico-de-tramite")
+                "Arequipa/Islay/Cocachacra" -> if (tipo == "constancia") add("Consultar FUT de Cocachacra" to
                     "https://www.gob.pe/institucion/municocachacra/informes-publicaciones/3299186-formato-de-solicitud")
                 "Lima/Lima/San Borja" -> if (tipo == "licencia") add("Consultar formatos ITSE de San Borja" to
                     "https://www.gob.pe/institucion/munisanborja/informes-publicaciones/7623216-formatos-de-solicitud-de-inspeccion-tecnica-de-seguridad-en-edificaciones-itse")
             }
         }
-        if (ves) add("TUPA de Villa El Salvador" to TUPA)
+        if (portal?.sedes == true) add("Sedes y horarios municipales" to
+            "https://www.gob.pe/institucion/${portal.slug}/sedes")
+        if (portal?.slug == "munihuamanga" && dep == "Ayacucho" && prov == "Huamanga" && datos["distrito"] == "Ayacucho") {
+            add("TUPA de Huamanga · edición 2025" to
+                "https://www.gob.pe/institucion/munihuamanga/informes-publicaciones/7346125-texto-unico-de-procedimientos-administrativos-tupa-2025")
+            if (tipo == "licencia") {
+                add("Declaración jurada de licencia · parte 2, páginas 201 y 202" to
+                    "https://cdn.www.gob.pe/uploads/document/file/8915147/7346125-tupa-2025-parte-2.pdf?v=1761774479#page=201")
+                add("Consultar expediente en Huamanga" to "https://sgd.munihuamanga.gob.pe/mpv/consultas.php")
+            }
+        } else if (portal != null && portal.publicacion.isNotEmpty()) add("Consultar TUPA publicado" to
+            "https://www.gob.pe/institucion/${portal.slug}/informes-publicaciones/${portal.publicacion}")
+        else if (ves) add("TUPA de Villa El Salvador" to TUPA)
         else if (portal?.tieneTupa == true) add("Publicaciones del TUPA municipal" to
             "https://www.gob.pe/institucion/${portal.slug}/informes-publicaciones/tipos/16-tupa")
         else if (!datos["distrito"].isNullOrBlank()) add("Buscar TUPA del municipio en Gob.pe" to buscarTupa(municipio, dep, prov))
@@ -230,7 +263,16 @@ internal fun guiaTramite(
                         Pregunta("area","Área aproximada con unidad", clave = "predio_area"),
                         Pregunta("tiempo","Tiempo de posesión", clave = "posesion_tiempo"),
                         elegir("construccion","¿Tiene construcción?", "Sí","No"),
-                        Pregunta("pruebas","Pruebas de posesión y sus fechas", opcional = true)) + buildList {
+                        Pregunta("pruebas","Documento de posesión y referencia", opcional = true)) + buildList {
+                            if (!datos["pruebas"].isNullOrBlank()) {
+                                var n = 1
+                                do {
+                                    if (n > 1) add(Pregunta("pruebas$n", "Documento $n y referencia"))
+                                    add(Pregunta("fechaPrueba$n", "Fecha del documento $n", opcional = true))
+                                    add(elegir("otraPrueba$n", "¿Deseas añadir otro documento?", "Sí", "No"))
+                                    n++
+                                } while (datos["otraPrueba${n - 1}"] == "Sí")
+                            }
                             if (rural) {
                                 add(elegir("destino", "Situación del terreno", "Uso agropecuario", "Vivienda",
                                     "Comunidad campesina o nativa", "Área protegida o de uso público", "Otro o por confirmar"))
@@ -453,7 +495,8 @@ private fun vinculo(id: String) = elegir(id, "Vínculo con la persona fallecida"
 
 internal const val HEREDEROS = "Relación de presuntos herederos"
 internal const val BIENES = "Relación de bienes conocidos"
-private const val FICHA_SUCESION = "Ficha para sucesión intestada"
+internal const val FICHA_SUCESION = "Ficha para sucesión intestada"
+internal const val SUSTENTOS = "Relación de documentos de posesión"
 
 private fun guiaSucesion(datos: Map<String, String>): Guia {
     val judicial = datos["ruta"] == "Judicial"
@@ -464,8 +507,11 @@ private fun guiaSucesion(datos: Map<String, String>): Guia {
             Pregunta("fallecido","Nombres y apellidos"), Pregunta("fechaDefuncion","Fecha de fallecimiento"),
             Pregunta("ultimo","Dirección del último domicilio del fallecido")) + lugar +
             if (judicial) listOf(elegir("menores", "¿Hay herederos menores de edad o un Consejo de Familia ya constituido?", "Sí", "No", "No sé")) else emptyList())
-        if (salida == BIENES) {
-            add("Solicitante" to persona)
+        if (salida == FICHA_SUCESION) {
+            add("Solicitante" to persona + listOf(vinculo("relacion"),
+                elegir("bienesConocidos", "¿Conoces bienes de la persona fallecida?", "Sí", "No")))
+        } else add("Solicitante" to persona)
+        if (salida == BIENES || (salida == FICHA_SUCESION && datos["bienesConocidos"] == "Sí")) {
             var n = 1
             do {
                 add("Bien $n" to listOf(Pregunta("bien$n", "Descripción y ubicación del bien"),
@@ -473,12 +519,8 @@ private fun guiaSucesion(datos: Map<String, String>): Guia {
                     elegir("otroBien$n", "¿Deseas añadir otro bien?", "Sí", "No")))
                 n++
             } while (datos["otroBien${n - 1}"] == "Sí")
-            return@buildList
+            if (salida == BIENES) return@buildList
         }
-        if (salida == HEREDEROS) add("Solicitante" to persona)
-        else add("Solicitante" to persona + listOf(vinculo("relacion"),
-            elegir("bienesConocidos", "¿Conoces bienes de la persona fallecida?", "Sí", "No")) +
-            if (datos["bienesConocidos"] == "Sí") listOf(Pregunta("bienes","Relación de bienes conocidos")) else emptyList())
         var i = 1
         do {
             add("Presunto heredero $i" to listOf(Pregunta("heredero$i", "Nombres y apellidos"),

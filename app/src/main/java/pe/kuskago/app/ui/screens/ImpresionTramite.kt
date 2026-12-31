@@ -26,21 +26,60 @@ internal fun Guia.pdf(secciones: List<SeccionDocumento>): ByteArray {
     return Impresion(this).generar(secciones)
 }
 
+// La orientación se imprime únicamente en la hoja independiente, nunca sobre el anexo.
+private fun Guia.alcanceDocumental(): String? {
+    val ids = grupos.flatMap { it.second }.mapTo(mutableSetOf()) { it.id }
+    return when {
+        carta == Carta.LICENCIA -> "La carta permite encargar la presentación. La solicitud y sus anexos se preparan por separado."
+        carta == Carta.EMPADRONAMIENTO -> "La carta se limita a la visita de empadronamiento. COFOPRI evalúa la documentación del predio."
+        colectivo -> "El anexo corresponde a la solicitud de la comunidad. Su presentación no acredita la propiedad individual de los lotes."
+        anexoLicencia != null -> "KuskaGo completa datos del anexo $anexoLicencia. La evaluación del trámite y la emisión de la licencia corresponden a la municipalidad."
+        "giro" in ids -> "La ficha organiza los datos del establecimiento. Utiliza el formato que admita tu municipalidad. La ficha no sustituye la licencia ni el certificado ITSE."
+        "fallecido" in ids -> {
+            val autoridad = when (entidad) {
+                "Notaría" -> "El notario"
+                "Poder Judicial" -> "El juez"
+                else -> "El notario o el juez"
+            }
+            val salida = when (documento) {
+                HEREDEROS -> "La relación identifica a las personas y sus vínculos declarados."
+                BIENES -> "La relación describe los bienes conocidos y sus referencias."
+                else -> "La ficha resume los datos para la consulta."
+            }
+            "$salida $autoridad determina quiénes son los herederos. La inscripción posterior se gestiona en SUNARP."
+        }
+        "zona" in ids && "titulo" in ids -> "La ficha resume el documento y la partida indicada, si la hay. SUNARP califica el título presentado para inscripción."
+        "zona" in ids && "destino" in ids -> "La ficha reúne datos del predio rural para consultar la vía aplicable con la autoridad agraria. No acredita propiedad."
+        "zona" in ids && entidad == "COFOPRI" -> "La ficha organiza los antecedentes del lote urbano. COFOPRI realiza el empadronamiento y evalúa los documentos de posesión."
+        else -> null
+    }
+}
+
 internal fun Guia.seccionesRequisitos(fecha: String) = buildList {
     add(SeccionDocumento("", "$titulo · $entidad\nFecha de consulta: $fecha"))
-    if (indicaciones.isNotEmpty()) add(SeccionDocumento("Pasos y requisitos", "", parte = PartePdf.PASOS))
+    alcanceDocumental()?.let { add(SeccionDocumento("Alcance del documento", it)) }
+    val corte = inicioLocal?.takeIf { it in indicaciones.indices } ?: indicaciones.size
+    if (corte > 0) add(SeccionDocumento(
+        if (corte < indicaciones.size) "Indicaciones generales" else "Pasos y requisitos",
+        "", parte = PartePdf.PASOS, pasos = indicaciones.take(corte)
+    ))
+    if (corte < indicaciones.size) add(SeccionDocumento(
+        TITULO_LOCAL, "", parte = PartePdf.PASOS, pasos = indicaciones.drop(corte)
+    ))
     if (enlaces.isNotEmpty()) add(SeccionDocumento("Fuentes de consulta", "", parte = PartePdf.FUENTES))
 }
 
 internal fun Guia.pdfRequisitos(fecha: String): ByteArray =
     Impresion(this, requisitos = true).generar(seccionesRequisitos(fecha))
 
-private class Impresion(val guia: Guia, val requisitos: Boolean = false) {
+private class Impresion(val guia: Guia, val requisitos: Boolean = false, val compactar: Boolean = requisitos) {
+    private val enlacesPdf = mutableListOf<EnlacePdf>()
+    private var paginaActual = 0
     // Formato supletorio para escritos libres. Las plantillas oficiales se rellenan aparte.
     private val regular = Typeface.SANS_SERIF
     private val negrita = Typeface.create(regular, Typeface.BOLD)
     private val formal = !requisitos && (guia.solicitud || guia.carta != null ||
-        guia.documento == HEREDEROS || guia.documento == BIENES)
+        guia.documento == HEREDEROS || guia.documento == BIENES || guia.documento == SUSTENTOS)
     private val hojas = mutableListOf<Hoja>()
     private var y = 85
     private val regla = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = 0.55f; color = 0xff777777.toInt() }
@@ -48,8 +87,9 @@ private class Impresion(val guia: Guia, val requisitos: Boolean = false) {
         typeface = fuente
         textSize = puntos
     }
-    private val cuerpo = tinta(regular, 12f)
-    private val fuerte = tinta(negrita, 12f)
+    private val puntos = guia.puntosSolicitud?.takeIf { !requisitos && guia.solicitud && it in 10..14 }?.toFloat() ?: 12f
+    private val cuerpo = tinta(regular, puntos)
+    private val fuerte = tinta(negrita, puntos)
     private val detalle = tinta(regular, 10f)
     private val centro = Layout.Alignment.ALIGN_CENTER
     private fun texto(s: String, estilo: TextPaint = cuerpo, ancho: Int = ANCHO,
@@ -138,7 +178,7 @@ private class Impresion(val guia: Guia, val requisitos: Boolean = false) {
                     c.imprimir(b, IZQ + 179, top)
                 })
             }
-            s.parte == PartePdf.PASOS -> guia.indicaciones.forEachIndexed { i, paso ->
+            s.parte == PartePdf.PASOS -> s.pasos.forEachIndexed { i, paso ->
                 val n = texto("${i + 1}.", fuerte, 30)
                 lineas(texto(paso, cuerpo, ANCHO - 32), IZQ + 32).forEachIndexed { j, fila ->
                     add(Fila(fila.alto) { c, top ->
@@ -148,7 +188,16 @@ private class Impresion(val guia: Guia, val requisitos: Boolean = false) {
                 }
             }
             s.parte == PartePdf.FUENTES -> guia.enlaces.forEach { (nombre, url) ->
-                addAll(lineas(texto("$nombre · $url", detalle), espacio = 4))
+                val referencia = if (compactar) referenciaCorta(url) else null
+                if (referencia == null) {
+                    addAll(lineas(texto("$nombre · $url", detalle), espacio = 4))
+                } else {
+                    val enlace = texto("$nombre · $referencia", tinta(regular, 10f).apply { isUnderlineText = true })
+                    add(Fila(enlace.height + 5) { c, top ->
+                        c.imprimir(enlace, IZQ, top)
+                        enlacesPdf.add(EnlacePdf(paginaActual, top, enlace.height, url))
+                    })
+                }
             }
             else -> s.texto.lines().forEach {
                 addAll(lineas(texto(it, justificar = !requisitos && it.length > 110), espacio = if (requisitos) 4 else 8))
@@ -198,6 +247,7 @@ private class Impresion(val guia: Guia, val requisitos: Boolean = false) {
         val pdf = PdfDocument()
         return try {
             hojas.forEachIndexed { i, hoja ->
+                paginaActual = i
                 val pagina = pdf.startPage(PdfDocument.PageInfo.Builder(595, 842, i + 1).create())
                 try {
                     val c = pagina.canvas
@@ -212,7 +262,10 @@ private class Impresion(val guia: Guia, val requisitos: Boolean = false) {
                     pdf.finishPage(pagina)
                 }
             }
-            ByteArrayOutputStream().use { out -> pdf.writeTo(out); out.toByteArray() }
+            val bytes = ByteArrayOutputStream().use { out -> pdf.writeTo(out); out.toByteArray() }
+            if (enlacesPdf.isEmpty()) bytes else
+                vincularFuentes(bytes, enlacesPdf, hojas.size)
+                    ?: Impresion(guia, requisitos, compactar = false).generar(secciones)
         } finally {
             pdf.close()
         }

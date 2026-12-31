@@ -3,6 +3,24 @@
 El historial cubre la aplicación Android y el monitor de requisitos. Las revisiones
 de contenido aprobadas en el catálogo conservan su propio contador.
 
+## 1.0.0-alpha.7 · 2026-12-31
+
+Código Android 8 · Requisitos `15cc160d7d6fa0c536645426d7944470a197b246`
+
+- Ayacucho incorpora los 124 portales municipales del directorio y 115 direcciones de referencia sin conexión. Huamanga distingue los trámites de constancia y licencia ordinaria según el riesgo y enlaza el TUPA 2025.
+- La guía separa condiciones municipales y requisitos generales sin ocultar el plano simple.
+
+- La ficha de sucesión permite preparar por separado las relaciones de presuntos herederos y bienes conocidos sin repetir los datos. Cada bien admite su propia referencia registral.
+- La ficha de formalización urbana o rural permite enumerar documentos de posesión y fechas y guardar la relación en otro PDF. La lista sirve para organizar los documentos y no acredita titularidad.
+- Se corrige la escritura de Celendín, Mochumí y Mariano Dámaso Beraún sin cambiar las claves del catálogo. El exportador local verifica ocho plantillas contra los originales registrados.
+
+- Se incluyen las listas de requisitos para la primera apertura sin conexión. La guía de constancia pasa a la revisión 6, licencia a la 5, DNI, sucesión y terreno a la 2 y el índice documental a la 23.
+- Se añaden los formatos de Supe y Pocollay y enlaces de consulta para Calca, Mochumí y Mariano Dámaso Beraún.
+- Se incorporan los FUT de Celendín, Cocachacra, Deán Valdivia, Lamas, Sunampe y Tamarindo para solicitudes de constancia. Los campos que no admiten el nombre, domicilio o fundamento completo quedan identificados para el llenado manual.
+- Se distingue el croquis referencial de los planos con especificaciones técnicas. Las cartas poder y las relaciones de presuntos herederos y bienes incluyen datos organizados por sección.
+- La hoja de requisitos aclara el alcance del documento y separa los enlaces municipales por finalidad y nivel de riesgo. La discrepancia sobre el certificado ITSE de Písac queda señalada para consulta.
+- El monitor compara publicaciones y adjuntos municipales, detecta duplicados y exporta los casos pendientes de revisión a CSV.
+
 ## 1.0.0-alpha.6 · 2026-12-27
 
 Código Android 7 · Requisitos `740b05259e0bcf01f34ce138621fb86128c102d3`

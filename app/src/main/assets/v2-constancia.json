@@ -1,0 +1,361 @@
+{
+  "id": "constancia",
+  "version": 6,
+  "texts": {
+    "constancia1": [
+      "Para servicios básicos, presenta una solicitud firmada con nombre, dirección y número de DNI. La constancia no acredita propiedad."
+    ],
+    "constancia2": [
+      "Adjunta un plano simple de ubicación y el acta de verificación municipal o el acta policial de posesión. Todos los colindantes deben firmar el acta."
+    ],
+    "constancia3": [
+      "El TUPA de Villa El Salvador (PA149767FB) indica consignar número y fecha del recibo y del acta. Confirma la tasa antes de pagar."
+    ],
+    "constancia4": [
+      "Consulta en el TUPA local el canal de presentación, si hay tasa y cómo tramitar la verificación. Consigna el pago solo si corresponde."
+    ],
+    "constancia5": [
+      "Comprueba si existen restricciones por riesgo, áreas protegidas, patrimonio o reservas públicas. La constancia rige hasta instalar los servicios."
+    ]
+  },
+  "routes": {
+    "8492": [
+      "22203",
+      "Lima/Lima/San Bartolo",
+      "Municipalidad Distrital de San Bartolo"
+    ],
+    "10769": [
+      "22203",
+      "Arequipa/Islay/Dean Valdivia",
+      "Municipalidad Distrital de Dean Valdivia"
+    ],
+    "12906": [
+      "22203",
+      "Arequipa/Islay/Mollendo",
+      "Municipalidad Provincial de Islay"
+    ],
+    "13080": [
+      "22203",
+      "San Martín/Lamas/Lamas",
+      "Municipalidad Provincial de Lamas"
+    ],
+    "13207": [
+      "22203",
+      "Pasco/Pasco/Chaupimarca",
+      "Municipalidad Provincial de Pasco"
+    ],
+    "14466": [
+      "22203",
+      "San Martín/El Dorado/San Jose de Sisa",
+      "Municipalidad Provincial de El Dorado"
+    ],
+    "14618": [
+      "22203",
+      "Piura/Morropon/Morropon",
+      "Municipalidad Distrital de Morropón"
+    ],
+    "14649": [
+      "22203",
+      "Pasco/Pasco/Ticlacayan",
+      "Municipalidad Distrital de Ticlacayan"
+    ],
+    "14786": [
+      "22203",
+      "Lima/Huarochiri/San Antonio",
+      "Municipalidad Distrital de San Antonio - Huarochirí"
+    ],
+    "15612": [
+      "22203",
+      "Lima/Lima/Lurigancho",
+      "Municipalidad Distrital de Lurigancho"
+    ],
+    "15852": [
+      "22203",
+      "Huánuco/Leoncio Prado/Mariano Damaso Beraun",
+      "Municipalidad Distrital de Mariano Dámaso Beraún"
+    ],
+    "17231": [
+      "22203",
+      "Pasco/Daniel Alcides Carrión/Yanahuanca",
+      "Municipalidad Provincial de Daniel Alcides Carrión"
+    ],
+    "7546": [
+      "22203",
+      "Lima/Lima/La Victoria",
+      "Municipalidad Distrital de La Victoria - Lima"
+    ],
+    "27691": [
+      "22203",
+      "Cusco/Anta/Anta",
+      "Municipalidad Provincial de Anta"
+    ],
+    "30027": [
+      "22203",
+      "Lima/Cañete/San Antonio",
+      "Municipalidad Distrital de San Antonio - Cañete"
+    ],
+    "35142": [
+      "22203",
+      "Lambayeque/Lambayeque/Mochumi",
+      "Municipalidad Distrital de Mochumí"
+    ],
+    "40261": [
+      "22203",
+      "Piura/Sullana/Querecotillo",
+      "Municipalidad Distrital de Querecotillo"
+    ],
+    "44764": [
+      "22203",
+      "Piura/Paita/Tamarindo",
+      "Municipalidad Distrital de Tamarindo"
+    ],
+    "43635": [
+      "22203",
+      "Lima/Huaral/Aucallama",
+      "Municipalidad Distrital de Aucallama"
+    ],
+    "67140": [
+      "22203",
+      "Lima/Barranca/Supe",
+      "Municipalidad Distrital de Supe"
+    ],
+    "82936": [
+      "22203",
+      "Ica/Chincha/Sunampe",
+      "Municipalidad Distrital de Sunampe"
+    ],
+    "89821": [
+      "22203",
+      "Tacna/Tacna/Pocollay",
+      "Municipalidad Distrital de Pocollay"
+    ],
+    "22425": [
+      "22203",
+      "Cajamarca/Celendin/Celendin",
+      "Municipalidad Provincial de Celendín"
+    ],
+    "23966": [
+      "22203",
+      "Cusco/Calca/Calca",
+      "Municipalidad Provincial de Calca"
+    ],
+    "25737": [
+      "22203",
+      "Arequipa/Islay/Cocachacra",
+      "Municipalidad Distrital de Cocachacra"
+    ],
+    "45699": [
+      "22203",
+      "Ica/Ica/Pueblo Nuevo",
+      "Municipalidad Distrital de Pueblo Nuevo - Ica"
+    ]
+  },
+  "notes": {
+    "8492": [
+      "Formato de solicitud, indicando tu nombre, dirección y número de documento de identidad.",
+      "Plano simple de ubicación del terreno."
+    ],
+    "10769": [
+      "Formato de solicitud indicando ser el poseedor del predio, número de DNI y dirección, debidamente firmado.",
+      "Copia simple de resolución y plano de aprobación de la Municipalidad Provincial de Islay que autoriza la habilitación urbana.",
+      "Acta de verificación de posesión efectiva del predio, emitido por el funcionario de la Municipalidad y suscrita por los vecinos que son colindantes al predio.",
+      "Pago en efectivo por derecho de trámite: S/ 45.00."
+    ],
+    "12906": [
+      "Formato de solicitud lleno y firmado.",
+      "Plano simple de ubicación del predio.",
+      "Declaración jurada simple, indicando el último pago del impuesto predial y el número de resolución de habilitación urbana."
+    ],
+    "13080": [
+      "Formato único de trámite lleno y firmado.",
+      "Copia de DNI.",
+      "Contrato de compraventa legalizada o escritura pública, en caso cuentes con estos documentos."
+    ],
+    "13207": [
+      "Solicitud de constancia de posesión dirigida al subgerente de Planificación y Desarrollo Territorial de la Municipalidad Provincial de Pasco.",
+      "Copia de DNI y número de teléfono.",
+      "Plano de ubicación y localización (suscrita por un arquitecto o ingeniero civil).",
+      "Copia certificada por un fedatario del documento brindado por el presidente de la Junta Directiva del Asentamiento Humano.",
+      "Declaración jurada de poseer la propiedad por más de 2 años (firmado mínimo por 5 vecinos cercanos).",
+      "Recibo de pago por derecho de trámite y constancia."
+    ],
+    "14466": [
+      "Solicitud simple dirigida al alcalde (original y copia).",
+      "Minuta o contrato de compraventa del terreno.",
+      "Copia de DNI del dueño o los dueños.",
+      "Plano de ubicación o croquis."
+    ],
+    "14618": [
+      "Solicitud dirigida a la alcaldesa de la Municipalidad indicando nombre completo, número de DNI y dirección, debidamente firmado.",
+      "Documentos que acrediten ser el poseedor del predio.",
+      "Copia de DNI.",
+      "Plano o croquis de ubicación del predio."
+    ],
+    "14649": [
+      "Solicitud simple.",
+      "Copia de DNI del dueño del terreno.",
+      "Constancia de posesión emitida por el juez de paz del distrito.",
+      "Copia de testamento o documento de compra y venta.",
+      "Plano del terreno con su memoria descriptiva, que incluye plano de ubicación, localización y perímetro.",
+      "Correo electrónico."
+    ],
+    "14786": [
+      "Solicitud de constancia de posesión y declaración jurada, indicando tu nombre, dirección y número de DNI.",
+      "Plano simple de ubicación del terreno."
+    ],
+    "15612": [
+      "Solicitud simple (original y copia), indicando tu nombre, número del DNI, dirección legal, correo electrónico y dirección del lote.",
+      "Documento que acredite la posesión, como constancia de la Junta Directiva, escritura pública, contrato privado de compraventa, transferencia, entre otros.",
+      "Acta de vecinos que den fe de la posesión. Deben ser 6 los firmantes.",
+      "Copia del plano visado para servicios básicos.",
+      "Declaración jurada de no tener ningún proceso judicial o extrajudicial, ni reclamo sobre la posesión con la municipalidad, la entidad propietaria o terceros."
+    ],
+    "15852": [
+      "Formulario Único de Trámite (FUT) lleno y firmado.",
+      "Copia de DNI.",
+      "Documento privado de compraventa, suscrito ante el notario o juez de paz que pruebe la adquisición del predio.",
+      "Certificado de posesión, emitido por el presidente de la junta vecinal comunal del caserío.",
+      "Declaración jurada de posesión, donde indiques que el terreno no tiene problemas de litigio, legalizada por notario público o juez de paz.",
+      "Croquis simple de ubicación del predio."
+    ],
+    "17231": [
+      "Formato Único de Trámite (FUT), llenado y firmado.",
+      "Declaración jurada que indique que no cuentas con los servicios básicos.",
+      "Documento de propiedad, constancia de compraventa o constancia de posesión emitida por el presidente de la comunidad.",
+      "Plano de ubicación y localización del inmueble, incluyendo las secciones de vías colindantes.",
+      "Copia de pago del impuesto predial municipal, si lo tienes."
+    ],
+    "7546": [
+      "Formato de solicitud, indicando tu nombre, dirección y número de documento de identidad.",
+      "Plano simple de ubicación del terreno."
+    ],
+    "27691": [
+      "Formulario Único de Trámite (FUT) que debes comprar en la municipalidad.",
+      "Copia de DNI.",
+      "Copia de uno o más documentos que demuestren la posesión de lote por un tiempo no menor de un año.",
+      "Declaración jurada de no tener proceso judicial pendiente respecto a la titularidad.",
+      "Declaración jurada de que el terreno no está ubicado en zona de riesgo, zona arqueológica, zona minera, vía pública, área destinada a aportes o en terreno ribereño.",
+      "El área ocupada debe ser mayor a 45 m2."
+    ],
+    "30027": [
+      "Formulario Único de Trámite (FUT), por duplicado, debidamente llenado y firmado. Puedes llevarlo impreso o solicitarlo gratuitamente en caja de la municipalidad.",
+      "Documento que acredite o sustente la posesión del predio, este puede ser un contrato de compraventa, una sucesión intestada, un documento notarial, una constancia emitida por el juez de paz, etc.",
+      "Plano de ubicación del predio.",
+      "Si es predio urbano, croquis.",
+      "Si es predio rústico, plano de ubicación georreferenciado con coordenadas geográficas UTM (PSAD56 o WGS84).",
+      "Copia simple del certificado de factibilidad de servicios básicos emitido por Emapa Cañete o Luz del Sur."
+    ],
+    "35142": [
+      "Solicitud de constancia de posesión dirigida al alcalde, debidamente llenada y firmada.",
+      "Copia de DNI del titular.",
+      "Copia del documento que respalda la posesión, este puede ser la Escritura Pública, la minuta de compraventa, la cesión de derechos, el recibo de algún servicio, el contrato de compraventa, la constancia de constancia de pago del impuesto predial o de los arbitrios, etc.",
+      "Plano de ubicación del terreno con referencia a un punto notable del distrito.",
+      "En caso de predios rurales (cuando la agencia agraria no lo pueda realizar), debes presentar la declaración jurada de:",
+      "Todos los vecinos colindantes del predio o de , mínimo, 6 vecinos, la vivienda de estos deberá estar ubicada en la misma localidad a la que pertenece el predio rural del cual eres poseedor.",
+      "Los comités, los fondos y las organizaciones representativas de los productores agrarios de la zona.",
+      "Las juntas o las comisiones de usuarios del respectivo distrito de riego."
+    ],
+    "40261": [
+      "Solicitud simple dirigida al alcalde, indicando tu número de contacto.",
+      "Copia simple de DNI del dueño o los dueños.",
+      "Plano simple de ubicación del terreno.",
+      "Documento de propiedad del predio, que puede ser la minuta de compraventa, el contrato de compraventa o la escritura pública.",
+      "Ten en cuenta que debes presentar una copia de estos documentos a modo de cargo."
+    ],
+    "44764": [
+      "Dos copias del Formulario Único de Trámite (FUT), debidamente llenadas y firmadas.",
+      "Dos copias del DNI del propietario.",
+      "Dos copias de la minuta, escritura pública o contrato de compraventa del terreno.",
+      "Dos copias del recibo de pago de autoevalúo.",
+      "Número de teléfono para ser contactado."
+    ],
+    "43635": [
+      "Formato simple de solicitud.",
+      "Croquis o plano simple de la ubicación del predio.",
+      "Copia simple de tu DNI.",
+      "Acta de verificación de posesión efectiva del predio.",
+      "Si representas a un tercero, agrega una declaración jurada de representación o carta poder simple."
+    ],
+    "67140": [
+      "Formato de solicitud dirigido al alcalde debidamente llenado. También puedes pedirlo en la municipalidad de forma gratuita.",
+      "Copia de DNI del dueño o los dueños.",
+      "Planos de ubicación, localización y perimétrico a escala 1/1000 y 1/500 visados y originales, a nombre del posesionario.",
+      "Memoria descriptiva original elaborada por el posesionario.",
+      "Documento de propiedad (contrato de compra/venta, transferencia de posesión, minuta constancia de vivienda)",
+      "Pago por derecho de trámite.",
+      "Número de teléfono para ser contactado."
+    ],
+    "82936": [
+      "Solicitud mediante Formato Único de Trámite (FUT) llenado y firmado por el titular. Incluye tu correo electrónico y teléfono de contacto. También puedes solicitar el FUT gratis en la mesa de partes de la municipalidad.",
+      "Copia de DNI del titular.",
+      "Documentos que acrediten la propiedad (escritura, minuta, hijuela).",
+      "Una copia del plano perimétrico (escala 1/50 o 1/100), de ubicación (escala 1/500) y localización (escala 1/1000) en WGS84 y en el datum PSAD56 firmado por el profesional y titular.",
+      "Una copia de la memoria descriptiva firmado por el profesional y titular.",
+      "Declaración jurada o certificado de habilidad del profesional responsable.",
+      "Constancia de supervivencia.",
+      "No tener deudas con la municipalidad. El autovalúo debe estar pagado al año vigente.",
+      "Ten en cuenta que toda la documentación deberá estar foliada y ser presentada en folder."
+    ],
+    "89821": [
+      "Solicitud simple dirigida al alcalde (original y copia).",
+      "Copia de DNI del solicitante.",
+      "Plano simple de ubicación del predio en zona urbana, incluyendo coordenadas geográficas (UTM, WGS-84), área total, linderos y medidas perimétricas.",
+      "Documentos que te acrediten ser el poseedor del predio antes de diciembre del 2021."
+    ],
+    "22425": [
+      "Solicitud en Formulario Único de Trámite (FUT).",
+      "Copia de DNI.",
+      "Plano de localización y de ubicación a escala 1/5000 en formato digital (CD).",
+      "Documentos que acrediten la posesión del predio, legalizados por un notario.",
+      "Acta de verificación de posesión efectiva del predio efectuada por la municipalidad.",
+      "Ten en cuenta que para realizar este trámite, el predio no debe tener deudas de autovalúo."
+    ],
+    "23966": [
+      "Formulario Único de Trámite (FUT) llenado y firmado.",
+      "Solicitud simple dirigida al alcalde, debidamente llenada y firmada.",
+      "Copia de tu DNI.",
+      "Plano de ubicación del predio con coordenadas, firmada por el profesional responsable (arquitecto o ingeniero)."
+    ],
+    "25737": [
+      "Formulario Único de Trámite (FUT) lleno y firmado.",
+      "Declaración jurada dónde indiques que eres el poseedor del predio y que conste tu número de DNI y la dirección del terreno.",
+      "Plano simple de ubicación del predio.",
+      "Si perteneces a una junta vecinal, agrega:",
+      "Constancia de posesión, firmada por el presidente de la junta vecinal."
+    ],
+    "45699": [
+      "Solicitud dirigida al alcalde. Debes comprar el formato en la entidad.",
+      "Pago por derecho de trámite",
+      "Plano simple de ubicación del terreno",
+      "Copia del último autoevalúo",
+      "Copia del documento que acredite la propiedad",
+      "Declaración jurada de acuerdo al formato. Puedes pedirlo en la entidad."
+    ]
+  },
+  "formatos": {
+    "15852": {
+      "url": "https://www.gob.pe/institucion/munimarianodamasoberaun/informes-publicaciones/2538706-declaracion-jurada-de-posesion"
+    },
+    "23966": {
+      "url": "https://www.gob.pe/institucion/municalca/informes-publicaciones/3183880-formato-de-solicitud-dirigida-al-alcalde"
+    },
+    "35142": {
+      "url": "https://www.gob.pe/institucion/munimochumi/informes-publicaciones/3466183-formato-de-solicitud-estandar-md-de-mochumi"
+    },
+    "67140": {
+      "url": "https://www.gob.pe/institucion/munisupe/informes-publicaciones/5689372-formato-de-solicitud-dirigido-al-alcalde"
+    },
+    "89821": {
+      "url": "https://www.gob.pe/institucion/munipocollay/informes-publicaciones/6707604-formato-de-solicitud-para-tramites-por-mesa-de-partes"
+    },
+    "12906": {
+      "url": "https://www.gob.pe/institucion/muniislaymollendo/informes-publicaciones/2538192-formato-para-constancias-de-posesion"
+    },
+    "22425": {
+      "url": "https://www.gob.pe/institucion/municelendin/informes-publicaciones/3044138-formulario-unico-de-tramites"
+    },
+    "44764": {
+      "url": "https://www.gob.pe/institucion/munitamarindo/informes-publicaciones/4476213-formulario-unico-de-tramite"
+    }
+  }
+}

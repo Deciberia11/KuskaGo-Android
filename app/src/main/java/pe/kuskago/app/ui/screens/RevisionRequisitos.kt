@@ -21,7 +21,8 @@ internal fun recordarRevision(ambito: String, pasos: List<String>): MutableState
 
 @Composable
 internal fun RevisionRequisitos(
-    pasos: List<String>, etiquetas: Map<String, String>, revision: MutableState<BooleanArray>
+    pasos: List<String>, etiquetas: Map<String, String>, revision: MutableState<BooleanArray>,
+    inicioLocal: Int? = null
 ) {
     if (pasos.isEmpty()) return
     val marcas = revision.value
@@ -32,6 +33,8 @@ internal fun RevisionRequisitos(
     Text("Marca lo que ya revisaste. Las marcas se conservan mientras completas este trámite.",
         color = K.Muted, fontSize = 13.sp)
     pasos.forEachIndexed { i, paso ->
+        if (i == inicioLocal) Text(TITULO_LOCAL, color = K.Ink,
+            fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(bottom = 6.dp))
         CheckboxCard(marcas[i], {
             revision.value = marcas.copyOf().also { it[i] = !it[i] }
         }, modifier = Modifier.padding(bottom = 6.dp)) {

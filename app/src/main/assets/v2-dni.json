@@ -1,0 +1,75 @@
+{
+  "id": "dni",
+  "version": 2,
+  "texts": {
+    "dni1": [
+      "Desde los 17 años, solicita presencialmente el cambio al DNI de adulto en RENIEC para actualizar foto y huellas."
+    ],
+    "dni2": [
+      "Personas con discapacidad permanente",
+      "Carné de Conadis (trámite presencial y gratuito).",
+      "Para actualizar domicilio",
+      "Recibo original de servicio público o tributo municipal (máximo 6 meses de antigüedad).",
+      "Para actualizar estado civil",
+      "Si eres casado(a):",
+      "Declaración jurada indicando esta condición.",
+      "Si eres mujer y deseas agregar el apellido de tu esposo, presenta copia certificada del acta de matrimonio civil (*).",
+      "Si eres divorciado(a):",
+      "Copia del acta de matrimonio con anotación marginal de disolución del vínculo matrimonial (*).",
+      "Si eres viudo(a):",
+      "Declaración jurada de matrimonio (si tu DNI dice “soltero”).",
+      "Copia certificada del acta de defunción del cónyuge (*).",
+      "(*) No es necesario presentar el acta solicitada si está dentro de nuestra base de datos.",
+      "Para actualizar grado de instrucción",
+      "Declaración jurada para educación especial, primaria o secundaria.",
+      "Constancia de estudios técnicos o superiores, según corresponda.",
+      "Para cambiar de firma",
+      "Solo indica al registrador al momento del trámite.",
+      "Para actualizar nombres de padres u otros datos",
+      "Según tu acta de nacimiento."
+    ],
+    "dni3": [
+      "Menores de 8 meses: Debe presentar una (1) fotografía impresa reciente, tamaño pasaporte, a color y con fondo blanco. La foto debe ser en papel no poroso, sin marco, de frente, con el rostro y las orejas descubiertas, sin sonreír y sin prendas en la cabeza.",
+      "Mayores de 8 meses: La fotografía se tomará de manera gratuita directamente en nuestros centros de atención habilitados.",
+      "DNI o documento que acredite relación del declarante con el menor de edad, en caso de extranjeros exhibir el carné de extranjería o presentar copia simple del pasaporte o cédula de identidad o el documento del representante de la Defensoría del Pueblo o del Centro de Protección a cargo del menor según el Anexo 7.",
+      "Si cambia domicilio: Recibo original de servicio público o tributo municipal (máximo 6 meses de antigüedad).",
+      "El cambio de estatura y grado de instrucción en menores es declarativo",
+      "Puedes actualizar nombre de padres y otros datos, de acuerdo al acta de nacimiento de tu menor.",
+      "Recibo de pago por derechos administrativos: El comprobante debe registrar el número de DNI del menor de edad.",
+      "Para los menores con Discapacidad permanente el trámite es gratuito. Debes presentar Certificado médico de Discapacidad o Carnet de Conadis."
+    ],
+    "dni4": [
+      "Verifica la fecha de caducidad antes de pagar. Si figura «No caduca», elige esa opción cuando esté disponible."
+    ],
+    "dni5": [
+      "Verifica o rectifica tu estado civil en RENIEC antes de solicitar el duplicado."
+    ],
+    "dni6": [
+      "Recibo de pago por derechos administrativos.",
+      "El trámite es gratuito y presencial para las personas con Discapacidad."
+    ],
+    "dni7": [
+      "Acude presencialmente con el padre o la madre declarante."
+    ],
+    "dni8": [
+      "RENIEC recomienda denunciar el robo. La denuncia es opcional para el duplicado."
+    ],
+    "dni9": [
+      "Para personas con discapacidad el duplicado es presencial y gratuito."
+    ],
+    "dni10": [
+      "Consulta el pase a DNI electrónico por web o en un centro RENIEC o MAC."
+    ],
+    "dni11": [
+      "Puedes usar la web, un Agente RENIEC o la atención presencial."
+    ],
+    "dni12": [
+      "Verifica el importe vigente en RENIEC y conserva el comprobante de pago."
+    ],
+    "dni13": [
+      "Si tienes discapacidad, el duplicado es presencial y gratuito. En los demás casos verifica el importe en RENIEC."
+    ]
+  },
+  "routes": {},
+  "notes": {}
+}

@@ -1,0 +1,50 @@
+{
+  "id": "herencia",
+  "version": 2,
+  "texts": {
+    "herencia1": [
+      "La ficha organiza los datos. Incluye al solicitante en la lista de posibles herederos si corresponde."
+    ],
+    "herencia2": [
+      "Demanda firmada por el solicitante y abogado.",
+      "Copia simple del DNI del solicitante.",
+      "Partida de defunción o copia certificada de la declaración judicial de muerte presunta, si fuera el caso.",
+      "Partida de nacimiento o documento público que contenga el reconocimiento de los presuntos herederos o la declaración judicial si se trata de hijo extramatrimonial o adoptivo.",
+      "Partida de matrimonio, si fuera el caso.",
+      "Relación de bienes conocidos (si los tuviere).",
+      "Certificado registral negativo de testamento.",
+      "Certificado registral negativo de sucesión intestada.",
+      "Tasa judicial por ofrecimiento de pruebas (abonar en el Banco de la Nación).",
+      "Cédulas de notificación (abonar en el Banco de la Nación)."
+    ],
+    "herencia3": [
+      "Informa al abogado para que se tenga en cuenta la notificación al Ministerio Público."
+    ],
+    "herencia4": [
+      "Acude a una notaría del último domicilio del fallecido con la solicitud firmada por los interesados y autorizada por abogado. Si hay oposición, debe acreditarse con los documentos exigidos por el artículo 834 del Código Procesal Civil."
+    ],
+    "herencia5": [
+      "Reúne copia certificada de la partida de defunción o de la declaración judicial de muerte presunta y la relación de bienes conocidos, si existen."
+    ],
+    "herencia6": [
+      "Reúne las partidas de nacimiento certificadas de los presuntos herederos o el documento público de reconocimiento o declaración judicial de filiación que corresponda."
+    ],
+    "herencia7": [
+      "Incluye la partida de matrimonio certificada."
+    ],
+    "herencia8": [
+      "Acredita la unión de hecho con su inscripción en el Registro Personal. Si no se inscribió antes del fallecimiento, consulta el reconocimiento judicial."
+    ],
+    "herencia9": [
+      "Adjunta, según corresponda, el testimonio de la escritura pública o la copia certificada de la sentencia judicial firme."
+    ],
+    "herencia10": [
+      "Para tramitar la sucesión intestada, se requiere obtener en la Sunarp los certificados negativo de testamento y sucesión intestada los cuales son necesarios en los procedimientos notarial o judicial al cual se acogerá el ciudadano para tramitar la sucesión."
+    ],
+    "herencia11": [
+      "Tras la declaración de herederos, gestiona la inscripción en SUNARP con el parte notarial o los partes judiciales."
+    ]
+  },
+  "routes": {},
+  "notes": {}
+}

@@ -402,7 +402,8 @@ fun ProfileScreen(
                 ProfileAvatar(store.profilePhoto(), Modifier.size(60.dp), name = p.name)
                 Column {
                     Text(p.name, fontWeight = FontWeight.ExtraBold, fontFamily = KFont.Title, fontSize = 17.sp, color = K.Ink)
-                    Text("DNI ${p.dni} · ${p.place} · ${p.phone}", fontSize = 12.5.sp, color = K.Muted)
+                    Text(listOf("DNI ${p.dni}", p.place, p.phone).filter { it.isNotBlank() }.joinToString(" · "),
+                        fontSize = 12.5.sp, color = K.Muted)
                 }
             }
             SectionLabel("Cuenta", Modifier.padding(top = 14.dp))

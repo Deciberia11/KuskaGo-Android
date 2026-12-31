@@ -92,6 +92,19 @@ private val capitales = mapOf(
     "Áncash/Santa" to "Chimbote",
 )
 
+// Mantener las claves originales del ubigeo al consultar el catálogo.
+internal fun String.nombreGeografico(): String = when (this) {
+    "Mochumi" -> "Mochumí"
+    "Municipalidad Distrital de Mochumi" -> "Municipalidad Distrital de Mochumí"
+    "Mariano Damaso Beraun" -> "Mariano Dámaso Beraún"
+    "Municipalidad Distrital de Mariano Damaso Beraun" -> "Municipalidad Distrital de Mariano Dámaso Beraún"
+    "Celendin" -> "Celendín"
+    "Municipalidad Provincial de Celendin" -> "Municipalidad Provincial de Celendín"
+    "Dean Valdivia" -> "Deán Valdivia"
+    "Municipalidad Distrital de Dean Valdivia" -> "Municipalidad Distrital de Deán Valdivia"
+    else -> this
+}
+
 internal fun municipalidad(datos: Map<String, String>): String {
     val dep = datos["departamento"].orEmpty()
     val prov = datos["provincia"].orEmpty()
@@ -99,13 +112,13 @@ internal fun municipalidad(datos: Map<String, String>): String {
     return when {
         dep.isBlank() || prov.isBlank() || dist.isBlank() -> "Municipalidad competente"
         dep == "Lima" && prov == "Lima" && dist == "Lima" -> "Municipalidad Metropolitana de Lima"
-        dist == (capitales["$dep/$prov"] ?: prov) -> "Municipalidad Provincial de $prov"
-        else -> "Municipalidad Distrital de $dist"
+        dist == (capitales["$dep/$prov"] ?: prov) -> "Municipalidad Provincial de ${prov.nombreGeografico()}"
+        else -> "Municipalidad Distrital de ${dist.nombreGeografico()}"
     }
 }
 
 // Solo términos públicos de ubicación. Nunca incluir la dirección del predio ni datos personales.
 internal fun buscarTupa(entidad: String, departamento: String, provincia: String): String {
-    val termino = listOf("TUPA", entidad, provincia, departamento).filter { it.isNotBlank() && !entidad.endsWith("de $it") }.distinct().joinToString(" ")
+    val termino = listOf("TUPA", entidad, provincia.nombreGeografico(), departamento).filter { it.isNotBlank() && !entidad.endsWith("de $it") }.distinct().joinToString(" ")
     return "https://www.gob.pe/busquedas?term=" + URLEncoder.encode(termino, "UTF-8")
 }

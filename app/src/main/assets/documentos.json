@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 16,
+  "version": 23,
   "etiquetas": {
     "pension65": {
       "Llevar una copia del DNI y el Formulario 1000 con firma o huella dactilar a la municipalidad de tu distrito o a una oficina de Pensión 65.": "FORM_1000"
@@ -25,11 +25,16 @@
       "Certificado registral negativo de sucesión intestada.": "SUNARP",
       "Informa al abogado para que se tenga en cuenta la notificación al Ministerio Público.": "ABOGADO",
       "Acude a una notaría del último domicilio del fallecido con la solicitud firmada por los interesados y autorizada por abogado. Si hay oposición, debe acreditarse con los documentos exigidos por el artículo 834 del Código Procesal Civil.": "ABOGADO",
+      "Reúne copia certificada de la partida de defunción o de la declaración judicial de muerte presunta y la relación de bienes conocidos, si existen.": "EXTERNO",
+      "Reúne las partidas de nacimiento certificadas de los presuntos herederos o el documento público de reconocimiento o declaración judicial de filiación que corresponda.": "EXTERNO",
+      "Incluye la partida de matrimonio certificada.": "EXTERNO",
       "Para tramitar la sucesión intestada, se requiere obtener en la Sunarp los certificados negativo de testamento y sucesión intestada los cuales son necesarios en los procedimientos notarial o judicial al cual se acogerá el ciudadano para tramitar la sucesión.": "SUNARP",
       "Tras la declaración de herederos, gestiona la inscripción en SUNARP con el parte notarial o los partes judiciales.": "AUTORIDAD"
     },
     "terreno": {
       "El empadronamiento de COFOPRI es gratuito. Confirma si hay una visita programada para tu lote urbano.": "COFOPRI",
+      "Prepara copia del DNI del titular.": "EXTERNO",
+      "Prepara copia del DNI del titular y de su cónyuge o conviviente, si corresponde.": "EXTERNO",
       "Al respecto, señaló que una vez comunicada la fecha de visita al asentamiento humano o centro poblado para el empadronamiento, los poseedores deben estar presentes y recibir al técnico o técnica de COFOPRI en sus viviendas, identificándose con su documento de identidad y deben mostrar original de cualquiera de los siguientes documentos:": "COFOPRI"
     },
     "constancia": {
@@ -80,7 +85,6 @@
       "Solicitud mediante Formato Único de Trámite (FUT) llenado y firmado por el titular. Incluye tu correo electrónico y teléfono de contacto. También puedes solicitar el FUT gratis en la mesa de partes de la municipalidad.": "FUT",
       "Declaración jurada o certificado de habilidad del profesional responsable.": "DECLARACION",
       "Copia de DNI del solicitante.": "REVISAR_DNI",
-      "Plano simple de ubicación del predio en zona urbana, incluyendo coordenadas geográficas (UTM, WGS-84), área total, linderos y medidas perimétricas.": "PLANO",
       "Solicitud en Formulario Único de Trámite (FUT).": "FUT",
       "Acta de verificación de posesión efectiva del predio efectuada por la municipalidad.": "ACTA",
       "Formulario Único de Trámite (FUT) llenado y firmado.": "FUT",
@@ -124,6 +128,7 @@
       "Anexo 4 - Declaración jurada de cumplimiento de las condiciones de seguridad en la edificación.": "ITSE",
       "Solicitud de licencia de funcionamiento.": "SOLICITUD",
       "Declaración jurada de cumplimiento de las condiciones de seguridad en la edificación.": "ITSE",
+      "Si eres persona natural, presenta una carta de poder simple firmada por el poderdante, indicando su número de DNI.": "PODER",
       "Declaración jurada de contar con la autorización sectorial respectiva para las actividades, que conforme a la ley, requieran de manera previa al otorgamiento de la licencia de funcionamiento. Ejemplo:": "DECLARACION",
       "Declaración jurada: en el caso de aquellas actividades que, conforme a ley, requieran una prueba de contar con la autorización sectorial respectiva de manera previa al otorgamiento de la licencia de funcionamiento.": "DECLARACION",
       "Declaración jurada de cumplimiento de las condiciones de seguridad de edificación.": "ITSE",
@@ -132,7 +137,8 @@
       "Declaración jurada de contar con la autorización sectorial respectiva para las actividades que, conforme a la ley, requieran de manera previa al otorgamiento de la licencia de funcionamiento.": "DECLARACION",
       "Copia simple de la autorización expedida por el Ministerio de Cultura, excepto en los casos en que dicho ministerio haya participado en las etapas de remodelación y monitoreo de ejecución de las obras previas inmediatas a la solicitud de la licencia del local.": "EXTERNO",
       "Si el trámite lo realiza un tercero, agrega: carta poder simple.": "PODER",
-      "Certificado de inspección sanitaria.": "CERT_ITSE",
+      "Si eres persona natural, y un representante que no es el titular solicita este trámite, añade una carta poder con firma legalizada.": "PODER",
+      "Certificado de inspección sanitaria.": "EXTERNO",
       "Formato de solicitud y declaración jurada para licencia de funcionamiento.": "SOLICITUD",
       "Declaración jurada de contar con la autorización sectorial según el rubro comercial de tu negocio. Por ejemplo: un grifo necesita la autorización del Ministerio de Energía y Minas.": "DECLARACION",
       "Reporte del nivel de riesgo (anexo 3). Solicita este documento en la municipalidad de manera gratuita.": "ITSE",
@@ -152,6 +158,7 @@
       "Solicitud de licencia de funcionamiento, con carácter de declaración jurada, la Municipalidad le entregará el formato que deberá incluir.": "SOLICITUD",
       "Formato de solicitud": "SOLICITUD",
       "Declaración Jurada": "DECLARACION",
+      "Vigencia de poder del representante legal, en el caso de ser persona jurídica. tratándose de personas naturales, se requiere carta poder con firma legalizada.": "PODER",
       "Copia de ficha RUC.": "EXTERNO",
       "Declaración jurada de contar con condiciones de seguridad en infraestructura.": "ITSE",
       "Copia de DNI del representante legal.": "EXTERNO",
@@ -227,7 +234,6 @@
       "Fut debidamente llenado y firmado.": "FUT",
       "Copia de dni, carnet de extranjería.": "EXTERNO",
       "Copia de ficha ruc.": "EXTERNO",
-      "Antes de presentar tu solicitud, confirma con la Municipalidad Distrital de Písac qué certificado ITSE corresponde al nivel de riesgo de tu local. La ficha municipal contiene una contradicción.": "CERT_ITSE",
       "Copia de contrato de alquiler.": "EXTERNO",
       "Personas naturales: carta poder simple, firmada por la persona a la que representas, indicando su número de DNI, salvo que tenga un poder inscrito en la Sunarp. En ese caso, basta una declaración jurada consignando el número de partida electrónica.": "PODER",
       "Declaración jurada para licencia de funcionamiento, debidamente llenada y firmada, donde se especifique el número de RUC y el número de documento de identidad de su representante legal.": "DECLARACION",

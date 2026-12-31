@@ -28,12 +28,17 @@ internal enum class Carta(val opcion: String) {
 
     fun contenido(entidad: String, datos: Map<String, String>, fecha: String): List<SeccionDocumento> {
         fun dato(k: String) = datos.getValue(k).trim().textoTramite()
-        val ubicacion = listOf("direccion","distrito","provincia","departamento").joinToString(", ", transform = ::dato)
-        val alcance = if (this == EMPADRONAMIENTO)
-            "representarme ante COFOPRI únicamente durante el empadronamiento del predio ubicado en $ubicacion."
-        else "presentar ante la municipalidad mi solicitud de licencia de funcionamiento y sus anexos para el local ubicado en $ubicacion."
+        val terreno = this == EMPADRONAMIENTO
+        val objeto = if (terreno) "Representación durante el empadronamiento del predio"
+            else "Presentación de la solicitud de licencia de funcionamiento"
+        val gestion = if (terreno) "representarme únicamente durante la visita de empadronamiento de COFOPRI"
+            else "presentar en mi representación la solicitud de licencia de funcionamiento y sus anexos"
+        val ubicacion = "${dato("direccion")}, distrito de ${dato("distrito").nombreGeografico()}, " +
+            "provincia de ${dato("provincia").nombreGeografico()}, departamento de ${dato("departamento")}"
         return listOf(
-            SeccionDocumento("A la atención de $entidad", "Yo, ${dato("nombre")}, con DNI N.º ${dato("dni")} y domicilio en ${dato("domicilio")}, otorgo poder simple a ${dato("apoderado")}, con DNI N.º ${dato("dniRepresentante")}, para $alcance"),
+            bloque("", listOf("Destinatario" to entidad, "Asunto" to objeto)),
+            SeccionDocumento("", "Yo, ${dato("nombre")}, con DNI N.º ${dato("dni")} y domicilio en ${dato("domicilio")}, otorgo poder simple a ${dato("apoderado")}, con DNI N.º ${dato("dniRepresentante")}, para $gestion."),
+            SeccionDocumento(if (terreno) "Ubicación del predio" else "Ubicación del establecimiento", ubicacion),
             SeccionDocumento("Alcance", "La autorización se limita a la gestión indicada y no incluye la disposición de bienes ni la delegación de este poder."),
             firmaDocumento("${dato("localidadFirma")}, $fecha", "Firma del titular", dato("nombre"), dato("dni"))
         )

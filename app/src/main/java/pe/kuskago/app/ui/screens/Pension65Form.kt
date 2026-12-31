@@ -76,7 +76,7 @@ internal fun SelectorTramite(
     }
     ExposedDropdownMenuBox(expanded = abierto, onExpandedChange = { abierto = it && habilitado }) {
         OutlinedTextField(
-            value = valor, onValueChange = {}, readOnly = true, enabled = habilitado,
+            value = valor.nombreGeografico(), onValueChange = {}, readOnly = true, enabled = habilitado,
             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
                 .menuAnchor(MenuAnchorType.PrimaryNotEditable, enabled = habilitado),
             placeholder = { Text(pista, color = K.Muted2, fontSize = 15.sp) },
@@ -95,7 +95,7 @@ internal fun SelectorTramite(
             modifier = Modifier.heightIn(max = 300.dp), containerColor = K.White) {
             opciones.forEach { opcion ->
                 DropdownMenuItem(
-                    text = { Text(opcion, fontFamily = KFont.Body, fontSize = 15.sp,
+                    text = { Text(opcion.nombreGeografico(), fontFamily = KFont.Body, fontSize = 15.sp,
                         color = if (opcion == valor) K.Green else K.Ink) },
                     onClick = { abierto = false; alElegir(opcion) }
                 )

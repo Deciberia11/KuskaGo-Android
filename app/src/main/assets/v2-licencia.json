@@ -1,0 +1,1337 @@
+{
+  "id": "licencia",
+  "version": 5,
+  "texts": {
+    "licencia1": [
+      "Para una licencia nueva, completa y firma la declaración jurada de Villa El Salvador (páginas 20 y 21). Esta ficha ayuda a llenarla."
+    ],
+    "licencia2": [
+      "Presenta la solicitud con carácter de declaración jurada en el formato de tu municipio. Esta ficha ayuda a prepararla."
+    ],
+    "licencia3": [
+      "Indica RUC y DNI o carné de extranjería del titular natural y del representante si lo hay. Confirma compatibilidad de uso, riesgo, tasa y canal con la municipalidad."
+    ],
+    "licencia4": [
+      "Verifica zonificación y compatibilidad de uso. Dibuja el croquis en el formato. Deja el CIIU, el giro oficial y la sección VI para la municipalidad."
+    ],
+    "licencia5": [
+      "En la sección V marca solo lo que corresponda. Revisa la declaración y firma a mano."
+    ],
+    "licencia6": [
+      "Declara que el poder del representante está vigente e indica la partida y el asiento de SUNARP."
+    ],
+    "licencia7": [
+      "Adjunta carta poder simple firmada por el titular con su número de documento de identidad."
+    ],
+    "licencia8": [
+      "Verifica la representación mediante carta poder simple o declaración de poder inscrito, según corresponda."
+    ],
+    "licencia9": [
+      "ITSE posterior. Prepara la declaración de seguridad del establecimiento."
+    ],
+    "licencia10": [
+      "ITSE previa. Adjunta copias simples del certificado vigente de puesta a tierra, plan de seguridad y memoria o protocolos de equipos contra incendios. Incluye firmas técnicas cuando correspondan."
+    ],
+    "licencia11": [
+      "Según tus respuestas, aplica la excepción del art. 25.2 para volver a presentar croquis y planos. Identifica el expediente anterior ante el municipio."
+    ],
+    "licencia12": [
+      "Prepara croquis, plano de distribución y aforo, plano de tableros, diagrama unifilar y cuadro de cargas. Revisa la excepción del art. 25.2 si el municipio ya los recibió."
+    ],
+    "licencia13": [
+      "Solicita la clasificación antes de elegir los anexos de la inspección de seguridad (ITSE)."
+    ],
+    "licencia14": [
+      "Declara que cuentas con la autorización sectorial previa para tu actividad."
+    ],
+    "licencia15": [
+      "Confirma si tu actividad requiere autorización sectorial antes de solicitar la licencia."
+    ],
+    "licencia16": [
+      "Para servicios de salud declara que tienes título profesional vigente y habilitación del colegio profesional correspondiente."
+    ],
+    "licencia17": [
+      "Presenta una declaración jurada de conservación de la estructura física del monumento."
+    ],
+    "licencia18": [
+      "Confirma si el local está declarado monumento del Patrimonio Cultural de la Nación."
+    ],
+    "licencia19": [
+      "Verifica si la autorización de anuncio se tramita junto con la licencia o por separado."
+    ],
+    "licencia20": [
+      "Si el local ya tiene licencia, verifica si la actividad simultánea o adicional está permitida con una declaración del titular y sin una nueva licencia."
+    ],
+    "licencia21": [
+      "Confirma si la licencia será corporativa o individual por puesto. Con licencia corporativa corresponde ITSE posterior para cada módulo, puesto o stand."
+    ]
+  },
+  "routes": {
+    "11043": [
+      "20844",
+      "Lima/Lima/San Bartolo",
+      "Municipalidad Distrital de San Bartolo"
+    ],
+    "13161": [
+      "20844",
+      "Áncash/Yungay/Yungay",
+      "Municipalidad Provincial de Yungay"
+    ],
+    "13287": [
+      "20844",
+      "Lima/Barranca/Barranca",
+      "Municipalidad Provincial de Barranca"
+    ],
+    "13598": [
+      "20844",
+      "Junín/Huancayo/Huancayo",
+      "Municipalidad Provincial de Huancayo"
+    ],
+    "14317": [
+      "20844",
+      "Lima/Lima/Jesus Maria",
+      "Municipalidad Distrital de Jesús María"
+    ],
+    "21165": [
+      "20844",
+      "Lima/Lima/Lince",
+      "Municipalidad Distrital de Lince"
+    ],
+    "21178": [
+      "20844",
+      "Junín/Huancayo/Chilca",
+      "Municipalidad Distrital de Chilca - Huancayo"
+    ],
+    "21198": [
+      "20844",
+      "Lima/Lima/Los Olivos",
+      "Municipalidad Distrital de Los Olivos"
+    ],
+    "21281": [
+      "20844",
+      "Lima/Lima/Independencia",
+      "Municipalidad Distrital de Independencia - Lima"
+    ],
+    "21332": [
+      "20844",
+      "Cajamarca/Cajamarca/Cajamarca",
+      "Municipalidad Provincial de Cajamarca"
+    ],
+    "21405": [
+      "20844",
+      "Arequipa/Islay/Mollendo",
+      "Municipalidad Provincial de Islay"
+    ],
+    "21664": [
+      "20844",
+      "Lima/Lima/Ancon",
+      "Municipalidad Distrital de Ancon"
+    ],
+    "23676": [
+      "20844",
+      "Huancavelica/Tayacaja/Colcabamba",
+      "Municipalidad Distrital de Colcabamba - Huancavelica"
+    ],
+    "23754": [
+      "20844",
+      "San Martín/Lamas/Lamas",
+      "Municipalidad Provincial de Lamas"
+    ],
+    "23872": [
+      "20844",
+      "San Martín/El Dorado/San Jose de Sisa",
+      "Municipalidad Provincial de El Dorado"
+    ],
+    "23934": [
+      "20844",
+      "Lima/Lima/La Victoria",
+      "Municipalidad Distrital de La Victoria - Lima"
+    ],
+    "24026": [
+      "20844",
+      "Huancavelica/Tayacaja/Pampas",
+      "Municipalidad Provincial de Tayacaja"
+    ],
+    "27588": [
+      "20844",
+      "Apurímac/Aymaraes/Chalhuanca",
+      "Municipalidad Provincial de Aymaraes"
+    ],
+    "32745": [
+      "20844",
+      "Lima/Lima/Magdalena del Mar",
+      "Municipalidad Distrital de Magdalena del Mar"
+    ],
+    "52252": [
+      "20844",
+      "Cajamarca/Cajabamba/Cachachi",
+      "Municipalidad Distrital de Cachachi"
+    ],
+    "56888": [
+      "20844",
+      "Lima/Lima/Santa Anita",
+      "Municipalidad Distrital de Santa Anita"
+    ],
+    "67105": [
+      "20844",
+      "Piura/Paita/Tamarindo",
+      "Municipalidad Distrital de Tamarindo"
+    ],
+    "78536": [
+      "20844",
+      "Cusco/Cusco/San Jeronimo",
+      "Municipalidad Distrital de San Jerónimo - Cusco"
+    ],
+    "103555": [
+      "20844",
+      "Lima/Lima/San Juan de Lurigancho",
+      "Municipalidad Distrital de San Juan de Lurigancho"
+    ],
+    "117511": [
+      "20844",
+      "Ayacucho/Huamanga/Ayacucho",
+      "Municipalidad Provincial de Huamanga"
+    ],
+    "34488": [
+      "20844",
+      "Lima/Lima/Chorrillos",
+      "Municipalidad Distrital de Chorrillos"
+    ],
+    "58570": [
+      "20844",
+      "Lima/Lima/Pueblo Libre",
+      "Municipalidad Distrital de Pueblo Libre - Lima"
+    ],
+    "62037": [
+      "20844",
+      "San Martín/San Martin/Huimbayoc",
+      "Municipalidad Distrital de Huimbayoc"
+    ],
+    "22602": [
+      "20844",
+      "Arequipa/Arequipa/Alto Selva Alegre",
+      "Municipalidad Distrital de Alto Selva Alegre"
+    ],
+    "23616": [
+      "20844",
+      "Lima/Cañete/Imperial",
+      "Municipalidad Distrital de Imperial"
+    ],
+    "64337": [
+      "20844",
+      "Junín/Chupaca/Yanacancha",
+      "Municipalidad Distrital de Yanacancha - Junín"
+    ],
+    "24123": [
+      "20844",
+      "Cusco/Calca/Calca",
+      "Municipalidad Provincial de Calca"
+    ],
+    "24273": [
+      "20844",
+      "Arequipa/Islay/Cocachacra",
+      "Municipalidad Distrital de Cocachacra"
+    ],
+    "25781": [
+      "20844",
+      "Lima/Cañete/San Vicente de Cañete",
+      "Municipalidad Provincial de Cañete"
+    ],
+    "38532": [
+      "20844",
+      "Callao/Callao/Carmen de la Legua Reynoso",
+      "Municipalidad Distrital de Carmen de La Legua Reynoso"
+    ],
+    "40603": [
+      "20844",
+      "Lima/Lima/San Borja",
+      "Municipalidad Distrital de San Borja"
+    ],
+    "44824": [
+      "20844",
+      "Junín/Satipo/Pangoa",
+      "Municipalidad Distrital de Pangoa"
+    ],
+    "48544": [
+      "20844",
+      "Lambayeque/Chiclayo/Chiclayo",
+      "Municipalidad Provincial de Chiclayo"
+    ],
+    "52476": [
+      "20844",
+      "Junín/Chanchamayo/Perene",
+      "Municipalidad Distrital de Perene"
+    ],
+    "7482": [
+      "20866",
+      "Lima/Lima/La Victoria",
+      "Municipalidad Distrital de La Victoria - Lima"
+    ],
+    "11044": [
+      "20866",
+      "Lima/Lima/San Bartolo",
+      "Municipalidad Distrital de San Bartolo"
+    ],
+    "11533": [
+      "20866",
+      "San Martín/Lamas/Lamas",
+      "Municipalidad Provincial de Lamas"
+    ],
+    "13288": [
+      "20866",
+      "Lima/Barranca/Barranca",
+      "Municipalidad Provincial de Barranca"
+    ],
+    "13605": [
+      "20866",
+      "Junín/Huancayo/Huancayo",
+      "Municipalidad Provincial de Huancayo"
+    ],
+    "17423": [
+      "20866",
+      "Huancavelica/Tayacaja/Pampas",
+      "Municipalidad Provincial de Tayacaja"
+    ],
+    "21168": [
+      "20866",
+      "Lima/Lima/Lince",
+      "Municipalidad Distrital de Lince"
+    ],
+    "21184": [
+      "20866",
+      "Junín/Huancayo/Chilca",
+      "Municipalidad Distrital de Chilca - Huancayo"
+    ],
+    "21199": [
+      "20866",
+      "Lima/Lima/Los Olivos",
+      "Municipalidad Distrital de Los Olivos"
+    ],
+    "15358": [
+      "20866",
+      "Huancavelica/Tayacaja/Colcabamba",
+      "Municipalidad Distrital de Colcabamba - Huancavelica"
+    ],
+    "23795": [
+      "20866",
+      "Lima/Lima/Ancon",
+      "Municipalidad Distrital de Ancon"
+    ],
+    "9594": [
+      "20866",
+      "San Martín/El Dorado/San Jose de Sisa",
+      "Municipalidad Provincial de El Dorado"
+    ],
+    "27689": [
+      "20866",
+      "Apurímac/Aymaraes/Chalhuanca",
+      "Municipalidad Provincial de Aymaraes"
+    ],
+    "29300": [
+      "20866",
+      "Cajamarca/Cajamarca/Cajamarca",
+      "Municipalidad Provincial de Cajamarca"
+    ],
+    "34489": [
+      "20866",
+      "Lima/Lima/Chorrillos",
+      "Municipalidad Distrital de Chorrillos"
+    ],
+    "56897": [
+      "20866",
+      "Lima/Lima/Santa Anita",
+      "Municipalidad Distrital de Santa Anita"
+    ],
+    "58605": [
+      "20866",
+      "Lima/Lima/Pueblo Libre",
+      "Municipalidad Distrital de Pueblo Libre - Lima"
+    ],
+    "77194": [
+      "20866",
+      "Cusco/Calca/Pisac",
+      "Municipalidad Distrital de Pisac"
+    ],
+    "85798": [
+      "20866",
+      "Lima/Lima/Magdalena del Mar",
+      "Municipalidad Distrital de Magdalena del Mar"
+    ],
+    "103556": [
+      "20866",
+      "Lima/Lima/San Juan de Lurigancho",
+      "Municipalidad Distrital de San Juan de Lurigancho"
+    ],
+    "23844": [
+      "20866",
+      "Áncash/Yungay/Yungay",
+      "Municipalidad Provincial de Yungay"
+    ],
+    "24128": [
+      "20866",
+      "Cusco/Calca/Calca",
+      "Municipalidad Provincial de Calca"
+    ],
+    "25784": [
+      "20866",
+      "Lima/Cañete/San Vicente de Cañete",
+      "Municipalidad Provincial de Cañete"
+    ],
+    "38540": [
+      "20866",
+      "Callao/Callao/Carmen de la Legua Reynoso",
+      "Municipalidad Distrital de Carmen de La Legua Reynoso"
+    ],
+    "44909": [
+      "20866",
+      "Junín/Satipo/Pangoa",
+      "Municipalidad Distrital de Pangoa"
+    ],
+    "48546": [
+      "20866",
+      "Lambayeque/Chiclayo/Chiclayo",
+      "Municipalidad Provincial de Chiclayo"
+    ],
+    "54379": [
+      "20866",
+      "Junín/Chanchamayo/Perene",
+      "Municipalidad Distrital de Perene"
+    ],
+    "58834": [
+      "20866",
+      "San Martín/San Martin/Huimbayoc",
+      "Municipalidad Distrital de Huimbayoc"
+    ],
+    "100909": [
+      "20844",
+      "La Libertad/Trujillo/La Esperanza",
+      "Municipalidad Distrital de La Esperanza"
+    ]
+  },
+  "notes": {
+    "11043": [
+      "Formato de declaración jurada para licencia de funcionamiento.",
+      "Anexo 1 - Solicitud de inspección técnica.",
+      "Anexo 2 - Información proporcionada por el solicitante.",
+      "Anexo 3 - Reporte del nivel de riesgo.",
+      "Anexo 4 - Declaración Jurada ITSE.",
+      "Si representas a una persona natural, agrega: carta poder simple.",
+      "Si representas a una persona jurídica (empresas):",
+      "Vigencia de poder del representante legal o apoderado que firma los formatos por la Persona Jurídica o empresa. Este documento puede ser obtenido en la Sunarp.",
+      "Carta poder firmada por el representante legal de la Persona jurídica o empresa.",
+      "Número de Partida Electrónica y Asiento de Inscripción de la Persona Jurídica o empresa en la Sunarp.",
+      "Si tu empresa es del sector salud, agrega: declaración jurada de contar con título profesional vigente y encontrarse habilitado por el colegio profesional correspondiente.",
+      "Declaración jurada de contar con la autorización sectorial respectiva para dedicarse a la actividad si la ley lo requiere. Por ejemplo: un grifo necesita la autorización del Ministerio de Energía y Minas."
+    ],
+    "13161": [
+      "Formulario de trámite para licencia de funcionamiento lleno y firmado. Tiene carácter de declaración jurada.",
+      "Declaración jurada de cumplimiento de condiciones de seguridad en la edificación.",
+      "Copia del título de propiedad, contrato o documento de alquiler.",
+      "Si representas a:",
+      "Personas jurídicas u otros entes colectivos: declaración jurada señalando que el poder se encuentra vigente, así como el número de partida electrónica y asiento de inscripción en la Sunarp.",
+      "Personas naturales: carta poder simple, firmada por la persona a la que representas indicando su número de DNI, salvo que tenga un poder inscrito en la Sunarp. En ese caso, basta una declaración jurada consignando el número de partida electrónica."
+    ],
+    "13287": [
+      "Formato de declaración jurada para licencia de funcionamiento que incluya tu número de RUC y el número de DNI o carnet de extranjería de su representante legal.",
+      "Si haces el trámite para una persona jurídica, debes adjuntar una declaración jurada como representante legal o apoderado, en donde señales que tu poder está vigente; además, debes consignar el número de partida electrónica y asiento de inscripción de la empresa en la Sunarp.",
+      "Si eres persona natural y no puedes ir a la Municipalidad a solicitar tu licencia, puedes presentar una carta poder simple para designar un representante..",
+      "Si vas a brindar servicios de salud, debes adjuntar declaración jurada de contar con título profesional vigente y encontrarte habilitado en el colegio profesional respectivo.",
+      "Declaración jurada de contar con la autorización sectorial respectiva para dedicarse a la actividad si la ley lo requiere. Por ejemplo: un grifo necesita la autorización del Ministerio de Energía y Minas.",
+      "Solicitud de inspección técnica (Anexo 01).",
+      "Información proporcionada por el solicitante (Anexo 02).",
+      "Reporte del nivel de riesgo (Anexo 03).",
+      "Declaración jurada de cumplimiento de las condiciones de seguridad en la edificación (Anexo 04)."
+    ],
+    "13598": [
+      "Solicitud de licencia de funcionamiento, con carácter de declaración jurada.",
+      "Formato lleno del reporte de nivel de riesgo del establecimiento.",
+      "Copia de DNI.",
+      "En caso de persona jurídica: certificado de vigencia de poder.",
+      "Si el establecimiento pertenece al giro de la salud: certificado de la Dirección Regional de Salud o compromiso simple (con un plazo máximo de 60 días).",
+      "Si el establecimiento es una botica, farmacia o droguería: resolución de la Dirección Regional de Salud y título profesional de químico farmacéutico.",
+      "Si el establecimiento se encuentra en una zona monumental: autorización del Ministerio de Cultura."
+    ],
+    "14317": [
+      "Formulario de Declaración Jurada de solicitud de Licencia de Funcionamiento.",
+      "Información proporcionada por el solicitante para la determinación del Nivel de Riesgo del establecimiento objeto de inspección. (Anexo 2).",
+      "Formato de Reporte de Nivel de Riesgo del Establecimiento Objeto de Inspección (Anexo 3).",
+      "Declaración Jurada de Cumplimiento de las Condiciones de Seguridad en la Edificación (Anexo 4), que se te entregará en la municipalidad.",
+      "Plano de Zonificación.",
+      "Índice de usos."
+    ],
+    "21165": [
+      "Declaración jurada para licencia de funcionamiento.",
+      "Si tu empresa es del sector salud, presenta una declaración jurada de contar con título profesional vigente y encontrarte habilitado por el colegio profesional correspondiente.",
+      "Si realizas otra actividad en tu negocio, presenta una declaración jurada para informar el desarrollo de actividades simultáneas y adicionales a la licencia de funcionamiento.",
+      "Declaración jurada de contar con el número de estacionamientos exigible, según lo establecido en el artículo 9 de la Ley N°28976.",
+      "Declaración jurada de contar con la autorización sectorial respectiva en el caso de aquellas actividades que conforme a Ley N° 28976, la requieran de manera previa al otorgamiento de la licencia de funcionamiento.",
+      "Si se trata de un inmueble declarado monumento del patrimonio cultural de la nación, agrega copia simple de la autorización expedida por el Ministerio de Cultura, conforme a la Ley N° 28296.",
+      "Si haces el trámite para una persona natural, agrega:",
+      "Carta poder simple que indique que has sido designado como representante del titular del negocio.",
+      "Si haces el trámite para una persona jurídica, agrega:",
+      "Vigencia de poder del representante legal de la persona jurídica.",
+      "Carta poder firmada por el representante legal de la persona jurídica.",
+      "Número de partida electrónica y asiento de inscripción de la persona jurídica en la Sunarp."
+    ],
+    "21178": [
+      "Declaración jurada para licencia de funcionamiento llena y firmada.",
+      "Formato lleno del reporte del nivel de riesgo del establecimiento.",
+      "Si vas a brindar servicios de salud, debes adjuntar una declaración jurada de contar con el título profesional vigente y encontrarte habilitado en el colegio profesional respectivo.",
+      "Declaración jurada de contar con el número de estacionamientos exigible, según lo establecido en el artículo 9 de la Ley N°28976.",
+      "Declaración jurada de contar con la autorización sectorial respectiva en el caso de aquellas actividades que conforme a Ley N° 28976, la requieran de manera previa al otorgamiento de la licencia de funcionamiento.",
+      "Si se trata de un inmueble declarado monumento del patrimonio cultural de la nación, agrega copia simple de la autorización expedida por el Ministerio de Cultura, conforme a la Ley N° 28296.",
+      "Si representas a una persona natural, agrega:",
+      "Carta poder simple que indique que has sido designado como representante del titular del negocio.",
+      "Si representas a una persona jurídica, agrega:",
+      "Declaración jurada como representante legal o apoderado, donde señales que tu poder está vigente y consignes el número de partida electrónica y asiento de inscripción de la empresa en la Sunarp."
+    ],
+    "21198": [
+      "Formato de declaración jurada para licencia de funcionamiento de persona natural o de persona jurídica, según corresponda.",
+      "Copia de tu DNI o de tu representante legal, si se trata de persona jurídica.",
+      "Anexo 1 - Solicitud de Inspección Técnica de Seguridad en Edificaciones (ITSE).",
+      "Anexo 2 - Formato de información proporcionada por el solicitante para determinar el nivel de riesgo del establecimiento.",
+      "Anexo 3 - Reporte de riesgo del establecimiento.",
+      "Anexo 4 - Declaración jurada de cumplimiento de las condiciones de seguridad en la edificación.",
+      "Formato de autorización de notificación electrónica.",
+      "Si tu negocio está relacionado a servicios de salud, agrega declaración jurada de contar con título profesional vigente o copia del título profesional y encontrarse habilitado por el colegio profesional correspondiente.",
+      "Declaración jurada de contar con el número de estacionamientos exigible, según lo establecido en el artículo 9 de la Ley N°28976.",
+      "Declaración jurada de contar con la autorización sectorial respectiva en el caso de aquellas actividades que conforme a Ley N° 28976, la requieran de manera previa al otorgamiento de la licencia de funcionamiento.",
+      "Si se trata de un inmueble declarado monumento del patrimonio cultural de la nación, agrega copia simple de la autorización expedida por el Ministerio de Cultura, conforme a la Ley N° 28296."
+    ],
+    "21281": [
+      "Solicitud de licencia de funcionamiento.",
+      "Solicitud de inspección técnica de seguridad en edificaciones - ITSE.",
+      "Determinación del Nivel de Riesgo del Establecimiento Objeto de Inspección.",
+      "Reporte de nivel de riesgo.",
+      "Declaración jurada de cumplimiento de las condiciones de seguridad en la edificación.",
+      "En caso de representación del titular:",
+      "Si eres persona natural, presenta una carta de poder simple firmada por el poderdante, indicando su número de DNI.",
+      "Si eres persona jurídica, presenta la declaración jurada del representante legal o apoderado donde señales que tu poder sigue vigente, consignando el número de partida electrónica y asiento de inscripción en la Sunarp.",
+      "En el caso de servicios relacionados a la salud, presenta una declaración jurada indicando que cuentas con el título profesional vigente y habilitado por el colegio profesional correspondiente.",
+      "Declaración jurada de contar con la autorización sectorial respectiva para las actividades, que conforme a la ley, requieran de manera previa al otorgamiento de la licencia de funcionamiento. Ejemplo:",
+      "Ten en cuenta que la ubicación del establecimiento debe ser compatible con el Plano de zonificación."
+    ],
+    "21332": [
+      "Solicitud de licencia de funcionamiento, con carácter de declaración jurada.",
+      "Solicitud de evaluación de nivel de riesgo.",
+      "Formato de declaración jurada para licencia de funcionamiento.",
+      "Contar con RUC activo.",
+      "En caso de persona jurídica: certificado de vigencia de poder.",
+      "En caso de servicios relacionados con la salud: declaración jurada de contar con título profesional vigente y encontrarse habilitado por el colegio profesional correspondiente.",
+      "Declaración jurada: en el caso de aquellas actividades que, conforme a ley, requieran una prueba de contar con la autorización sectorial respectiva de manera previa al otorgamiento de la licencia de funcionamiento.",
+      "Si el establecimiento se encuentra en una zona monumental: autorización del Ministerio de Cultura, conforme a Ley N° 28296, Ley General del Patrimonio Cultural de la Nación."
+    ],
+    "21405": [
+      "Solicitud de licencia de funcionamiento.",
+      "Declaración jurada de cumplimiento de las condiciones de seguridad de edificación.",
+      "En caso de representar al titular del negocio:",
+      "Si eres persona natural, presenta tu RUC, número de DNI o carnet de extranjería. También, una carta poder simple del poderdante, indicando su DNI, o su poder inscrito en Sunarp.",
+      "Si representas a una persona jurídica, presenta tu RUC, número de DNI o carnet de extranjería. Además, debes llevar una declaración jurada señalando poder vigente y consignado el número de partida electrónica y asiento de inscripción en la Sunarp.",
+      "En caso de servicios relacionados con la salud:",
+      "Declaración jurada de contar con un título profesional vigente y habilitado por el colegio profesional correspondiente.",
+      "Declaración jurada de contar con la autorización sectorial respectiva para las actividades que, conforme a la ley, requieran de manera previa al otorgamiento de la licencia de funcionamiento.",
+      "En caso de un inmueble declarado monumento del Patrimonio Cultural de la Nación:",
+      "Copia simple de la autorización expedida por el Ministerio de Cultura, excepto en los casos en que dicho ministerio haya participado en las etapas de remodelación y monitoreo de ejecución de las obras previas inmediatas a la solicitud de la licencia del local."
+    ],
+    "21664": [
+      "Solicitud de licencia de funcionamiento, con carácter de declaración jurada.",
+      "Copia de DNI.",
+      "RUC activo y habido. Si no tienes RUC, revisa cómo tramitarlo para persona natural o persona jurídica.",
+      "Si el trámite lo realiza un tercero, agrega: carta poder simple.",
+      "Si representas a una persona jurídica o un colectivo, agrega: vigencia de poder de Sunarp.",
+      "Constancia de posesión o contrato de arrendamiento, de ser el caso. Si eres el propietario, un recibo de luz.",
+      "Croquis de ubicación del predio.",
+      "Si tu empresa es del sector salud, declaración jurada de contar con título profesional vigente y encontrarse habilitado por el colegio profesional correspondiente.",
+      "Si el establecimiento se encuentra en una zona monumental, agrega: autorización del Ministerio de Cultura."
+    ],
+    "23676": [
+      "Solicitud de licencia de funcionamiento.",
+      "Informe técnico y certificación de seguridad de Defensa Civil.",
+      "Si eres persona jurídica o perteneces a un colectivo, agrega una copia de vigencia de poder de representación legal.",
+      "Si eres persona natural, y un representante que no es el titular solicita este trámite, añade una carta poder con firma legalizada."
+    ],
+    "23754": [
+      "Solicitud para obtener licencia de funcionamiento.",
+      "Ficha RUC.",
+      "Certificado de inspección sanitaria.",
+      "En caso de ser persona jurídica, vigencia de poder emitida por un notario público.",
+      "En caso de que tu negocio esté vinculado al rubro de la salud, añade una copia simple del título profesional y de la autorización sectorial emitida por la Dirección Regional de Salud.",
+      "En caso de que tu negocio esté vinculado al uso de patrimonios culturales, agrega una copia simple de la autorización del Ministerio de Cultura."
+    ],
+    "23872": [
+      "RUC activo y habido. Si no cuentas con uno, revisa cómo sacarlo para persona natural o jurídica.",
+      "Formato de solicitud y declaración jurada para licencia de funcionamiento.",
+      "Declaración jurada de contar con la autorización sectorial según el rubro comercial de tu negocio. Por ejemplo: un grifo necesita la autorización del Ministerio de Energía y Minas.",
+      "Solicitud de inspección técnica (anexo 1). Solicita este documento en la municipalidad de manera gratuita.",
+      "Información proporcionada por el solicitante (anexo 2). Solicita este documento en la municipalidad de manera gratuita.",
+      "Reporte del nivel de riesgo (anexo 3). Solicita este documento en la municipalidad de manera gratuita."
+    ],
+    "23934": [
+      "a) Solicitud de Licencia de Funcionamiento, con carácter de Declaración Jurada, que incluya:",
+      "Tratándose de personas jurídicas u otros entes colectivos: su número de R.U.C. y el número de D.N.I. o Carné de Extranjería de su representante legal.",
+      "Tratándose de personas naturales: su número de R.U.C y el número D.N.I. o Carné de Extranjería, y el número de D.N.I. o Carné de Extranjería del representante en caso actúen mediante representación.",
+      "b) En el caso de",
+      "personas jurídicas u otros entes colectivos, Declaración Jurada del representante legal o apoderado señalando que su poder se encuentra vigente, consignando el número de Partida Electrónica y asiento de inscripción en la Superintendencia Nacional de Registros Públicos (SUNARP). Tratándose de representación de personas naturales, adjuntar carta poder simple firmada por el poderdante indicando de manera obligatoria su número de documento de identidad, salvo que se trate de apoderados con poder inscrito en SUNARP, en cuyo caso basta una Declaración Jurada en los mismos términos establecidos para personas jurídicas.",
+      "c) Declaración Jurada del cumplimiento de las condiciones de seguridad en la edificación para edificaciones (Anexos 1, 2, 3 y 4)",
+      "d) Requisitos especiales: en los supuestos que a continuación se indican, son exigibles los siguientes requisitos:",
+      "Declaración jurada de contar con título profesional vigente y encontrarse habilitado por el colegio profesional correspondiente, en el caso de servicios relacionados con la salud.",
+      "Informar sobre el número de estacionamientos de acuerdo a la normativa vigente, en la Declaración Jurada.",
+      "Declaración jurada de contar con la autorización sectorial respectiva en el caso de aquellas actividades que conforme a Ley la requieran de manera previa al otorgamiento de la licencia de funcionamiento.",
+      "Cuando se trate de un bien inmueble declarado monumento integrante del Patrimonio Cultural de la Nación, el administrado presenta una declaración jurada de conservación de la estructura física del bien cultural en el desarrollo de las actividades objeto de la licencia de funcionamiento."
+    ],
+    "24026": [
+      "Solicitud simple dirigida al alcalde.",
+      "Copia de DNI y RUC.",
+      "2 fotos tamaño carnet.",
+      "Si tu negocio tiene un aviso publicitario, agrega una foto de 10 x 15 cm y especifica el tamaño del anuncio."
+    ],
+    "27588": [
+      "Formato Único de Trámite (FUT) llenado y firmado.",
+      "Solicitud de licencia de funcionamiento, con carácter de declaración jurada.",
+      "Copia de tu DNI.",
+      "RUC activo y habido. Si no tienes RUC, revisa cómo tramitarlo para persona natural o persona jurídica.",
+      "Si el trámite lo realiza un tercero, agrega carta poder simple.",
+      "Carnet de sanidad.",
+      "Copia de las boletas o facturas a emitir.",
+      "Declaración jurada de cumplimiento de las condiciones de seguridad en la edificación.",
+      "Si tu empresa es del sector salud o jurídico, agrega una copia de tu título profesional. Debes encontrarte habilitado por el colegio profesional correspondiente."
+    ],
+    "32745": [
+      "Solicitud de licencia de funcionamiento, con carácter de declaración jurada debidamente llenada.",
+      "En caso de una persona jurídica o de otros entes colectivos, adjunta una declaración jurada firmada por el representante legal o el apoderado, donde se consigne el número de partida electrónica y el número asiento de la inscripción de la vigencia de poder en la Sunarp.",
+      "Declaración jurada del cumplimiento de las condiciones de seguridad en la edificación.",
+      "En caso de servicios relacionados con la salud, adjunta una declaración jurada de contar con título profesional vigente y estar habilitado por el colegio profesional correspondiente.",
+      "Declaración jurada de contar con la autorización sectorial respectiva en el caso de aquellas actividades que, conforme a ley, la requieran de manera previa al otorgamiento de la licencia de funcionamiento."
+    ],
+    "52252": [
+      "Solicitud de licencia de funcionamiento, con carácter de declaración jurada, la Municipalidad le entregará el formato que deberá incluir.",
+      "Formato de solicitud",
+      "Declaración Jurada",
+      "Número de RUC y DNI del solicitante, tratándose de personas jurídicas o naturales, según corresponda.",
+      "Vigencia de poder del representante legal, en el caso de ser persona jurídica. tratándose de personas naturales, se requiere carta poder con firma legalizada.",
+      "Copia del documento de contrato de alquiler del local o titulo de propiedad si se tratase del dueño del local.",
+      "Copia de ficha RUC.",
+      "Declaración jurada de contar con condiciones de seguridad en infraestructura.",
+      "Copia de DNI del representante legal.",
+      "2 fotografías tamaño pasaporte a color.",
+      "Copia del recibo de pago de licencia de licencia de funcionamiento."
+    ],
+    "56888": [
+      "Solicitud de licencia de funcionamiento, con carácter de declaración jurada. Si representas a una persona natural, jurídica u otros entes colectivos, agrega tu número de RUC y el número de DNI o carnet de extranjería del representante legal.",
+      "Si representas a una persona jurídica u otros entes colectivos, agrega una declaración jurada del representante legal o apoderado señalando que su poder se encuentra vigente, consignando el numero de partida electrónica y asiento de inscripción en Sunarp.",
+      "Si representas a una persona natural, adjunta una carta poder simple firmada por el poderdante indicando su número de documento de identidad, salvo que se trate de apoderados con poder inscrito en Sunarp (en este caso basta una declaración jurada en los mismos términos establecidos para personas jurídicas).",
+      "Declaración jurada de cumplimiento de las condiciones de seguridad en la edificación.",
+      "Si brindarás servicios relacionados con la salud, agrega una declaración jurada de contar con título profesional vigente y encontrarse habilitado por el colegio profesional correspondiente.",
+      "Declaración jurada de contar con la autorización sectorial respectiva en el caso de aquellas actividades que conforme a Ley la requieran de manera previa el otorgamiento de la licencia de funcionamiento.",
+      "Si tu inmueble ha sido declarado Monumento Integrante de Patrimonio Cultural de la Nación, presenta una copia simple de la autorización expedida por el Ministerio de Cultura, conforme a la Ley 28296, Ley General del Patrimonio Cultural de la Nación. Deberás presentar una copia simple de la autorización excepto de los caos en que el Ministerio de Cultura haya participado en las etapas de remodelación y monitoreo de ejecución de obras previas inmediatas a la solicitud de la licencia del local. La autorización del Ministerio de Cultura para otorgar licencias de funcionamiento se aplica exclusivamente para los inmuebles declarados Monumentos integrantes del Patrimonio Cultural de la Nación."
+    ],
+    "67105": [
+      "Solicitud de licencia de funcionamiento, con carácter de declaración jurada, debidamente llenada y firmada.",
+      "Formato lleno del reporte de nivel de riesgo del establecimiento.",
+      "Copia de DNI.",
+      "Si representas a una persona jurídica, adjunta el certificado de vigencia de poder.",
+      "Si el establecimiento pertenece al rubro de la salud, adjunta el certificado de la Dirección Regional de Salud o un compromiso simple (con una emisión no mayor a 60 días calendario).",
+      "Si el establecimiento es una botica, farmacia o droguería, adjunta la resolución de la Dirección Regional de Salud y título profesional de químico farmacéutico a cargo.",
+      "Si el establecimiento se encuentra en una zona monumental, adjunta la autorización respectiva del Ministerio de Cultura."
+    ],
+    "78536": [
+      "Solicitud de licencia de funcionamiento con carácter de declaración jurada. Solicita el formato en el Área de Trámite Documentario.",
+      "Croquis de ubicación del inmueble",
+      "Declaración jurada del cumplimiento de las condiciones de seguridad (anexo 4 manual ITSE).",
+      "Formato de información proporcionada por el solicitante para determinar el nivel de riesgo reporte del nivel del riesgo (Anexo 2 y 3 del manual de ITSE) .",
+      "Si representas a personas jurídicas u entes colectivos, agrega:",
+      "Número de RUC y Carnet de Extranjería del representante legal.",
+      "Declaración jurada del representante legal o apoderado señalando que su poder se encuentra vigente, consignando el número de Partida Electrónica y asiento de inscripción en Sunarp.",
+      "Si representas a una persona natural, agrega:",
+      "Número de RUC y DNI o Carnet de Extranjería. Aplica también en caso de que actúen mediante representante.",
+      "Carta poder simple firmada por el poderdante indicando número de DNI, salvo que se trate de apoderados con poder inscrito en Sunarp. En ese caso, basta una declaración jurada en los mismos términos establecidos para personas jurídicas.",
+      "Requisitos especiales (de ser el caso):",
+      "Declaración jurada de contar con titulo profesional vigente y encontrarse habilitado por el colegio profesional correspondiente, en el caso de servicios relacionados con la salud. Solicita el formato en el Área de Trámite Documentario.",
+      "Declaración jurada de contar con el número de estacionamientos exigible de conformidad con el Art. 9-A del TUO de la Ley de licencia de funcionamiento",
+      "Declaración jurada de contar con la autorización sectorial respectiva en el caso de aquellas actividades que conforme a Ley la requieran de manera previa al otorgamiento de la licencia de funcionamiento. Solicita el formato en el Área de Trámite Documentario.",
+      "Cuando se trate de inmueble declarado como Monumento Cultural, agrega una copia simple de la autorización expedida por el Ministerio de Cultura, conforme a normativa vigente, excepto en los casos en los que el Ministerio de Cultura haya participado en etapas de remodelación y monitoreo de ejecución de obras previas inmediatas a la solicitud de licencia del local."
+    ],
+    "103555": [
+      "Solicitud simple (dirigida al alcalde)",
+      "Ficha RUC",
+      "Croquis de ubicación",
+      "Nombres y apellidos del propietario del inmueble o contrato de alquiler, si el predio es alquilado (se sugiere adjuntar la foto de la cuponera)",
+      "Área del local",
+      "Si es persona natural, número de DNI",
+      "Si es perdona jurídica, vigencia poder",
+      "Formato de Declaración Jurada para Licencia de Funcionamiento descargar aquí y ANEXO 1, ANEXO 2, ANEXO3 y ANEXO 4.",
+      "El pago de Declaración de trámite correspondiente según el riesgo:",
+      "Riesgo bajo: S/ 246.70",
+      "Riesgo medio: S/ 271.70",
+      "Adicionalmente autorización sectorial, según corresponda:",
+      "Establecimiento de Salud → Autorización DIRIS y copia de titulo profesional",
+      "Instituciones Educativas → Autorización de la UGEL 5",
+      "Instituciones Bancario-Financiero → Resolución de la SBS",
+      "Establecimiento de Hidrocarburo → Autorización de OSINERMIN",
+      "Juegos de Azar y Casa de Apuestas → Autorización de MINICETUR"
+    ],
+    "117511": [
+      "RUC: Copia de la ficha RUC",
+      "Certificado de vigencia de poder SUNARP: en caso de persona jurídica certificado de vigencia de poder (con una antigüedad no mayor a 3 meses).",
+      "Documento de Identidad: Copia del DNI.",
+      "Fotografías: Imágenes nítidas de la fachada e interior del local comercial.",
+      "Formatos de Riesgo: Formatos de determinación de calificación de riesgo (Anexos N° 01, 02, 03 y 04 de la Subgerencia de Gestión de Riesgos y Defensa Civil) (Se hace en el momento).",
+      "Carta poder: Solo en caso de que el trámite lo realice un tercero en representación del titular.",
+      "Voucher de pago: Recibo original por derecho de trámite (S/ 185.00)."
+    ],
+    "34488": [
+      "DNI.",
+      "Declaración jurada de licencia de funcionamiento debidamente llenado.",
+      "Declaraciones juradas de las condiciones de seguridad en la edificación (Anexo 2, Anexo 3 y Anexo 4), debidamente llenadas.",
+      "Si eres una persona jurídica, debes presentar la Ficha RUC.",
+      "Si representas a una persona jurídica, debes presentar la vigencia de poder.",
+      "Resoluciones sectoriales respectivas para las actividades a realizar, conforme al Decreto Supremo N°006-2013-PCM",
+      "Si el giro de negocio es del sector salud (incluyendo boticas), debes presentar una copia del título de profesión y el certificado de habilitación profesional.",
+      "Si alquilas el local donde funcionará el negocio, debes presentar el contrato de alquiler.",
+      "Certificado de parámetros urbanísticos.",
+      "Certificado de pozo a tierra.",
+      "Certificado ITSE de áreas comunes, si el establecimiento se encuentra dentro de un edificio de uso mixto, mercado de abastos, galería comercial, centro comercial u oficinas administrativas."
+    ],
+    "58570": [
+      "Solicitud de licencia de funcionamiento, con carácter de declaración jurada, que incluya tu número de DNI y RUC.",
+      "En caso de persona jurídica, presenta el certificado de vigencia de poder.",
+      "En caso de representación:",
+      "Si eres persona natural, adjunta una carta poder simple firmada por el poderdante indicando de manera obligatoria su número de documento de identidad.",
+      "Si representas a una persona jurídica, agrega la declaración jurada en los mismos términos establecidos.",
+      "Declaración jurada de cumplimiento de las condiciones de seguridad en la edificación.",
+      "Requisitos especiales",
+      "Si se trata de servicios relacionados con la salud, presenta una declaración jurada de contar con título profesional vigente y encontrarse habilitado por el colegio profesional correspondiente.",
+      "Declaración jurada de contar con la autorización sectorial respectiva, si se trata de actividades que conforme a ley la requieran de manera previa al otorgamiento de la licencia de funcionamiento.",
+      "Si el establecimiento se encuentra en una zona monumental, agrega la autorización del Ministerio de Cultura. Ten en cuenta que la autorización del Ministerio de Cultura para otorgar licencias de funcionamiento se aplica exclusivamente para los inmuebles declarados monumentos integrantes del Patrimonio Cultural de la Nación."
+    ],
+    "62037": [
+      "Solicitud de licencia de funcionamiento, con carácter de declaración jurada.",
+      "Copia de DNI.",
+      "RUC activo y habido. Si no tienes RUC, revisa cómo tramitarlo para persona natural o persona jurídica.",
+      "Si el trámite lo realiza un tercero, agrega: carta poder simple.",
+      "Si representas a una persona jurídica o un colectivo, agrega vigencia de poder de Sunarp.",
+      "Constancia de posesión o contrato de arrendamiento, de ser el caso. Si eres el propietario, un recibo de luz.",
+      "Croquis de ubicación del predio.",
+      "Si tu empresa es del sector salud, declaración jurada de contar con título profesional vigente y encontrarse habilitado por el colegio profesional correspondiente.",
+      "Si el establecimiento se encuentra en una zona monumental, agrega autorización del Ministerio de Cultura."
+    ],
+    "22602": [
+      "Formato de solicitud de licencia de funcionamiento, con carácter de declaración jurada.",
+      "Declaración Jurada de cumplimiento de las condiciones de seguridad en la edificación",
+      "En caso de servicios relacionados con la salud, añade: declaración jurada de contar con título profesional vigente y encontrarte habilitado por el colegio profesional correspondiente.",
+      "En caso de actividades que lo requieran, de acuerdo a la Ley N° 28976, añade: declaración jurada de contar con la autorización sectorial respectiva.",
+      "Si representas a una persona jurídica, agrega: declaración jurada señalando la vigencia de poder y el número de partida electrónica y asiento de inscripción en la Sunarp.",
+      "Si representas a una persona natural, agrega:",
+      "Carta poder simple firmada por el poderdante, indicando su número de documento de identidad.",
+      "Si eres apoderado con poder inscrito en Sunarp, declaración jurada donde indiques la vigencia de poder, el número de partida electrónica y asiento de inscripción."
+    ],
+    "23616": [
+      "Solicitud de Licencia de Funcionamiento (FUT) con carácter de declaración jurada. Esta debe contener la siguiente información:",
+      "Si eres persona natural: número de DNI, RUC o carnet de extranjería.",
+      "Si eres persona jurídica o representas a un colectivo: número de DNI, RUC o carnet de extranjería del representante legal.",
+      "Si representas a una persona jurídica o un colectivo: vigencia de poder de Sunarp.",
+      "Número de teléfono o correo electrónico, para ser notificado.",
+      "Declaración jurada de cumplimiento de las condiciones de seguridad en la edificación.",
+      "Declaración jurada de contar con el número de estacionamientos exigible.",
+      "En el caso de servicios relacionados con la salud: declaración jurada de contar con título profesional vigente y encontrarse habilitado por el colegio profesional correspondiente.",
+      "Cuando se trate de un inmueble declarado Monumento integrante del Patrimonio Cultural de la Nación: copia simple de la autorización expedida por el Ministerio de Cultura."
+    ],
+    "64337": [
+      "Solicitud de licencia de funcionamiento, con carácter de declaración jurada.",
+      "Formato lleno del reporte de nivel de riesgo del establecimiento.",
+      "Copia de DNI.",
+      "En caso de persona jurídica: certificado de vigencia de poder.",
+      "Si el establecimiento pertenece al giro de la salud: certificado de la Dirección Regional de Salud o compromiso simple (con un plazo máximo de 60 días).",
+      "Si el establecimiento es una botica, farmacia o droguería: resolución de la Dirección Regional de Salud y título profesional de químico farmacéutico.",
+      "Si el establecimiento se encuentra en una zona monumental: autorización del Ministerio de Cultura."
+    ],
+    "24123": [
+      "Formulario Único de Trámite (FUT) lleno.",
+      "Solicitud de licencia de funcionamiento, con carácter de declaración jurada.",
+      "RUC activo y habido. Si no tienes RUC, revisa cómo tramitarlo para persona natural o persona jurídica.",
+      "Si el trámite lo realiza un tercero, agrega carta poder simple.",
+      "Si representas a una persona jurídica o un colectivo, agrega una vigencia de poder de Sunarp.",
+      "Declaración jurada de cumplimiento de las condiciones de seguridad en la edificación.",
+      "Declaración jurada de contar con la autorización sectorial, si corresponde.",
+      "Si tu empresa es del sector salud, agrega: declaración jurada de contar con título profesional vigente y encontrarse habilitado por el colegio profesional correspondiente.",
+      "Si el establecimiento se encuentra en una zona monumental, agrega: autorización del Ministerio de Cultura."
+    ],
+    "24273": [
+      "Formato Único de Trámite (FUT) llenado y firmado.",
+      "Copia de tu DNI.",
+      "RUC activo y habido. Si no tienes RUC, revisa cómo tramitarlo para persona natural o persona jurídica.",
+      "Copia del contrato de alquiler o del título de propiedad (si eres el dueño).",
+      "Si el trámite lo realiza una persona jurídica, agrega:",
+      "Constitución de la empresa.",
+      "Copia del DNI del representante legal.",
+      "Vigencia de poder de Sunarp."
+    ],
+    "25781": [
+      "Copia de ficha RUC.",
+      "Copia de DNI si eres una persona natural.",
+      "Copia de ficha RUC, copia de DNI del representante y una declaración jurada si eres una persona jurídica.",
+      "Para actividades que requieren autorización sectorial:",
+      "Resolución de la Dirección Regional de Salud (Diresa) si el negocio será una botica, farmacia, veterinaria, centro médico, laboratorio u otro giro del ámbito salud.",
+      "Resolución de la Unidad de Gestión Educativa Local (UGEL) y de la Dirección Regional de Educación de Lima Provincias (Drelp) si el negocio es del ámbito educativo.",
+      "Declaración jurada de contar con la autorización sectorial respectiva en el caso de aquellas actividades que conforme a la Ley 28976 la requieran de manera previa al otorgamiento de la licencia de funcionamiento.",
+      "Para inmueble declarado Monumento integrante del Patrimonio Cultural de la Nación: copia simple de la autorización expedida por el Ministerio de Cultura (Mincul), conforme a la Ley 28296, Ley General del Patrimonio Cultural de la Nación, excepto en los casos en que el Mincul haya participado en las etapas de remodelación y monitoreo de ejecución de obras previas inmediatas a la solicitud de la licencia del local."
+    ],
+    "38532": [
+      "Declaración jurada para licencia de funcionamiento, debidamente llenada y firmada.",
+      "Copia simple de la Ficha de RUC.",
+      "Copia simple de tu DNI o carnet de extranjería del titular de la licencia. De ser necesario, presenta el título médico o la constancia de habilidad.",
+      "En caso de ser inquilino, debes presentar una copia simple del contrato de alquiler.",
+      "En caso de ser propietario, debes presentar el Predio Urbano (PU) y la Hoja Resumen (HR).",
+      "Metraje del local en metros cuadrados.",
+      "En caso de ser necesario por el giro económico, presenta la resolución o certificado emitida por la Dirección Regional de Salud (Diresa) donde avale el tipo de servicio a prestar.",
+      "En caso de que tu RUC empiece con 20, debes presentar una copia de la vigencia de poder con una antigüedad máxima de 90 días calendario.",
+      "En el caso de brindar servicios relacionados con la salud, adjunta una copia del tu título profesional vigente. Asimismo, debes encontrarte habilitado por el colegio profesional correspondiente."
+    ],
+    "40603": [
+      "Formato de declaración jurada para licencia de funcionamiento, debidamente llenada por el propietario del lote o su representante legal acreditado.",
+      "Si se trata de una persona jurídica u otros entes colectivos:",
+      "Número de RUC.",
+      "Número de DNI o carnet de extranjería del representante legal.",
+      "Declaración jurada del representante legal o apoderado con un poder vigente, que incluya el número de partida electrónica y el asiento de inscripción en la Sunarp.",
+      "Si se trata de personas naturales:",
+      "Número de RUC y de DNI o carnet de extranjería.",
+      "Número de DNI o carnet de extranjería del representante.",
+      "Carta poder simple con firma y número de DNI del poderdante o declaración jurada de poder vigente con los mismos términos establecidos para personas jurídicas.",
+      "Formato de solicitud de Inspección Técnica de Seguridad en Edificación (ITSE).",
+      "Declaración jurada de cumplimiento de las condiciones de seguridad en la edificación completa y firmada.",
+      "Si tu negocio brinda servicios relacionados con la salud, declaración jurada de contar con título profesional vigente y encontrarse habilitado por el colegio profesional correspondiente.",
+      "Declaración jurada de contar con la autorización sectorial respectiva, en el caso de aquellas actividades que conforme a Ley la requieran de manera previa al otorgamiento de la licencia de funcionamiento.",
+      "Para el caso de un inmueble declarado monumento integrante del Patrimonio Cultural de la Nación, presenta una copia simple de la autorización expedida por el Ministerio de Cultura, conforme a la Ley N° 28296, Ley General del Patrimonio Cultural de la Nación, excepto en los casos en que dicho ministerio haya participado en las etapas de remodelación y monitoreo de ejecución de obras previas inmediatas a la solicitud de la licencia del local."
+    ],
+    "44824": [
+      "Solicitud de licencia de funcionamiento, con carácter de declaración jurada, que incluya:",
+      "En caso de ser persona jurídica:",
+      "Número de RUC y número de DNI o carnet de extranjería del representante legal.",
+      "Declaración jurada del representante legal o apoderado señalando que su poder se encuentra vigente y consigna el número de partida electrónica y asiento de inscripción en la Superintendencia Nacional de Registros Públicos (Sunarp).",
+      "Si eres una persona natural:",
+      "Número de RUC y número de DNI o carnet de extranjería del representante.",
+      "Carta poder simple firmada por el poderdante indicando de manera obligatoria su número de documento de identidad, salvo que se trate de apoderados con poder inscrito en Sunarp, en ese presentar una declaración jurada en los mismos términos establecidos para personas jurídicas.",
+      "Declaración jurada de cumplimiento de las condiciones de seguridad en la edificación.",
+      "Requisitos para condiciones especiales:",
+      "Declaración jurada de contar con título profesional vigente y estar habilitado por el colegio profesional correspondiente, en el caso de servicios relacionados con la salud.",
+      "En caso de actividades que lo requieran, de acuerdo a la Ley n.° 28976, añade la declaración jurada de contar con la autorización sectorial respectiva.",
+      "Para el caso de un inmueble declarado monumento integrante del Patrimonio Cultural de la Nación, presenta una copia simple de la autorización expedida por el Ministerio de Cultura, conforme a la Ley n° 28296, excepto en los casos en que dicho ministerio haya participado en las etapas de remodelación y monitoreo de ejecución de obras previas inmediatas a la solicitud de la licencia del local."
+    ],
+    "48544": [
+      "Solicitud de licencia de funcionamiento, con carácter de declaración jurada, que incluya:",
+      "Para personas jurídicas u otros entes colectivos: número de RUC y el número de DNI o carné de extranjería de su representante legal. Además, declaración jurada del representante con vigencia de poder inscrita en la Superintendencia Nacional de Registros Públicos (Sunarp).",
+      "Para personas naturales: número de RUC y número DNI o carné de extranjería. Si el trámite lo realiza un representante, adjunta una carta poder simple firmada que indique tu número de DNI, a excepción de apoderados inscritos en Sunarp, quienes deben presentar una declaración jurada en los mismos términos establecidos para personas jurídicas.",
+      "Declaración jurada de cumplimiento de las condiciones de seguridad en la edificación.",
+      "Si tu negocio está relacionado al rubro de la salud, añade la declaración jurada de contar con título profesional vigente y encontrarse habilitado por el colegio profesional correspondiente.",
+      "Declaración jurada de contar con la autorización sectorial, para aquellas actividades que la requieren de manera previa al otorgamiento de la licencia de funcionamiento.",
+      "En caso de que tu inmueble esté declarado monumento integrante del Patrimonio Cultural de la Nación, presenta la copia simple de la autorización expedida por el Ministerio de Cultura, conforme a la Ley 28296."
+    ],
+    "52476": [
+      "Formatos de solicitud debidamente llenados y firmados.",
+      "Copia de DNI.",
+      "Si representas a una persona jurídica, agrega el certificado de vigencia de poderes.",
+      "Título de propiedad o contrato de arrendamiento del local solicitado.",
+      "Si vas a brindar servicios de salud, debes adjuntar una declaración jurada de contar con el título profesional vigente y encontrarte habilitado en el colegio profesional respectivo.",
+      "Plan de contingencia de seguridad, adjuntando el plano de ubicación, plano de arquitectura y memoria descriptiva.",
+      "Protocolo de pruebas de operatividad y mantenimiento de equipos de seguridad",
+      "Copia de certificado de medición y resistencia del pozo de puesta a tierra.",
+      "Si el establecimiento pertenece al giro de la salud, agrega el certificado de la Dirección Regional de Salud o compromiso simple (con un plazo máximo de 60 días calendario).",
+      "Si el establecimiento es una botica, farmacia o droguería, agrega la resolución de la Dirección Regional de Salud y título profesional de químico farmacéutico.",
+      "Si el establecimiento se encuentra en una zona monumental, agrega la autorización del Ministerio de Cultura."
+    ],
+    "7482": [
+      "a) Solicitud de Licencia de Funcionamiento, con carácter de Declaración Jurada, que incluya:",
+      "Tratándose de personas jurídicas u otros entes colectivos: su número de R.U.C. y el número de D.N.I. o Carné de Extranjería de su representante legal.",
+      "Tratándose de personas naturales: su número de R.U.C y el número D.N.I. o Carné de Extranjería, y el número de D.N.I. o Carné de Extranjería del representante en caso actúen mediante representación.",
+      "b) En el caso de personas jurídicas u otros entes colectivos, Declaración Jurada del representante legal o apoderado señalando que su poder se encuentra vigente, consignando el número de Partida Electrónica y asiento de inscripción en la Superintendencia Nacional de Registros Públicos (SUNARP). Tratándose de representación de personas naturales, adjuntar carta poder simple firmada por el poderdante indicando de manera obligatoria su número de documento de identidad, salvo que se trate de apoderados con poder inscrito en SUNARP, en cuyo caso basta una Declaración Jurada en los mismos términos establecidos para personas jurídicas.",
+      "c) Declaración Jurada del cumplimiento de las condiciones de seguridad en la edificación para edificaciones (Anexos 1, 2 y 3) y adjuntar las documentaciones señaladas en el Reglamento de Inspecciones Técnicas de Seguridad en Edificaciones, siguientes:",
+      "Plano de ubicación y cuadro de áreas",
+      "Plano de arquitectura y distribución",
+      "Cálculo de aforo",
+      "Plano de señalización",
+      "Plano de evacuación",
+      "Plan de seguridad del objeto de inspección.",
+      "Plano de distribución de tableros eléctricos, diagramas unifilares y cuadro de cargas",
+      "Certificado de luces de emergencia",
+      "Certificado vigente de medición del sistema puesta a tierra",
+      "Certificado de detectores de humo centralizado.",
+      "Certificado de operatividad de extintores.",
+      "Certificados de uso y manejo de extintores, primeros auxilios y evacuación.",
+      "Memoria o protocolos de pruebas de operatividad y/o mantenimiento de los equipos de seguridad y protección contra incendio. (gabinetes contra incendio, rociadores, etc.)",
+      "d) Requisitos especiales: en los supuestos que a continuación se indican, son exigibles los siguientes requisitos:",
+      "Declaración jurada de contar con título profesional vigente y encontrarse habilitado por el colegio profesional correspondiente, en el caso de servicios relacionados con la salud. Informar sobre el número de estacionamientos de acuerdo a la normativa vigente, en la Declaración Jurada.",
+      "Declaración jurada de contar con la autorización sectorial respectiva en el caso de aquellas actividades que conforme a Ley la requieran de manera previa al otorgamiento de la licencia de funcionamiento.",
+      "Cuando se trate de un bien inmueble declarado monumento integrante del Patrimonio Cultural de la Nación, el administrado presenta una declaración jurada de conservación de la estructura física del bien cultural en el desarrollo de las actividades objeto de la licencia de funcionamiento."
+    ],
+    "11044": [
+      "Formato de declaración jurada para licencia de funcionamiento.",
+      "Anexo 1 - Solicitud de inspección técnica.",
+      "Anexo 2 - Información proporcionada por el solicitante.",
+      "Anexo 3 - Reporte del nivel de riesgo.",
+      "Si representas a una persona natural, agrega: carta poder simple.",
+      "Si representas a una persona jurídica (empresas):",
+      "Vigencia de poder del representante legal o apoderado que firma los formatos por la Persona Jurídica o empresa. Este documento puede ser obtenido en la Sunarp.",
+      "Carta poder firmada por el representante legal de la Persona jurídica o empresa.",
+      "Número de Partida Electrónica y Asiento de Inscripción de la Persona Jurídica o empresa en la Sunarp.",
+      "Si tu empresa es del sector salud, agrega: declaración jurada de contar con título profesional vigente y encontrarse habilitado por el colegio profesional correspondiente.",
+      "Declaración jurada de contar con la autorización sectorial respectiva para dedicarse a la actividad si la ley lo requiere. Por ejemplo: un grifo necesita la autorización del Ministerio de Energía y Minas.",
+      "Plano de ubicación con firma de arquitecto colegiado.",
+      "Plano de arquitectura, distribución y detalle de cálculo de aforo con firma de arquitecto colegiado.",
+      "Plano de señalización con firma de arquitecto colegiado.",
+      "Plano de evacuación con firma de arquitecto colegiado.",
+      "Plano de distribución de tableros eléctricos, diagramas unifilares y cuadro de cargas con firma de ingeniero electricista o mecánico electricista colegiado.",
+      "Toma en cuenta que los planos pueden estar a escala 1/50, 1/75 o 1/100, y estar actualizados."
+    ],
+    "11533": [
+      "Solicitud para obtener licencia de funcionamiento.",
+      "Ficha RUC.",
+      "Certificado ITSE.",
+      "Certificado de inspección sanitaria.",
+      "En caso de ser persona jurídica, vigencia de poder emitida por un notario público.",
+      "En caso de que tu negocio esté vinculado al rubro de la salud, añade una copia simple del título profesional y de la autorización sectorial emitida por la Dirección Regional de Salud.",
+      "En caso de que tu negocio esté vinculado al uso de patrimonios culturales, agrega una copia simple de la autorización del Ministerio de Cultura."
+    ],
+    "13288": [
+      "Formato de declaración jurada para licencia de funcionamiento.",
+      "Si haces el trámite para una persona jurídica, adjunta una declaración jurada como representante legal o apoderado, donde señales que tu poder está vigente, e indica el número de partida electrónica y asiento de inscripción de la empresa en la Sunarp.",
+      "Si eres persona natural y no puedes ir a la Municipalidad a solicitar tu licencia, presenta una carta poder simple para designar un representante.",
+      "Si vas a brindar servicios de salud, adjunta una declaración jurada de contar con un título profesional vigente y que estás habilitado en el colegio profesional respectivo.",
+      "Declaración jurada si vas a dedicarte a algún rubro que requiera autorización sectorial.",
+      "Croquis de ubicación.",
+      "Plano de arquitectura de la distribución existente y detalle del cálculo de aforo.",
+      "Plano de distribución de tableros eléctricos, diagramas unifilares y cuadro de cargas.",
+      "Certificado vigente de medición de resistencia del sistema de puesta a tierra.",
+      "Plan de seguridad del establecimiento.",
+      "Memoria o protocolo de pruebas de operatividad o mantenimiento de los equipos de seguridad y protección contra incendios.",
+      "Solicitud de inspección técnica (Anexo 01).",
+      "Información proporcionada por el solicitante (Anexo 02).",
+      "Reporte del nivel de riesgo (Anexo 03).",
+      "Ten en cuenta que el croquis y los planos de arquitectura y distribución no son necesarios en caso de edificaciones que cuentan con conformidad de obra y no han sufrido alteraciones. Estos deben haber sido emitidos por la municipalidad durante los 5 años anteriores inmediatos."
+    ],
+    "13605": [
+      "Solicitud de licencia de funcionamiento, con carácter de declaración jurada.",
+      "Croquis de ubicación.",
+      "Plano de arquitectura de la distribución existente y detalles del cálculo de aforo.",
+      "Plano de distribución de tableros eléctricos, diagramas unifilares y cuadro de cargas.",
+      "Certificado vigente de medición de resistencia del sistema de puesta a tierra.",
+      "Plan de seguridad del establecimiento.",
+      "Memorias y protocolos de pruebas de operatividad o mantenimiento de los equipos de seguridad y protección contra incendios.",
+      "Si en el establecimiento se brindan servicios de salud: declaración jurada de contar con título profesional vigente y encontrarse habilitado por el colegio profesional correspondiente.",
+      "Declaración jurada de contar con el número de estacionamientos exigible de acuerdo con el artículo 9-A del D.S. N° 046-2017-PCM.",
+      "Declaración jurada de contar con la autorización sectorial (del ministerio u organismo) respectiva en el caso de las actividades que conforme a ley la requieran de manera previa al otorgamiento de la licencia de funcionamiento.",
+      "Si el establecimiento se encuentra en una zona monumental: autorización del Ministerio de Cultura."
+    ],
+    "17423": [
+      "Solicitud simple dirigida al alcalde.",
+      "Certificado ITSE.",
+      "Copia de DNI y RUC.",
+      "2 fotos tamaño carnet.",
+      "Si tu negocio tiene un aviso publicitario, agrega una foto de 10 x 15 cm y especifica el tamaño del anuncio."
+    ],
+    "21168": [
+      "Declaración jurada para licencia de funcionamiento.",
+      "Si tu empresa es del sector salud, presenta una declaración jurada de contar con título profesional vigente y encontrarte habilitado por el colegio profesional correspondiente.",
+      "Si realizas otra actividad en tu negocio, presenta una declaración jurada para informar el desarrollo de actividades simultáneas y adicionales a la licencia de funcionamiento.",
+      "Declaración jurada de contar con el número de estacionamientos exigible, según lo establecido en el artículo 9 de la Ley N°28976.",
+      "Declaración jurada de contar con la autorización sectorial respectiva en el caso de aquellas actividades que conforme a Ley N° 28976, la requieran de manera previa al otorgamiento de la licencia de funcionamiento.",
+      "Si se trata de un inmueble declarado monumento del patrimonio cultural de la nación, agrega copia simple de la autorización expedida por el Ministerio de Cultura, conforme a la Ley N° 28296.",
+      "Si haces el trámite para una persona natural, agrega:",
+      "Carta poder simple que indique que has sido designado como representante del titular del negocio.",
+      "Si haces el trámite para una persona jurídica, agrega:",
+      "Vigencia de poder del representante legal de la persona jurídica.",
+      "Carta poder firmada por el representante legal de la persona jurídica.",
+      "Número de partida electrónica y asiento de inscripción de la persona jurídica en la Sunarp."
+    ],
+    "21184": [
+      "Declaración jurada para licencia de funcionamiento llena y firmada.",
+      "Formato lleno del reporte del nivel de riesgo del establecimiento.",
+      "Croquis de ubicación.",
+      "Plano de arquitectura de la distribución existente y detalles del cálculo de aforo.",
+      "Plano de distribución de tableros eléctricos, diagramas unifilares y cuadro de cargas.",
+      "Certificado vigente de medición de resistencia del sistema de puesta a tierra.",
+      "Plan de seguridad del establecimiento.",
+      "Memoria o protocolo de pruebas de operatividad o mantenimiento de los equipos de seguridad y protección contra incendios.",
+      "Si vas a brindar servicios de salud, debes adjuntar una declaración jurada de contar con el título profesional vigente y encontrarte habilitado en el colegio profesional respectivo.",
+      "Declaración jurada de contar con el número de estacionamientos exigible, según lo establecido en el artículo 9 de la Ley N°28976.",
+      "Declaración jurada de contar con la autorización sectorial respectiva en el caso de aquellas actividades que conforme a Ley N° 28976, la requieran de manera previa al otorgamiento de la licencia de funcionamiento.",
+      "Si se trata de un inmueble declarado monumento del patrimonio cultural de la nación, agrega copia simple de la autorización expedida por el Ministerio de Cultura, conforme a la Ley N° 28296.",
+      "Si representas a una persona natural, agrega:",
+      "Carta poder simple que indique que has sido designado como representante del titular del negocio.",
+      "Si representas a una persona jurídica, agrega:",
+      "Declaración jurada como representante legal o apoderado, donde señales que tu poder está vigente y consignes el número de partida electrónica y asiento de inscripción de la empresa en la Sunarp.",
+      "Ten en cuenta que el croquis y los planos de arquitectura y distribución solo son necesarios en caso de edificaciones que no cuentan con conformidad de obra (emitida por la municipalidad en los últimos 5 años) y que han sufrido alteraciones."
+    ],
+    "21199": [
+      "Formato de declaración jurada para licencia de funcionamiento de persona natural o de persona jurídica, según corresponda.",
+      "Copia de tu DNI o de tu representante legal, si se trata de persona jurídica.",
+      "Anexo 1 - Solicitud de Inspección Técnica de Seguridad en Edificaciones (ITSE).",
+      "Anexo 2 - Formato de información proporcionada por el solicitante para determinar el nivel de riesgo del establecimiento.",
+      "Anexo 3 - Reporte de riesgo del establecimiento.",
+      "Anexo 4 - Declaración jurada de cumplimiento de las condiciones de seguridad en la edificación.",
+      "Formato de autorización de notificación electrónica.",
+      "Si tu negocio está relacionado a servicios de salud, agrega declaración jurada de contar con título profesional vigente o copia del título profesional y encontrarse habilitado por el colegio profesional correspondiente.",
+      "Declaración jurada de contar con el número de estacionamientos exigible, según lo establecido en el artículo 9 de la Ley N°28976.",
+      "Declaración jurada de contar con la autorización sectorial respectiva en el caso de aquellas actividades que conforme a Ley N° 28976, la requieran de manera previa al otorgamiento de la licencia de funcionamiento.",
+      "Si se trata de un inmueble declarado monumento del patrimonio cultural de la nación, agrega copia simple de la autorización expedida por el Ministerio de Cultura, conforme a la Ley N° 28296."
+    ],
+    "15358": [
+      "Solicitud de licencia de funcionamiento.",
+      "Informe técnico y certificación de seguridad de Defensa Civil.",
+      "Si eres persona jurídica o perteneces a un colectivo, agrega una copia de vigencia de poder de representación legal.",
+      "Si eres persona natural, y un representante que no es el titular solicita este trámite, añade una carta poder con firma legalizada."
+    ],
+    "23795": [
+      "Solicitud de licencia de funcionamiento, con carácter de declaración jurada.",
+      "Copia de DNI.",
+      "RUC activo y habido. Si no tienes RUC, revisa cómo tramitarlo para persona natural o persona jurídica.",
+      "Si el trámite lo realiza un tercero, agrega: carta poder simple.",
+      "Si representas a una persona jurídica o un colectivo, agrega: vigencia de poder de Sunarp.",
+      "Certificado ITSE.",
+      "Plano de arquitectura de la distribución existente y detalles del cálculo de aforo.",
+      "Plano de distribución de tableros eléctricos, diagramas unifilares y cuadro de cargas.",
+      "Certificado vigente de medición de resistencia del sistema de puesta a tierra.",
+      "Plan de seguridad del establecimiento.",
+      "Memorias y protocolos de pruebas de operatividad o mantenimiento de los equipos de seguridad y protección contra incendios.",
+      "Croquis de ubicación del predio.",
+      "Declaración jurada de contar con la autorización sectorial.",
+      "Si tu empresa es del sector salud, declaración jurada de contar con título profesional vigente y encontrarse habilitado por el colegio profesional correspondiente.",
+      "Si el establecimiento se encuentra en una zona monumental: autorización del Ministerio de Cultura."
+    ],
+    "9594": [
+      "RUC activo y habido. Si no cuentas con uno, revisa cómo sacarlo para persona natural o jurídica.",
+      "Formato de solicitud y declaración jurada para licencia de funcionamiento.",
+      "Declaración jurada de contar con la autorización sectorial según el rubro comercial de tu negocio. Por ejemplo: un grifo necesita la autorización del Ministerio de Energía y Minas.",
+      "Solicitud de inspección técnica (anexo 1). Solicita este documento en la municipalidad de manera gratuita.",
+      "Información proporcionada por el solicitante (anexo 2). Solicita este documento en la municipalidad de manera gratuita.",
+      "Reporte del nivel de riesgo (anexo 3). Solicita este documento en la municipalidad de manera gratuita.",
+      "Plano de ubicación, con firma de arquitecto colegiado.",
+      "Plano de arquitectura, distribución y detalle de cálculo de aforo, con firma de arquitecto colegiado.",
+      "Plano de señalización, con firma de arquitecto colegiado.",
+      "Plano de evacuación, con firma de arquitecto colegiado.",
+      "Plano de distribución de tableros eléctricos, diagramas unifilares y cuadro de cargas, con firma de ingeniero electricista o mecánico electricista colegiado."
+    ],
+    "27689": [
+      "Formato Único de Trámite (FUT) llenado y firmado.",
+      "Solicitud de licencia de funcionamiento, con carácter de declaración jurada.",
+      "Copia de tu DNI.",
+      "RUC activo y habido. Si no tienes RUC, revisa cómo tramitarlo para persona natural o persona jurídica.",
+      "Si el trámite lo realiza un tercero, agrega carta poder simple.",
+      "Carnet de sanidad.",
+      "Copia de las boletas o facturas a emitir.",
+      "Certificado ITSE.",
+      "Si tu empresa es del sector salud o jurídico, agrega una copia de tu título profesional. Debes encontrarte habilitado por el colegio profesional correspondiente."
+    ],
+    "29300": [
+      "Solicitud de licencia de funcionamiento, con carácter de declaración jurada.",
+      "Solicitud de evaluación de nivel de riesgo.",
+      "Vigencia de poder del representante legal o apoderado.",
+      "Croquis de ubicación.",
+      "Plano de arquitectura de la distribución existente y detalles del cálculo de aforo.",
+      "Plano de distribución de tableros eléctricos, diagramas unifilares y cuadro de cargas.",
+      "Certificado vigente de medición de resistencia del sistema de puesta a tierra.",
+      "Plan de seguridad del establecimiento.",
+      "Memorias y protocolos de pruebas de operatividad o mantenimiento de los equipos de seguridad y protección contra incendios.",
+      "Si en el establecimiento se brindan servicios de salud, debes presentar una declaración jurada de contar con título profesional vigente, habilitado por el colegio profesional correspondiente.",
+      "Declaración jurada de contar con el número de estacionamientos exigible de acuerdo con el artículo 9-A del D.S. N° 046-2017-PCM.",
+      "Declaración jurada de contar con la autorización sectorial (del ministerio u organismo) respectiva según las actividades que conforme a ley la requieran de manera previa al otorgamiento de la licencia.",
+      "Si el establecimiento se encuentra en una zona monumental, debes presentar una autorización del Ministerio de Cultura."
+    ],
+    "34489": [
+      "DNI.",
+      "Ficha RUC.",
+      "Formato de Declaración Jurada de Licencia de Funcionamiento debidamente llenado en su totalidad.",
+      "Formatos Anexo 2 y Anexo 3 para la evolución y reporte del nivel de riesgo.",
+      "Plano de ubicación, indicando cuadro de áreas (área de terreno, área techada, área libre, área ocupada por piso y total del establecimiento objeto de inspección).",
+      "Planos de arquitectura, con distribución de ambiente y mobiliario por piso, debidamente acotado e indicando ancho de puertas, escaleras y pasadizos, incluyendo la capacidad de ocupantes por ambiente y en escala legible, 1/50, 1/100, 1/200, debidamente firmado por arquitecto colegiado y habilitado.",
+      "Cálculo de aforo debidamente firmado por arquitecto colegiado y habilitado.",
+      "Planos de seguridad, evacuación escala legible, 1/50, 1/100, 1/200, firmado por arquitecto habilitado.",
+      "Planos de distribución y ubicación de tableros eléctricos, diagramas unifilares, cuadro de cargas y pozo a tierra, debidamente firmado por ingeniero electricista o mecánico electricista colegiado y habilitado.",
+      "Certificado vigente de medición de resistencia del sistema de puesta a tierra.",
+      "Plan de seguridad del establecimiento objeto de inspección, incluye procedimientos, organización de brigadas y capacitaciones.",
+      "Protocolos de prueba de operatividad de los equipos de seguridad y protección contra incendios, extintores, luces de emergencia, sistema de detección y alarma contra incendios, sistema de agua contra incendios, gabinetes, rociadores, sistema presurizado de escaleras, puertas corta fuego, sistema de extracción de monóxido, teléfono de bomberos y otros según corresponda.",
+      "Constancia de mantenimiento de calderos y/o Osinerming cuando corresponda.",
+      "Vigencia de poder en caso de ser persona jurídica.",
+      "Opinión Favorable de PROHVILLA (en caso de ubicarse en la ZRE Pantanos de Villa).",
+      "Resoluciones Sectoriales respectivas para las actividades conformes al Decreto Supremo N°006-2013-PCM.",
+      "Contrato de alquiler y PU.",
+      "Certificado de pozo a tierra.",
+      "Certificado ITSE de áreas comunes (si el establecimiento se encuentra dentro de un edificio de uso mixto, mercado de abastos, galería comercial, centro comercial y oficinas administrativas)."
+    ],
+    "56897": [
+      "Solicitud de licencia de funcionamiento, con carácter de declaración jurada. Si representas a una persona natural, jurídica u otros entes colectivos, agrega tu número de RUC y el número de DNI o carnet de extranjería del representante legal.",
+      "Si representas a una persona jurídica u otros entes colectivos, agrega una declaración jurada del representante legal o apoderado señalando que su poder se encuentra vigente, consignando el numero de partida electrónica y asiento de inscripción en Sunarp.",
+      "Si representas a una persona natural, adjunta una carta poder simple firmada por el poderdante indicando su número de documento de identidad, salvo que se trate de apoderados con poder inscrito en Sunarp (en este caso basta una declaración jurada en los mismos términos establecidos para personas jurídicas).",
+      "Croquis de ubicación.",
+      "Plano de arquitectura de la distribución existente y detalle del calculo de aforo.",
+      "Plano de distribución de tableros eléctricos, diagramas unifilares y cuadro de cargas.",
+      "Certificado vigente de medición de resistencia del sistema de puesta a tierra.",
+      "Plan de Seguridad del Establecimiento Objeto de Inspección.",
+      "Memoria o protocolos de pruebas de operatividad o mantenimiento de los equipos de seguridad y protección contra incendio.",
+      "Si brindarás servicios relacionados con la salud, agrega una declaración jurada de contar con título profesional vigente y encontrarse habilitado por el colegio profesional correspondiente.",
+      "Declaración jurada de contar con la autorización sectorial respectiva en el caso de aquellas actividades que conforme a Ley la requieran de manera previa el otorgamiento de la licencia de funcionamiento.",
+      "Si tu inmueble ha sido declarado Monumento Integrante de Patrimonio Cultural de la Nación, presenta una copia simple de la autorización expedida por el Ministerio de Cultura, conforme a la Ley 28296, Ley General del Patrimonio Cultural de la Nación. Deberás presentar una copia simple de la autorización excepto de los caos en que el Ministerio de Cultura haya participado en las etapas de remodelación y monitoreo de ejecución de obras previas inmediatas a la solicitud de la licencia del local. La autorización del Ministerio de Cultura para otorgar licencias de funcionamiento se aplica exclusivamente para los inmuebles declarados Monumentos integrantes del Patrimonio Cultural de la Nación.",
+      "Ten en cuenta que no serán exigibles el croquis de ubicación, plano de arquitectura de la distribución existente y detalle del calculo de aforo, plano de distribución, de tableros eléctricos, diagramas unifilares y cuadro de cargas si tu edificación cuenta con conformidad de obra por parte de la municipalidad y no han sufrido modificaciones durante los últimos 5 años."
+    ],
+    "58605": [
+      "Solicitud de licencia de funcionamiento, con carácter de declaración jurada, que incluya tu número de DNI y RUC.",
+      "En caso de persona jurídica, presenta el certificado de vigencia de poder.",
+      "En caso de representación:",
+      "Si eres persona natural, adjunta una carta poder simple firmada por el poderdante indicando de manera obligatoria su número de documento de identidad.",
+      "Si representas a una persona jurídica, agrega la declaración jurada en los mismos términos establecidos.",
+      "Croquis de ubicación.",
+      "Plano de arquitectura de la distribución existente y detalle del cálculo de aforo.",
+      "Plano de distribución de tableros eléctricos, diagramas unifilares y cuadro de cargas.",
+      "Certificado vigente de medición de resistencia del sistema de puesta a tierra",
+      "Plan de seguridad del establecimiento objeto de inspección.",
+      "Memoria o protocolos de pruebas de operatividad y mantenimiento de los equipos de seguridad y protección contra incendio.",
+      "Requisitos especiales",
+      "Si se trata de servicios relacionados con la salud, presenta una declaración jurada de contar con título profesional vigente y encontrarse habilitado por el colegio profesional correspondiente.",
+      "Declaración jurada de contar con la autorización sectorial respectiva, si se trata de actividades que conforme a ley la requieran de manera previa al otorgamiento de la licencia de funcionamiento.",
+      "Si el establecimiento se encuentra en una zona monumental, agrega la autorización del Ministerio de Cultura. Ten en cuenta que la autorización del Ministerio de Cultura para otorgar licencias de funcionamiento se aplica exclusivamente para los inmuebles declarados monumentos integrantes del Patrimonio Cultural de la Nación",
+      "Ten en cuenta que en el caso de edificaciones que cuentan con conformidad de obra y no han sufrido modificaciones no son exigibles el croquis de ubicación, plano de arquitectura de la distribución existente y detalle del cálculo de aforo, plano de distribución de tableros eléctricos, diagramas unifilares y cuadro de cargas; siempre que se trate de documentos presentados a la municipalidad durante los 5 años anteriores a tu solicitud."
+    ],
+    "77194": [
+      "Fut debidamente llenado y firmado.",
+      "Copia de dni, carnet de extranjería.",
+      "Copia de ficha ruc.",
+      "2 fotos tamaño pasaporte.",
+      "Croquis de ubicación.",
+      "La ficha de Písac para riesgo alto o muy alto menciona un certificado de riesgo bajo o medio. Ante esta contradicción, confirma con la municipalidad qué certificado ITSE corresponde a la clasificación de tu local antes de presentar la solicitud.",
+      "Para empresas (constitución de empresa, vigencia de poder).",
+      "Copia de contrato de alquiler.",
+      "Para venta de gas, autorización de Osinergmin.",
+      "Pago por derechos de Licencia, comprobante de pago según el Texto Único de Procedimientos Administrativos (TUPA).",
+      "Si el establecimiento se encuentra en una zona monumental: autorización del Ministerio de Cultura."
+    ],
+    "85798": [
+      "Solicitud de licencia de funcionamiento, con carácter de declaración jurada debidamente llenada.",
+      "En caso de una persona jurídica o de otros entes colectivos, adjunta una declaración jurada firmada por el representante legal o el apoderado, donde se consigne el número de partida electrónica y el número asiento de la inscripción de la vigencia de poder en la Sunarp.",
+      "Declaración jurada del cumplimiento de las condiciones de seguridad en la edificación.",
+      "En caso de servicios relacionados con la salud, adjunta una declaración jurada de contar con título profesional vigente y estar habilitado por el colegio profesional correspondiente.",
+      "Declaración jurada de contar con la autorización sectorial respectiva en el caso de aquellas actividades que, conforme a ley, la requieran de manera previa al otorgamiento de la licencia de funcionamiento."
+    ],
+    "103556": [
+      "Solicitud simple (dirigida al alcalde)",
+      "Ficha RUC",
+      "Croquis de ubicación",
+      "Nombres y apellidos del propietario del inmueble o contrato de alquiler, si el predio es alquilado (se sugiere adjuntar la foto de la cuponera)",
+      "Área del local",
+      "Si es persona natural, número de DNI",
+      "Si es perdona jurídica, vigencia poder",
+      "Formato de Declaración Jurada para Licencia de Funcionamiento descargar aquí y ANEXO 1, ANEXO 2, ANEXO3 y ANEXO 4.",
+      "El pago de Declaración de trámite correspondiente según el riesgo:",
+      "Riesgo alto: S/ 467.00",
+      "Riesgo muy alto: S/ 809.70",
+      "Adicionalmente autorización sectorial, según corresponda:",
+      "Establecimiento de Salud → Autorización DIRIS y copia de titulo profesional",
+      "Instituciones Educativas → Autorización de la UGEL 5",
+      "Instituciones Bancario-Financiero → Resolución de la SBS",
+      "Establecimiento de Hidrocarburo → Autorización de OSINERMIN",
+      "Juegos de Azar y Casa de Apuestas → Autorización de MINICETUR"
+    ],
+    "23844": [
+      "Formulario de trámite para licencia de funcionamiento lleno. Tiene carácter de declaración jurada.",
+      "Declaración jurada de cumplimiento de condiciones de seguridad en la edificación.",
+      "Copia del título de propiedad, contrato o documento de alquiler.",
+      "Si representas a:",
+      "Personas jurídicas u otros entes colectivos: declaración jurada señalando que el poder se encuentra vigente, así como el número de partida electrónica y asiento de inscripción en la Sunarp.",
+      "Personas naturales: carta poder simple, firmada por la persona a la que representas, indicando su número de DNI, salvo que tenga un poder inscrito en la Sunarp. En ese caso, basta una declaración jurada consignando el número de partida electrónica."
+    ],
+    "24128": [
+      "Formulario Único de Trámite (FUT) lleno.",
+      "Solicitud de licencia de funcionamiento, con carácter de declaración jurada.",
+      "Número de DNI, RUC o carnet de extranjería.",
+      "Si el trámite lo realiza un tercero, agrega carta poder simple.",
+      "Si representas a una persona jurídica o un colectivo, agrega vigencia de poder de Sunarp.",
+      "Certificado ITSE.",
+      "Croquis de ubicación.",
+      "Plano de arquitectura de la distribución existente y detalles del cálculo de aforo.",
+      "Plano de distribución de tableros eléctricos, diagramas unifilares y cuadro de cargas.",
+      "Certificado vigente de medición de resistencia del sistema de puesta a tierra.",
+      "Plan de seguridad del establecimiento.",
+      "Memorias y protocolos de pruebas de operatividad o mantenimiento de los equipos de seguridad y protección contra incendios.",
+      "Declaración jurada de contar con la autorización sectorial.",
+      "Si tu empresa es del sector salud, agrega una declaración jurada de contar con título profesional vigente y encontrarse habilitado por el colegio profesional correspondiente.",
+      "Si el establecimiento se encuentra en una zona monumental, agrega la autorización del Ministerio de Cultura."
+    ],
+    "25784": [
+      "Copia de ficha RUC.",
+      "Copia de DNI si eres una persona natural.",
+      "Copia de ficha RUC, copia de DNI del representante y una declaración jurada si eres una persona jurídica.",
+      "Para actividades que requieren autorización sectorial:",
+      "Resolución de la Dirección Regional de Salud (Diresa) si el negocio será una botica, farmacia, veterinaria, centro médico, laboratorio u otro giro del ámbito salud.",
+      "Resolución de la Unidad de Gestión Educativa Local (UGEL) y de la Dirección Regional de Educación de Lima Provincias (Drelp) si el negocio es del ámbito educativo.",
+      "Declaración jurada de contar con la autorización sectorial respectiva en el caso de aquellas actividades que conforme a la Ley 28976 la requieran de manera previa al otorgamiento de la licencia de funcionamiento.",
+      "Para inmueble declarado Monumento integrante del Patrimonio Cultural de la Nación: copia simple de la autorización expedida por el Ministerio de Cultura (Mincul), conforme a la Ley 28296, Ley General del Patrimonio Cultural de la Nación, excepto en los casos en que el Mincul haya participado en las etapas de remodelación y monitoreo de ejecución de obras previas inmediatas a la solicitud de la licencia del local."
+    ],
+    "38540": [
+      "Declaración jurada para licencia de funcionamiento, debidamente llenada y firmada, donde se especifique el número de RUC y el número de documento de identidad de su representante legal.",
+      "Certificado de Inspección Técnica de Seguridad en Edificaciones (ITSE).",
+      "Croquis de la ubicación.",
+      "Plano de arquitectura de la distribución existente y detalle del cálculo de aforo.",
+      "Plano de distribución de tablero eléctrico, diagramas unilaterales y cuadro de cargas.",
+      "Certificado vigente de medición de resistencia del sistema de puesta a tierra.",
+      "Plan de seguridad del establecimiento.",
+      "Memorias o protocolos de pruebas de operatividad o mantenimiento de los equipos de seguridad y protección contra incendios.",
+      "Requisitos Especiales:",
+      "En el caso de brindar servicios relacionados con la salud, adjunta una copia del tu título profesional vigente. Asimismo, debes encontrarte habilitado por el colegio profesional correspondiente.",
+      "De contar con el número de estacionamientos exigible, de conformidad con el art. 9-A del Decreto Supremo N° 046-2017-PCM, debes presentar una declaración jurada.",
+      "Declaración jurada de contar con la autorización sectorial.",
+      "Si el establecimiento se encuentra en una zona monumental: autorización del Ministerio de Cultura."
+    ],
+    "44909": [
+      "Solicitud de licencia de funcionamiento, con carácter de declaración jurada, que incluya:",
+      "En caso de ser persona jurídica:",
+      "Número de RUC y número de DNI o carnet de extranjería del representante legal.",
+      "Declaración jurada del representante legal o apoderado señalando que su poder se encuentra vigente y consigna el número de partida electrónica y asiento de inscripción en la Superintendencia Nacional de Registros Públicos (Sunarp).",
+      "Si eres una persona natural:",
+      "Número de RUC y número de DNI o carnet de extranjería del representante.",
+      "Carta poder simple firmada por el poderdante indicando de manera obligatoria su número de documento de identidad, salvo que se trate de apoderados con poder inscrito en Sunarp, en ese presentar una declaración jurada en los mismos términos establecidos para personas jurídicas.",
+      "Además, agrega:",
+      "Declaración jurada de cumplimiento de las condiciones de seguridad en la edificación.",
+      "Croquis de ubicación.",
+      "Plano de arquitectura de la distribución existente y detalle del cálculo de aforo.",
+      "Plano de distribución de tableros eléctricos, diagramas unifilares y cuadro de cargas.",
+      "Certificado vigente de medición de resistencia del sistema de puesta a tierra.",
+      "Plan de seguridad del establecimiento objeto de inspección.",
+      "Memoria o protocolos de pruebas de operatividad y/o mantenimiento de los equipos de seguridad y protección contra incendio.",
+      "Requisitos para condiciones especiales:",
+      "Declaración jurada de contar con título profesional vigente y estar habilitado por el colegio profesional correspondiente, en el caso de servicios relacionados con la salud.",
+      "En caso de actividades que lo requieran, de acuerdo a la Ley n.° 28976, añade la declaración jurada de contar con la autorización sectorial respectiva.",
+      "Para el caso de un inmueble declarado monumento integrante del Patrimonio Cultural de la Nación, presenta una copia simple de la autorización expedida por el Ministerio de Cultura, conforme a la Ley n° 28296, excepto en los casos en que dicho ministerio haya participado en las etapas de remodelación y monitoreo de ejecución de obras previas inmediatas a la solicitud de la licencia del local.",
+      "Nota:",
+      "No son exigibles el croquis de ubicación, plano de arquitectura de la distribución existente y detalle del cálculo de aforo, plano de distribución de tableros eléctricos, diagramas unifilares y cuadro de cargas; en el caso de edificaciones que cuentan con conformidad de obra y no hayan sufrido modificaciones, siempre que se trate de documentos presentados a la municipalidad durante los últimos 5 años."
+    ],
+    "48546": [
+      "Formato de solicitud con carácter de declaración jurada de licencia de funcionamiento, que incluya:",
+      "Si eres persona natural, indica tu número de RUC y número de DNI o carnet de extranjería.",
+      "Si representas a una persona jurídica u otro ente colectivo, indica tu número de RUC, el número de DNI o carnet de extranjería , y la declaración jurada del representante legal o apoderado señalando que su poder se encuentra vigente. Consigna el número de partida electrónica y asiento de inscripción en la Superintendencia Nacional de Registros Públicos.",
+      "Si representas a una persona natural, adjunta una carta poder simple firmada por el poderdante indicando su número de documento de identidad, salvo que se trate de apoderados con poder inscrito en Sunarp, en cuyo caso basta una declaración jurada en los mismos términos establecidos para personas jurídicas.",
+      "Croquis de ubicación.",
+      "Plano de arquitectura de la distribución existente y detalle del cálculo de aforo.",
+      "Plano de distribución de tableros eléctricos, diagramas unifilares y cuadro de cargas.",
+      "Certificado vigente de medición de resistencia del sistema de puesta a tierra.",
+      "Plan de seguridad del establecimiento objeto de inspección.",
+      "Memoria o protocolos de pruebas de operatividad o mantenimiento de los equipos de seguridad y protección contra incendio.",
+      "Si vas a brindar servicios relacionadas a la salud, agrega una declaración jurada de contar con título profesional vigente y estar habilitado por el colegio profesional correspondiente.",
+      "Declaración jurada de contar con la autorización sectorial respectiva en el caso de aquellas actividades que, conforme a ley, la requieran de manera previa al otorgamiento de la licencia de funcionamiento.",
+      "Cuando se trate de un inmueble declarado monumento integrante del Patrimonio Cultural de la Nación, presenta una copia simple de la autorización expedida por el Ministerio de Cultura, conforme a la Ley 28296, Ley General del Patrimonio Cultural de la Nación, excepto en los casos en que el Ministerio de Cultura haya participado en las etapas de remodelación y monitoreo de ejecución de obras previas inmediatas a la solicitud de la licencia del local. La exigencia de la autorización del Ministerio de Cultura para otorgar licencias de funcionamiento se aplica exclusivamente para los inmuebles declarados Monumentos integrantes del Patrimonio Cultural de la Nación.",
+      "Ten en cuenta que no es exigible el croquis de ubicación, plano de arquitectura de la distribución existente y detalle del cálculo de aforo, plano de distribución de tableros eléctricos, diagramas unifilares y cuadro de cargas; en el caso de edificaciones que cuentan con conformidad de obra y no hayan sufrido modificaciones, siempre que se trate de documentos presentados a la municipalidad durante los 5 años anteriores inmediatos."
+    ],
+    "54379": [
+      "Formato Carta de solicitud de licencia de funcionamiento, con carácter de declaración jurada.",
+      "Formato de reporte de nivel de riesgo del establecimiento debidamente llenado y firmado.",
+      "Copia de DNI.",
+      "Si representas a una persona jurídica, agrega el certificado de vigencia de poderes.",
+      "Si vas a brindar servicios de salud, debes adjuntar una declaración jurada de contar con el título profesional vigente y encontrarte habilitado en el colegio profesional respectivo.",
+      "Si el establecimiento pertenece al giro de la salud, agrega el certificado de la Dirección Regional de Salud o compromiso simple (con un plazo máximo de 60 días calendario).",
+      "Si el establecimiento es una botica, farmacia o droguería, agrega la resolución de la Dirección Regional de Salud y título profesional del químico farmacéutico.",
+      "Si el establecimiento se encuentra en una zona monumental, agrega la autorización del Ministerio de Cultura."
+    ],
+    "58834": [
+      "RUC activo y habido. Si no tienes RUC, revisa cómo tramitarlo para persona natural o persona jurídica.",
+      "Formato de declaración jurada para licencia de funcionamiento, debidamente llenado y firmado.",
+      "Certificado ITSE para edificaciones de riesgo alto o muy alto.",
+      "Formato de Solicitud de inspección técnica, debidamente llenado y firmado.",
+      "Formato de determinación del nivel de riesgo del establecimiento, debidamente llenado y firmado.",
+      "Formato de reporte del nivel de riesgo, debidamente llenado y firmado.",
+      "Formato de declaración jurada ITSE, debidamente llenado y firmado.",
+      "Plano de ubicación, con firma de arquitecto colegiado.",
+      "Plano de arquitectura, distribución y detalle de cálculo de aforo, con firma de arquitecto colegiado.",
+      "Plano de señalización, con firma de arquitecto colegiado.",
+      "Plano de evacuación, con firma de arquitecto colegiado.",
+      "Plano de distribución de tableros eléctricos, diagramas unifilares y cuadro de cargas, con firma de ingeniero electricista o mecánico electricista colegiado.",
+      "Declaración jurada de contar con la autorización sectorial respectiva para dedicarse a la actividad, si la ley lo requiere.",
+      "Si tu empresa es del sector salud, declaración jurada de contar con título profesional vigente y encontrarse habilitado por el colegio profesional correspondiente.",
+      "Si representas a una persona jurídica, agrega:",
+      "Vigencia de poder del representante legal o apoderado que firma los formatos por la persona jurídica o empresa.",
+      "Carta poder firmada por el representante legal de la persona jurídica o empresa.",
+      "Número de partida electrónica y asiento de inscripción de la persona jurídica o empresa en la Sunarp.",
+      "Carta poder simple de representación.",
+      "Ten presente que los planos pueden estar a escala de 1/50, 1/75 o 1/100."
+    ],
+    "100909": [
+      "Solicitud de licencia de funcionamiento, con carácter de declaración jurada.",
+      "Formato lleno del reporte de nivel de riesgo del establecimiento.",
+      "Copia de DNI.",
+      "En caso de persona jurídica: Declaración Jurada del representante legal o apoderado de vigencia de poder.",
+      "Si el establecimiento pertenece al giro de la salud: certificado de la Dirección Regional de Salud o compromiso simple (con un plazo máximo de 60 días).",
+      "Si el establecimiento es una botica, farmacia o droguería: resolución de la Dirección Regional de Salud y título profesional de químico farmacéutico.",
+      "Si el establecimiento se encuentra en una zona monumental: autorización del Ministerio de Cultura."
+    ]
+  },
+  "formatos": {
+    "11043": {
+      "url": "https://www.gob.pe/institucion/munisanbartolo/informes-publicaciones/706379-declaracion-jurada-para-licencia-de-funcionamiento",
+      "consulta": {
+        "declaracion": "https://www.gob.pe/institucion/munisanbartolo/informes-publicaciones/706379-declaracion-jurada-para-licencia-de-funcionamiento",
+        "itse": "https://www.gob.pe/institucion/munisanbartolo/informes-publicaciones/1203897-formatos-itse"
+      }
+    },
+    "11044": {
+      "url": "https://www.gob.pe/institucion/munisanbartolo/informes-publicaciones/706379-declaracion-jurada-para-licencia-de-funcionamiento",
+      "consulta": {
+        "declaracion": "https://www.gob.pe/institucion/munisanbartolo/informes-publicaciones/706379-declaracion-jurada-para-licencia-de-funcionamiento",
+        "itse": "https://www.gob.pe/institucion/munisanbartolo/informes-publicaciones/1203897-formatos-itse"
+      }
+    },
+    "48544": {
+      "url": "https://www.gob.pe/institucion/munichiclayo/informes-publicaciones/4760805-formato-de-solicitud-de-declaracion-jurada-para-licencia-de-funcionamiento-municipalidad-provincial-de-chiclayo",
+      "consulta": {
+        "solicitud": "https://www.gob.pe/institucion/munichiclayo/informes-publicaciones/4760805-formato-de-solicitud-de-declaracion-jurada-para-licencia-de-funcionamiento-municipalidad-provincial-de-chiclayo"
+      }
+    },
+    "48546": {
+      "url": "https://www.gob.pe/institucion/munichiclayo/informes-publicaciones/4760805-formato-de-solicitud-de-declaracion-jurada-para-licencia-de-funcionamiento-municipalidad-provincial-de-chiclayo",
+      "consulta": {
+        "solicitud": "https://www.gob.pe/institucion/munichiclayo/informes-publicaciones/4760805-formato-de-solicitud-de-declaracion-jurada-para-licencia-de-funcionamiento-municipalidad-provincial-de-chiclayo"
+      }
+    },
+    "40603": {
+      "url": "https://www.gob.pe/institucion/munisanborja/informes-publicaciones/4522297-formato-de-solicitud-de-inspeccion-tecnica-de-seguridad-en-edificacion-itse",
+      "consulta": {
+        "inspeccion": "https://www.gob.pe/institucion/munisanborja/informes-publicaciones/4522297-formato-de-solicitud-de-inspeccion-tecnica-de-seguridad-en-edificacion-itse",
+        "seguridad_posterior": "https://www.gob.pe/institucion/munisanborja/informes-publicaciones/4527139-formato-de-declaracion-jurada-de-cumplimiento-de-las-condiciones-de-seguridad-en-la-edificacion-itse-posterior"
+      }
+    },
+    "58834": {
+      "url": "https://www.gob.pe/institucion/munihuimbayoc/informes-publicaciones/5478060-formato-declaracion-jurada-para-licencia-de-funcionamiento",
+      "consulta": {
+        "declaracion": "https://www.gob.pe/institucion/munihuimbayoc/informes-publicaciones/5478060-formato-declaracion-jurada-para-licencia-de-funcionamiento",
+        "inspeccion": "https://www.gob.pe/institucion/munihuimbayoc/informes-publicaciones/5479919-formato-de-solicitud-de-inspeccion-itse-ecse",
+        "datos_riesgo": "https://www.gob.pe/institucion/munihuimbayoc/informes-publicaciones/5478753-formulario-informacion-proporcionada-por-el-solicitante-para-la-determinacion-del-nivel-de-riesgo-del-establecimiento-objeto-de-inspeccion"
+      }
+    },
+    "100909": {
+      "url": "https://www.gob.pe/institucion/munilaesperanza/informes-publicaciones/7229451-formato-licencia-de-funcionamiento-con-caracter-de-declaracion-jurada",
+      "consulta": {
+        "declaracion": "https://www.gob.pe/institucion/munilaesperanza/informes-publicaciones/7229451-formato-licencia-de-funcionamiento-con-caracter-de-declaracion-jurada"
+      }
+    },
+    "103555": {
+      "url": "https://www.gob.pe/institucion/munisanjuandelurigancho/informes-publicaciones/7362400-solicitud-con-caracter-de-declaracion-jurada-de-licencia-de-funcionamiento",
+      "consulta": {
+        "solicitud": "https://www.gob.pe/institucion/munisanjuandelurigancho/informes-publicaciones/7362400-solicitud-con-caracter-de-declaracion-jurada-de-licencia-de-funcionamiento",
+        "declaracion": "https://www.gob.pe/institucion/munisanjuandelurigancho/informes-publicaciones/7362392-formato-de-declaracion-jurada-para-licencia-de-funcionamiento",
+        "anexos": "https://www.gob.pe/institucion/munisanjuandelurigancho/informes-publicaciones/7362406-anexos-de-licencia-de-funcionamiento"
+      }
+    },
+    "103556": {
+      "url": "https://www.gob.pe/institucion/munisanjuandelurigancho/informes-publicaciones/7362400-solicitud-con-caracter-de-declaracion-jurada-de-licencia-de-funcionamiento",
+      "consulta": {
+        "solicitud": "https://www.gob.pe/institucion/munisanjuandelurigancho/informes-publicaciones/7362400-solicitud-con-caracter-de-declaracion-jurada-de-licencia-de-funcionamiento",
+        "declaracion": "https://www.gob.pe/institucion/munisanjuandelurigancho/informes-publicaciones/7362392-formato-de-declaracion-jurada-para-licencia-de-funcionamiento",
+        "anexos": "https://www.gob.pe/institucion/munisanjuandelurigancho/informes-publicaciones/7362406-anexos-de-licencia-de-funcionamiento"
+      }
+    },
+    "15358": {
+      "url": "https://www.gob.pe/institucion/municolcabamba-huancavelica/informes-publicaciones/2432256-solicitud-de-licencia-de-funcionamiento-municipalidad-distrital-de-colcabamba-tayacaja"
+    },
+    "23676": {
+      "url": "https://www.gob.pe/institucion/municolcabamba-huancavelica/informes-publicaciones/2432256-solicitud-de-licencia-de-funcionamiento-municipalidad-distrital-de-colcabamba-tayacaja"
+    },
+    "67105": {
+      "url": "https://www.gob.pe/institucion/munitamarindo/informes-publicaciones/5720531-formato-unico-de-tramite"
+    }
+  }
+}
