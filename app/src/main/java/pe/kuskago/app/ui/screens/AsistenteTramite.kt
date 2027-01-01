@@ -229,7 +229,7 @@ internal fun AsistenteTramite(tipo: String, store: KuskaStore, salir: () -> Unit
                             else -> campo.opciones
                         }
                         Column {
-                            FieldLabel(campo.titulo, if (campo.opcional) "Opcional" else null)
+                            EtiquetaConAyuda(tipo, campo.id, campo.titulo, if (campo.opcional) "Opcional" else null)
                             when {
                                 id == "puntosPlano" -> SelectorPredio(valor, { gestoMapa = it }) { cambiar(id, it) }
                                 opciones != null -> SelectorTramite(campo.titulo, valor, opciones) { cambiar(id, it) }

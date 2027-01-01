@@ -272,7 +272,7 @@ internal fun Pension65Form(store: KuskaStore, onExit: () -> Unit, go: (Route) ->
                     var showErrors by remember { mutableStateOf(false) }
                     fields.forEach { c ->
                         val value = values.getString(c.clave).orEmpty()
-                        FieldLabel(c.titulo, if (c.obligatorio) null else "Si corresponde")
+                        EtiquetaConAyuda("pension65", c.clave, c.titulo, if (c.obligatorio) null else "Si corresponde")
                         val dep = values.getString("departamento").orEmpty()
                         val prov = values.getString("provincia").orEmpty()
                         val opciones = when (c.clave) {

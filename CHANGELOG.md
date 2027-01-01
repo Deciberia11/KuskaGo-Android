@@ -3,6 +3,12 @@
 El historial cubre la aplicación Android y el monitor de requisitos. Las revisiones
 de contenido aprobadas en el catálogo conservan su propio contador.
 
+## 1.0.0-alpha.8 · 2027-01-01
+
+Código Android 9 · Requisitos `15cc160d7d6fa0c536645426d7944470a197b246`
+
+- Ayuda contextual en los seis trámites con explicaciones sin conexión, lectura en voz alta y consultas opcionales a KuskaIA sin enviar las respuestas del formulario.
+
 ## 1.0.0-alpha.7 · 2026-12-31
 
 Código Android 8 · Requisitos `15cc160d7d6fa0c536645426d7944470a197b246`

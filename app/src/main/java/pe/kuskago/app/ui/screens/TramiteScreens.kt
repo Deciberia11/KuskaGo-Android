@@ -30,7 +30,6 @@ import pe.kuskago.app.Route
 import pe.kuskago.app.data.KuskaStore
 import pe.kuskago.app.data.StoredDoc
 import pe.kuskago.app.ui.components.Chip
-import pe.kuskago.app.ui.components.FieldLabel
 import pe.kuskago.app.ui.components.GhostButton
 import pe.kuskago.app.ui.components.KCard
 import pe.kuskago.app.ui.components.OptionChip
@@ -285,11 +284,11 @@ fun TemplatesScreen(
                         if (showErrors) {
                             Text("Completa los tres campos para continuar.", color = K.ErrorTitle, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 10.dp))
                         }
-                        FieldLabel("Nombre completo")
+                        EtiquetaConAyuda("terreno", "nombre", "Nombre completo")
                         KTextField(name, { name = it }, "Juan Quispe Mamani", Modifier.padding(bottom = 14.dp), tecladoEspanol = true)
-                        FieldLabel("Dirección del terreno")
+                        EtiquetaConAyuda("terreno", "direccion", "Dirección del terreno")
                         KTextField(address, { address = it }, "Sector, distrito, provincia", Modifier.padding(bottom = 14.dp), tecladoEspanol = true)
-                        FieldLabel("Tiempo de posesión")
+                        EtiquetaConAyuda("terreno", "tiempo", "Tiempo de posesión")
                         KTextField(time, { time = it }, "Ej. 8 años", Modifier.padding(bottom = 22.dp), tecladoEspanol = true)
                         PrimaryButton("Vista previa", {
                             if (name.isBlank() || address.isBlank() || time.isBlank()) showErrors = true
