@@ -35,4 +35,23 @@ class RecoveryPolicyTest {
         org.junit.Assert.assertEquals(RecoveryFailure.UNKNOWN, unknown.failure)
         org.junit.Assert.assertFalse(unknown.message.orEmpty().contains("private-server-detail"))
     }
+    private val pending = PendingRecovery("persona@example.com", "equipo-a", "local-owner-snapshot", 2000L)
+    @Test fun pendingLinkRequiresVerifiedRemoteIdentity() {
+        assertThrows(RecoveryException::class.java) { RecoveryPolicy.requirePendingOwner(pending, "local-owner-snapshot", identity(verified = false), 1000L) }
+    }
+    @Test fun pendingLinkCannotMoveToAnotherMailbox() {
+        assertThrows(RecoveryException::class.java) { RecoveryPolicy.requirePendingOwner(pending, "local-owner-snapshot", identity().copy(email = "other@example.com"), 1000L) }
+    }
+    @Test fun pendingLinkCannotMoveToAnotherProject() {
+        assertThrows(RecoveryException::class.java) { RecoveryPolicy.requirePendingOwner(pending, "local-owner-snapshot", identity(project = "other"), 1000L) }
+    }
+    @Test fun pendingLinkCannotSurviveLocalOwnerChange() {
+        assertThrows(RecoveryException::class.java) { RecoveryPolicy.requirePendingOwner(pending, "changed-owner", identity(), 1000L) }
+    }
+    @Test fun expiredPendingLinkCannotAuthenticate() {
+        assertThrows(RecoveryException::class.java) { RecoveryPolicy.requirePendingOwner(pending, "local-owner-snapshot", identity(), 2000L) }
+    }
+    @Test fun provenLocalOwnerAndVerifiedMailboxCanCompletePendingLink() {
+        RecoveryPolicy.requirePendingOwner(pending, "local-owner-snapshot", identity(), 1000L)
+    }
 }

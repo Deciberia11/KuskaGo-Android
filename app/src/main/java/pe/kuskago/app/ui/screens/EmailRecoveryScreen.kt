@@ -122,7 +122,7 @@ fun EmailRecoveryScreen(store: KuskaStore, onExit: () -> Unit, onLogin: () -> Un
                                 store.sendRecoveryVerification(dni, localPassword, email, password, existing)
                                 existing = true; step = 2
                                 retryAt = android.os.SystemClock.elapsedRealtime() + 60_000
-                                "Abre el mensaje de KuskaGo y pulsa Verificar mi correo."
+                                "Abre el mensaje y pulsa Verificar mi correo. Después pulsa Terminar o inicia sesión con tu DNI y la contraseña de este correo."
                             }
                         }, enabled = !busy && store.emailRecovery.configured && validEmail && consent && (if (existing) password.isNotBlank() else passwordValid && password == confirmation) && remaining == 0L)
                         if (!consent) Text("Marca la autorización para continuar.", color = K.Muted)
@@ -137,7 +137,7 @@ fun EmailRecoveryScreen(store: KuskaStore, onExit: () -> Unit, onLogin: () -> Un
                                 store.completeRecoveryLink(dni, localPassword, email, password)
                                 localPassword = ""; password = ""; confirmation = ""; consent = false
                                 activation = false; step = 0
-                                "Correo vinculado. Ya puedes guardar una copia desde Perfil > Copia de seguridad."
+                                "Correo vinculado. Inicia sesión con tu DNI y esta contraseña. Después guarda tu copia en Perfil > Copia de seguridad."
                             }
                         }, enabled = !busy && password.isNotBlank() && now >= lockedUntil)
                         SecondaryButton(if (remaining > 0) "Reenviar en ${remaining}s" else "No llegó: reenviar correo", {

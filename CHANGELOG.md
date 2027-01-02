@@ -7,7 +7,7 @@ de contenido aprobadas en el catálogo conservan su propio contador.
 
 Código Android 10 · Requisitos `15cc160d7d6fa0c536645426d7944470a197b246`
 
-- Vinculación de correo guiada y recuperación de contraseña para cuentas verificadas.
+- Vinculación de correo guiada y recuperación de contraseña para cuentas verificadas. Una vinculación pendiente con titular local comprobado puede completarse al iniciar sesión con la identidad remota verificada; al terminar se retira el acceso con la clave local anterior.
 - Copia manual de perfil, familia, trámites y documentos, con restauración y uso local sin conexión.
 - El respaldo indica si falta iniciar sesión, vincular el correo o autorizar la operación.
 - Página de recuperación adaptable al celular, con requisitos de contraseña y mensajes de enlace inválido o usado.

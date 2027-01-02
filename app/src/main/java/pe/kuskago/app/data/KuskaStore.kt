@@ -18,6 +18,9 @@ import pe.kuskago.app.data.auth.AzureEmailRecovery
 import pe.kuskago.app.data.auth.RecoveryBinding
 import pe.kuskago.app.data.auth.RecoveryException
 import pe.kuskago.app.data.auth.RecoveryPolicy
+import pe.kuskago.app.data.auth.PendingRecovery
+import pe.kuskago.app.data.auth.RecoveryIdentity
+import pe.kuskago.app.data.auth.RecoveryFailure
 
 // ---------- Modelos que usan las pantallas ----------
 
@@ -134,7 +137,9 @@ class KuskaStore(context: Context) {
 
     fun updatePassword(dni: String, newPassword: String): Boolean {
         check(recoveryBinding(dni) == null) { "La contraseña vinculada se cambia mediante el servicio de correo." }
-        return usuarios.cambiarPassword(dni, hash(newPassword)) > 0
+        val updated = usuarios.cambiarPassword(dni, hash(newPassword)) > 0
+        if (updated) settings.edit().remove(pendingRecoveryKey(dni)).apply()
+        return updated
     }
 
     /** Solo cuentas locales. Una contraseña antigua no debe eludir el restablecimiento remoto. */
@@ -147,11 +152,58 @@ class KuskaStore(context: Context) {
         if (u.authUid.isBlank()) null else RecoveryBinding(u.authUid, u.authEmail, u.authProject)
     }
 
+    private fun pendingRecoveryKey(dni: String) = "pending_recovery_$dni"
+
+    private fun pendingRecovery(dni: String): PendingRecovery? {
+        val value = settings.getString(pendingRecoveryKey(dni), null) ?: return null
+        return try {
+            val json = org.json.JSONObject(value)
+            PendingRecovery(json.getString("email"), json.getString("project"), json.getString("localOwnerHash"), json.getLong("expiresAt"))
+        } catch (_: Exception) {
+            throw RecoveryException("No se pudo leer la vinculación pendiente. Vuelve a vincular tu correo; tus datos locales se conservan.")
+        }
+    }
+
+    private fun finishPendingRecovery(dni: String, pending: PendingRecovery, identity: RecoveryIdentity) {
+        db.runInTransaction {
+            val user = usuarios.buscar(dni) ?: throw RecoveryException("La cuenta local ya no está disponible.")
+            if (user.authUid.isNotBlank()) {
+                RecoveryPolicy.requireSameAccount(RecoveryBinding(user.authUid, user.authEmail, user.authProject), identity)
+            } else {
+                RecoveryPolicy.requirePendingOwner(pending, user.passHash, identity, System.currentTimeMillis())
+                val currentPending = pendingRecovery(dni)
+                if (currentPending != pending) throw RecoveryException("La vinculación cambió. Vuelve a intentarlo.")
+                val owner = usuarios.buscarIdentidad(identity.uid, identity.project)
+                if (owner != null && owner.dni != dni) throw RecoveryException("Ese correo ya está vinculado a otra cuenta en este teléfono.")
+                usuarios.guardar(user.copy(correo = identity.email, passHash = "", authUid = identity.uid,
+                    authProject = identity.project, authEmail = identity.email))
+            }
+        }
+        settings.edit().remove(pendingRecoveryKey(dni)).apply()
+    }
+
     suspend fun authenticateAccount(dni: String, password: String): Boolean {
-        val binding = recoveryBinding(dni) ?: return checkPassword(dni, password)
-        emailRecovery.requireProject(binding)
-        RecoveryPolicy.requireSameAccount(binding, emailRecovery.signIn(binding.email, password))
-        return true
+        val binding = recoveryBinding(dni)
+        if (binding != null) {
+            emailRecovery.requireProject(binding)
+            RecoveryPolicy.requireSameAccount(binding, emailRecovery.signIn(binding.email, password))
+            return true
+        }
+        val pending = pendingRecovery(dni) ?: return checkPassword(dni, password)
+        if (pending.expiresAt <= System.currentTimeMillis()) {
+            throw RecoveryException("La vinculación pendiente venció. Abre Vincular mi correo y repite el proceso con tu contraseña local. Tus datos se conservan.")
+        }
+        emailRecovery.requireProject(RecoveryBinding("pending", pending.email, pending.project))
+        try {
+            val identity = emailRecovery.signIn(pending.email, password)
+            finishPendingRecovery(dni, pending, identity)
+            return true
+        } catch (e: RecoveryException) {
+            // Before email confirmation only, the previously proven local password remains usable.
+            // Once the server permits login, failed credentials never fall back to the old local hash.
+            if (e.failure == RecoveryFailure.UNVERIFIED && checkPassword(dni, password)) return true
+            throw e
+        }
     }
 
     private fun requireLocalOwner(dni: String, password: String) {
@@ -164,9 +216,23 @@ class KuskaStore(context: Context) {
                                         emailPassword: String, existing: Boolean) {
         requireLocalOwner(dni, localPassword)
         emailRecovery.sendVerification(email.trim(), emailPassword, existing)
+        // Save only an ownership snapshot after a successful request; never save the entered passwords.
+        requireLocalOwner(dni, localPassword)
+        val user = usuarios.buscar(dni) ?: throw RecoveryException("La cuenta local ya no está disponible.")
+        val pending = org.json.JSONObject().put("email", email.trim()).put("project", emailRecovery.originForBinding())
+            .put("localOwnerHash", user.passHash).put("expiresAt", System.currentTimeMillis() + 24 * 60 * 60_000L)
+        if (!settings.edit().putString(pendingRecoveryKey(dni), pending.toString()).commit()) {
+            throw RecoveryException("El correo se solicitó, pero no se guardó la vinculación pendiente. Vuelve a intentarlo sin borrar tus datos.")
+        }
     }
 
     suspend fun completeRecoveryLink(dni: String, localPassword: String, email: String, emailPassword: String) {
+        recoveryBinding(dni)?.let { binding ->
+            emailRecovery.requireProject(binding)
+            RecoveryPolicy.requireSameAccount(binding, emailRecovery.signIn(email.trim(), emailPassword))
+            settings.edit().remove(pendingRecoveryKey(dni)).apply()
+            return
+        }
         requireLocalOwner(dni, localPassword)
         val identity = emailRecovery.signIn(email.trim(), emailPassword)
         RecoveryPolicy.requireVerified(identity)
@@ -179,6 +245,7 @@ class KuskaStore(context: Context) {
             usuarios.guardar(user.copy(correo = identity.email, passHash = "",
                 authUid = identity.uid, authProject = identity.project, authEmail = identity.email))
         }
+        settings.edit().remove(pendingRecoveryKey(dni)).apply()
     }
 
     /** Una cuenta recién creada debe configurar sus preferencias antes de llegar a Inicio. */
@@ -213,7 +280,7 @@ class KuskaStore(context: Context) {
                 sesion.cerrar()
             }
             clearAccountGuideState(dni)
-            settings.edit().remove("contrast_level_$dni").remove("profile_photo_$dni").putBoolean("remember_session", false).apply()
+            settings.edit().remove(pendingRecoveryKey(dni)).remove("contrast_level_$dni").remove("profile_photo_$dni").putBoolean("remember_session", false).apply()
             // Solo borra la copia privada creada por la app, nunca un archivo de la galería.
             photo?.let { path ->
                 runCatching {

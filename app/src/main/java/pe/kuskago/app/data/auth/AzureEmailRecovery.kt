@@ -24,6 +24,11 @@ class AzureEmailRecovery(context: Context) {
             uri.rawQuery == null && uri.fragment == null && uri.path.isNullOrEmpty()
     }.getOrDefault(false)
 
+    fun originForBinding(): String {
+        if (!configured) throw RecoveryException("El servicio de correo no está configurado.")
+        return origin
+    }
+
     fun requireProject(binding: RecoveryBinding) {
         if (!configured || binding.project != origin) {
             throw RecoveryException("Esta versión no tiene la dirección del servicio donde vinculaste tu correo. Contacta a soporte; tus datos locales se conservan.")

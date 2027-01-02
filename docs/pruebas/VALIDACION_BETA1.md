@@ -40,3 +40,11 @@ Se congela el APK exacto validado para todas las entrevistas. Registrar version 
 El 2027-01-02 se guardo en Azure, con autorizacion del usuario, un limite temporal de 20 envios por destinatario y dia; el limite global sigue en 50. El usuario confirmo que volvio a recibir correos. Volver al limite habitual despues de las pruebas. Esta configuracion del servidor no es una credencial ni se incluye en el APK.
 
 El manejo de cuota ahora distingue MAIL_DAILY_LIMIT (429, con Retry-After) de MAIL_DELIVERY_UNAVAILABLE (503). La revision de codigo esta preparada; su validacion y despliegue siguen pendientes.
+
+## Comprobacion manual posterior del usuario
+
+El usuario confirmo que funcionan la recuperacion y el respaldo, y que la contrasena antigua ya no permite acceder. Tambien confirmo uso sin internet. Posteriormente describio el respaldo como ausencia de error; por ello, la confirmacion explicita de copia completa y su restauracion en otro entorno siguen pendientes de documentar.
+
+El parche de vinculacion fue aplicado localmente antes de estas comprobaciones. La siguiente revision incorpora esos cinco archivos a GitHub. Mantiene la prueba del titular local, comprueba correo verificado y origen y elimina el hash local al completar el enlace. Se agregan pruebas para identidad equivocada, origen incorrecto, caducidad y titular local cambiado. Esas pruebas nuevas aun no tienen ejecucion automatica confirmada.
+
+Publicar fuentes o crear una etiqueta no despliega Azure ni demuestra que el APK release este validado. El sitio web publicado conserva la version anterior. No marcar todas las comprobaciones como aprobadas por la sola ausencia de un error.
