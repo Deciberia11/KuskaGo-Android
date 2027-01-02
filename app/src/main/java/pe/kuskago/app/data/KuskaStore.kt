@@ -14,6 +14,10 @@ import pe.kuskago.app.data.db.SesionEntity
 import pe.kuskago.app.data.db.TramiteEntity
 import pe.kuskago.app.data.db.UsuarioEntity
 import java.security.MessageDigest
+import pe.kuskago.app.data.auth.AzureEmailRecovery
+import pe.kuskago.app.data.auth.RecoveryBinding
+import pe.kuskago.app.data.auth.RecoveryException
+import pe.kuskago.app.data.auth.RecoveryPolicy
 
 // ---------- Modelos que usan las pantallas ----------
 
@@ -69,11 +73,12 @@ data class FamilyMember(val name: String, val relation: String, val dni: String,
  * base de datos SQLite local [KuskaDatabase] (Room) y convierte las entidades de la base
  * de datos a los modelos simples de arriba.
  *
- * Las contraseñas se guardan como hash SHA-256, nunca en texto plano.
+ * Las cuentas antiguas usan un hash local; las vinculadas delegan la contraseña a Azure.
  */
 class KuskaStore(context: Context) {
 
     private val appContext = context.applicationContext
+    val emailRecovery by lazy { AzureEmailRecovery(appContext) }
     private val alertRevision = MutableStateFlow(0)
     val alertChanges: StateFlow<Int> = alertRevision.asStateFlow()
     fun refreshAlerts() { alertRevision.value = alertRevision.value + 1 }
@@ -108,7 +113,7 @@ class KuskaStore(context: Context) {
 
     fun getUser(dni: String): UserAccount? =
         usuarios.buscar(dni)
-            ?.takeIf { it.passHash.isNotBlank() }   // la cuenta demo no tiene contraseña propia
+            ?.takeIf { it.passHash.isNotBlank() || it.authUid.isNotBlank() }   // la cuenta demo no tiene contraseña propia
             ?.let { UserAccount(it.nombre, it.celular, it.passHash, it.correo) }
 
     fun accountExists(dni: String): Boolean = dni == DEMO_DNI || usuarios.buscar(dni) != null
@@ -127,12 +132,53 @@ class KuskaStore(context: Context) {
         prepareFirstUse(dni)
     }
 
-    fun updatePassword(dni: String, newPassword: String): Boolean =
-        usuarios.cambiarPassword(dni, hash(newPassword)) > 0
+    fun updatePassword(dni: String, newPassword: String): Boolean {
+        check(recoveryBinding(dni) == null) { "La contraseña vinculada se cambia mediante el servicio de correo." }
+        return usuarios.cambiarPassword(dni, hash(newPassword)) > 0
+    }
 
+    /** Solo cuentas locales. Una contraseña antigua no debe eludir el restablecimiento remoto. */
     fun checkPassword(dni: String, password: String): Boolean {
         val u = usuarios.buscar(dni) ?: return false
-        return u.passHash.isNotBlank() && u.passHash == hash(password)
+        return u.authUid.isBlank() && u.passHash.isNotBlank() && u.passHash == hash(password)
+    }
+
+    fun recoveryBinding(dni: String): RecoveryBinding? = usuarios.buscar(dni)?.let { u ->
+        if (u.authUid.isBlank()) null else RecoveryBinding(u.authUid, u.authEmail, u.authProject)
+    }
+
+    suspend fun authenticateAccount(dni: String, password: String): Boolean {
+        val binding = recoveryBinding(dni) ?: return checkPassword(dni, password)
+        emailRecovery.requireProject(binding)
+        RecoveryPolicy.requireSameAccount(binding, emailRecovery.signIn(binding.email, password))
+        return true
+    }
+
+    private fun requireLocalOwner(dni: String, password: String) {
+        if (dni == DEMO_DNI || !checkPassword(dni, password)) {
+            throw RecoveryException("Para activar el correo necesitas el DNI y la contraseña actual de tu cuenta local.")
+        }
+    }
+
+    suspend fun sendRecoveryVerification(dni: String, localPassword: String, email: String,
+                                        emailPassword: String, existing: Boolean) {
+        requireLocalOwner(dni, localPassword)
+        emailRecovery.sendVerification(email.trim(), emailPassword, existing)
+    }
+
+    suspend fun completeRecoveryLink(dni: String, localPassword: String, email: String, emailPassword: String) {
+        requireLocalOwner(dni, localPassword)
+        val identity = emailRecovery.signIn(email.trim(), emailPassword)
+        RecoveryPolicy.requireVerified(identity)
+        db.runInTransaction {
+            // Recheck ownership after network I/O; never overwrite an account linked meanwhile.
+            requireLocalOwner(dni, localPassword)
+            val owner = usuarios.buscarIdentidad(identity.uid, identity.project)
+            if (owner != null && owner.dni != dni) throw RecoveryException("Ese correo ya está vinculado a otra cuenta en este teléfono.")
+            val user = usuarios.buscar(dni) ?: throw RecoveryException("La cuenta local ya no está disponible.")
+            usuarios.guardar(user.copy(correo = identity.email, passHash = "",
+                authUid = identity.uid, authProject = identity.project, authEmail = identity.email))
+        }
     }
 
     /** Una cuenta recién creada debe configurar sus preferencias antes de llegar a Inicio. */
@@ -154,8 +200,12 @@ class KuskaStore(context: Context) {
     }
 
     /** Se llama solo después de la confirmación explícita desde Mi perfil. */
-    suspend fun deleteCurrentAccount(): Boolean {
+    suspend fun deleteCurrentAccount(emailPassword: String = ""): Boolean {
         val dni = dniActual() ?: return false
+        recoveryBinding(dni)?.let { binding ->
+            if (emailPassword.isBlank()) throw RecoveryException("Confirma la contraseña del correo vinculado.")
+            emailRecovery.delete(binding, emailPassword)
+        }
         return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             val photo = settings.getString("profile_photo_$dni", null)
             db.runInTransaction {
@@ -180,6 +230,7 @@ class KuskaStore(context: Context) {
     // ======================= SESIÓN =======================
 
     private val settings = context.applicationContext.getSharedPreferences("kuskago_settings", Context.MODE_PRIVATE)
+    init { runCatching { pe.kuskago.app.data.auth.CloudAccountBackup.applyPendingPreferences(appContext) } }
 
     /** "Recordarme" del inicio de sesión: si es true, la app abre directo en Inicio. */
     fun rememberSession(): Boolean = settings.getBoolean("remember_session", false)

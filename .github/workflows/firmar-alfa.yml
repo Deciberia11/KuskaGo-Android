@@ -1,9 +1,9 @@
-name: Preparar APK alfa
+name: Preparar APK preliminar
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: Versión etiquetada sin v (ejemplo 1.0.0-alpha.2)
+        description: Versión etiquetada sin v (ejemplo 1.0.0-beta.1)
         required: true
         type: string
 
@@ -11,6 +11,7 @@ permissions:
   contents: read
 env:
   VERSION: ${{ inputs.version }}
+  KUSKAGO_ACCOUNT_API_URL: ${{ vars.KUSKAGO_ACCOUNT_API_URL }}
 
 jobs:
   compilar:
@@ -26,7 +27,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-alpha\.[1-9][0-9]*$ ]]
+          [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-(alpha|beta)\.[1-9][0-9]*$ ]]
           commit=$(git rev-parse --verify "refs/tags/v$VERSION^{commit}")
           git merge-base --is-ancestor "$commit" "$GITHUB_SHA"
           git checkout --detach "$commit"
@@ -57,13 +58,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-alpha\.[1-9][0-9]*$ ]]
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-(alpha|beta)\.[1-9][0-9]*$ ]]
           tools="$ANDROID_HOME/build-tools/35.0.0"
           "$tools/zipalign" -c 4 unsigned.apk
           "$tools/aapt" dump badging unsigned.apk > "$RUNNER_TEMP/info"
           grep "^package: name='pe\.kuskago\.app' " "$RUNNER_TEMP/info" | grep -F "versionName='$VERSION'"
           if grep -q '^application-debuggable' "$RUNNER_TEMP/info"; then exit 1; fi
-      - name: Firmar con la clave alfa
+      - name: Firmar con la clave de KuskaGo
         shell: bash
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -79,7 +80,7 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks "$key" \
             --ks-key-alias kuskago-alpha --ks-pass env:KEYSTORE_PASSWORD \
             --v4-signing-enabled false --out "KuskaGo-$VERSION.apk" unsigned.apk
-      - name: Verificar certificado de la primera alfa
+      - name: Verificar continuidad del certificado
         shell: bash
         run: |
           set -euo pipefail

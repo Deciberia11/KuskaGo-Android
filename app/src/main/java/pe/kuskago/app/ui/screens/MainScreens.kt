@@ -376,6 +376,11 @@ fun ProfileScreen(
     val context = LocalContext.current
     val p = remember { store.getProfile() }
     var showDeleteAccount by rememberSaveable { mutableStateOf(false) }
+    var showBackup by remember { mutableStateOf(false) }
+    if (showBackup) {
+        AccountBackupScreen(store) { showBackup = false }
+        return
+    }
 
     if (showDeleteAccount) DeleteAccountDialog(store,
         onDismiss = { showDeleteAccount = false },
@@ -418,6 +423,7 @@ fun ProfileScreen(
             ListItemRow(null, "Mis trámites") { go(Route.MyTramites) }
             ListItemRow(null, "Mis documentos") { go(Route.Documents) }
             ListItemRow(null, "Familia") { go(Route.Family) }
+            ListItemRow(null, "Copia de seguridad", "Guardar o recuperar mis datos con el correo verificado") { showBackup = true }
             SectionLabel("Otros", Modifier.padding(top = 18.dp))
             ListItemRow(":helpoutline:", "Guía completa de KuskaGo", "Aprende a usar cada apartado, a tu ritmo") { go(Route.CompleteGuide) }
             ListItemRow(":supportagent:", "Hablar con una persona", "Soporte por WhatsApp o llamada") { go(Route.Support) }
@@ -429,7 +435,7 @@ fun ProfileScreen(
             ListItemRow(null, "Contenido sin conexión", trailing = "Activado", trailingColor = K.Green)
             ListItemRow(null, "Notificaciones", trailing = "Activado", trailingColor = K.Green)
             ListItemRow(null, "Privacidad") {
-                context.toast("Tus datos se guardan solo en este teléfono")
+                context.toast("Tus datos se conservan en este teléfono. Si activas el correo y guardas una copia, los datos elegidos también se almacenan en el servicio de KuskaGo en Azure.")
             }
             Spacer(Modifier.height(24.dp))
             SecondaryButton("Cerrar sesión", onLogout, contentColor = K.ErrorTitle, borderColor = K.ErrorBorder)

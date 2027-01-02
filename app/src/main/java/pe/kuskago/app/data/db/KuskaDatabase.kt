@@ -23,7 +23,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         TramiteEntity::class,
         RequisitosEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = false,
 )
 abstract class KuskaDatabase : RoomDatabase() {
@@ -70,6 +70,15 @@ abstract class KuskaDatabase : RoomDatabase() {
             }
         }
 
+        /** Solo agrega columnas; no copia contraseñas locales a ningún proveedor. */
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE usuario ADD COLUMN auth_uid TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE usuario ADD COLUMN auth_issuer TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE usuario ADD COLUMN auth_email TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         @Volatile
         private var INSTANCE: KuskaDatabase? = null
 
@@ -84,7 +93,7 @@ abstract class KuskaDatabase : RoomDatabase() {
                     // se permiten en el hilo principal para no reescribir todas las pantallas.
                     // En producción se usarían funciones suspend + corrutinas.
                     .allowMainThreadQueries()
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                     .build()
                     .also { INSTANCE = it }
             }

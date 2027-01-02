@@ -44,3 +44,15 @@ google-services.json
 # Respaldos locales de las mejoras de interfaz
 /Respaldo KuskaGo/
 /respaldo-*/
+
+# Servicio de cuentas Azure: configuracion privada y archivos de compilacion
+/accounts.properties
+/cloud/accounts/appsettings.Local.json
+/cloud/accounts/**/bin/
+/cloud/accounts/**/obj/
+/cloud/accounts/.tools/
+/cloud/accounts/.keys/
+/cloud/accounts/infra/*.parameters.json
+
+# Copias locales de correcciones Gradle
+/app/build.gradle.kts.antes-fix-uri-*

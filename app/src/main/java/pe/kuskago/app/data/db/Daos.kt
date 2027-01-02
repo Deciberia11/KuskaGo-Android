@@ -12,6 +12,9 @@ interface UsuarioDao {
     @Query("SELECT * FROM usuario WHERE dni = :dni LIMIT 1")
     fun buscar(dni: String): UsuarioEntity?
 
+    @Query("SELECT * FROM usuario WHERE auth_uid = :uid AND auth_issuer = :project LIMIT 1")
+    fun buscarIdentidad(uid: String, project: String): UsuarioEntity?
+
     /** Inserta o actualiza sin borrar la fila (así no se disparan los CASCADE). */
     @Upsert
     fun guardar(usuario: UsuarioEntity)
@@ -105,6 +108,10 @@ abstract class PasoRutaDao {
 
 @Dao
 interface DatoUsuarioDao {
+    @Query("SELECT * FROM dato_usuario WHERE clave = '__kuskago_restore_preferences_v1'")
+    fun restauracionesPendientes(): List<DatoUsuarioEntity>
+    @Query("DELETE FROM dato_usuario WHERE dni = :dni")
+    fun borrarDeUsuario(dni: String)
     @Query("SELECT * FROM dato_usuario WHERE dni = :dni ORDER BY clave ASC")
     fun listar(dni: String): List<DatoUsuarioEntity>
 
@@ -117,6 +124,8 @@ interface DatoUsuarioDao {
 
 @Dao
 interface TramiteDao {
+    @Query("DELETE FROM tramite WHERE dni = :dni")
+    fun borrarDeUsuario(dni: String)
     @Query("SELECT * FROM tramite WHERE dni = :dni ORDER BY actualizado DESC")
     fun listar(dni: String): List<TramiteEntity>
 

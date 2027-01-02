@@ -1,0 +1,3 @@
+# URL HTTPS publica del servicio ASP.NET Core de cuentas de KuskaGo.
+# Copiar a accounts.properties; nunca incluir aqui credenciales de SQL ni de Brevo.
+ACCOUNT_API_URL=

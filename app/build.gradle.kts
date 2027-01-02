@@ -1,4 +1,5 @@
 import java.util.Properties
+import java.net.URI
 
 plugins {
     id("com.android.application")
@@ -11,6 +12,19 @@ fun quotedConfig(value: String): String = "\"" + value.replace("\\", "\\\\")
     .replace("\"", "\\\"").replace("\r", "\\r").replace("\n", "\\n") + "\""
 
 // Una versión del producto. Las revisiones de Room y del catálogo son independientes.
+val accountConfig = Properties().apply {
+    val file = rootProject.file("accounts.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val accountUrl = (System.getenv("KUSKAGO_ACCOUNT_API_URL") ?: accountConfig.getProperty("ACCOUNT_API_URL", "")).trim().trimEnd('/')
+if (accountUrl.isNotEmpty()) {
+    val uri = URI(accountUrl)
+    require(uri.scheme == "https" && !uri.host.isNullOrBlank() && uri.userInfo == null &&
+        uri.rawQuery == null && uri.fragment == null && uri.path.isNullOrEmpty()) {
+        "ACCOUNT_API_URL debe ser un origen HTTPS sin ruta, credenciales ni parametros."
+    }
+}
+
 val productVersion = Properties().apply {
     rootProject.file("version.properties").inputStream().use { load(it) }
 }
@@ -38,6 +52,7 @@ android {
         versionCode = productCode
         versionName = productName
         buildConfigField("String", "REQUISITOS_COMMIT", quotedConfig(requirementsRevision))
+        buildConfigField("String", "ACCOUNT_API_URL", quotedConfig(accountUrl))
 
         // Clave de la IA alternativa (Gemini). Se lee de local.properties para no subirla al repositorio:
         //   GEMINI_API_KEY=tu_clave
@@ -103,6 +118,9 @@ dependencies {
     // Íconos de Material (Google) en lugar de emojis
     implementation("androidx.compose.material:material-icons-extended")
 
+    testImplementation("junit:junit:4.13.2")
+    implementation("com.squareup.okhttp3:okhttp:5.3.0")
+
     // Base de datos local SQLite con Room
     val roomVersion = "2.6.1"
     implementation("androidx.room:room-runtime:$roomVersion")
@@ -116,4 +134,11 @@ dependencies {
     implementation("org.osmdroid:osmdroid-android:6.1.20")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
+}
+
+// No distribuir una actualizacion sin el servicio requerido por las cuentas vinculadas.
+tasks.configureEach {
+    if (name == "preReleaseBuild") {
+        doFirst { check(accountUrl.isNotBlank()) { "Configura ACCOUNT_API_URL antes de compilar release." } }
+    }
 }

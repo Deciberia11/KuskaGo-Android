@@ -3,6 +3,18 @@
 El historial cubre la aplicación Android y el monitor de requisitos. Las revisiones
 de contenido aprobadas en el catálogo conservan su propio contador.
 
+## 1.0.0-beta.1 · 2027-01-02
+
+Código Android 10 · Requisitos `15cc160d7d6fa0c536645426d7944470a197b246`
+
+- Vinculación de correo guiada y recuperación de contraseña para cuentas verificadas.
+- Copia manual de perfil, familia, trámites y documentos, con restauración y uso local sin conexión.
+- El respaldo indica si falta iniciar sesión, vincular el correo o autorizar la operación.
+- Página de recuperación adaptable al celular, con requisitos de contraseña y mensajes de enlace inválido o usado.
+- Se mantiene la firma de las versiones anteriores. SMS continúa deshabilitado.
+- Los errores de acceso distinguen bloqueo temporal, rechazo de credenciales y acceso no permitido; la cuota de correo devuelve una espera concreta en lugar de un error genérico.
+- Estado de publicación y validación: consultar `docs/pruebas/VALIDACION_BETA1.md` antes de distribuir.
+
 ## 1.0.0-alpha.8 · 2027-01-01
 
 Código Android 9 · Requisitos `15cc160d7d6fa0c536645426d7944470a197b246`

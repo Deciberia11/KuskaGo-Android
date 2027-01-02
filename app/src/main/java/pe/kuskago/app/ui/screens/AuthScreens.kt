@@ -24,6 +24,10 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import pe.kuskago.app.data.auth.RecoveryException
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -119,11 +123,15 @@ fun LoginScreen(
     onLoggedIn: () -> Unit,
 ) {
     var dni by rememberSaveable { mutableStateOf("") }
-    var pass by rememberSaveable { mutableStateOf("") }
+    var pass by remember { mutableStateOf("") }
     var rememberMe by rememberSaveable { mutableStateOf(false) }
     var error by remember { mutableStateOf<LoginError?>(null) }
+    var recoveryError by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    val loginScope = rememberCoroutineScope()
 
     fun attemptLogin() {
+        if (busy) return
         val d = dni.trim()
         if (d.isEmpty() || pass.isBlank()) { error = LoginError.EMPTY; return }
         if (!DNI_REGEX.matches(d)) { error = LoginError.FORMAT; return }
@@ -131,11 +139,20 @@ fun LoginScreen(
             store.setCurrentUser(CurrentUser(d, KuskaStore.DEMO_NAME))
             store.setRememberSession(rememberMe); onLoggedIn(); return
         }
-        if (store.checkPassword(d, pass)) {
-            store.setCurrentUser(CurrentUser(d, store.getUser(d)?.name.orEmpty()))
-            store.setRememberSession(rememberMe); onLoggedIn(); return
+        busy = true; recoveryError = null
+        loginScope.launch {
+            try {
+                if (store.authenticateAccount(d, pass)) {
+                    store.setCurrentUser(CurrentUser(d, store.getUser(d)?.name.orEmpty()))
+                    store.setRememberSession(rememberMe)
+                    pass = ""
+                    onLoggedIn()
+                } else { error = LoginError.NOT_FOUND }
+            } catch (e: CancellationException) { throw e
+            } catch (e: RecoveryException) { recoveryError = e.message
+            } catch (_: Exception) { recoveryError = "No se pudo iniciar sesión. Inténtalo nuevamente."
+            } finally { busy = false }
         }
-        error = LoginError.NOT_FOUND
     }
 
     val compact = LocalConfiguration.current.screenHeightDp < 760
@@ -158,22 +175,27 @@ fun LoginScreen(
                 }
                 ErrorCard(title, body, Modifier.padding(bottom = 10.dp))
             }
+            recoveryError?.let { ErrorCard("No se pudo iniciar sesión", it, Modifier.padding(bottom = 10.dp)) }
+            if (store.recoveryBinding(dni.trim()) != null) {
+                Text("Esta cuenta usa la contraseña de su correo vinculado. Para iniciar sesión necesitas internet.",
+                    color = K.Muted, modifier = Modifier.padding(bottom = 10.dp))
+            }
             FieldLabel("DNI")
             KTextField(dni, { dni = onlyDigits(it, 8); error = null }, "Ingresa tu DNI",
-                Modifier.padding(bottom = 12.dp), keyboardType = KeyboardType.Number)
+                Modifier.padding(bottom = 12.dp), keyboardType = KeyboardType.Number, enabled = !busy)
             FieldLabel("Contraseña")
             KTextField(pass, { pass = it; error = null }, "Ingresa tu contraseña",
-                Modifier.padding(bottom = 4.dp), password = true)
+                Modifier.padding(bottom = 4.dp), password = true, enabled = !busy)
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 .toggleable(rememberMe, role = Role.Checkbox, onValueChange = { rememberMe = it }),
                 verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(rememberMe, null, colors = CheckboxDefaults.colors(checkedColor = K.Green))
                 Text("Recordarme", fontSize = 13.5.sp, color = K.Label)
             }
-            GhostButton("¿Olvidaste tu contraseña?", onForgot, fontSize = 13.sp)
+            GhostButton("¿Olvidaste tu contraseña? / Activar correo", { if (!busy) onForgot() }, fontSize = 13.sp)
             Spacer(Modifier.height(8.dp))
-            PrimaryButton("Iniciar sesión", ::attemptLogin,
-                enabled = DNI_REGEX.matches(dni.trim()) && pass.isNotBlank())
+            PrimaryButton(if (busy) "Comprobando…" else "Iniciar sesión", ::attemptLogin,
+                enabled = !busy && DNI_REGEX.matches(dni.trim()) && pass.isNotBlank())
             Spacer(Modifier.height(12.dp))
         }
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 10.dp),
@@ -330,6 +352,8 @@ private fun androidx.compose.foundation.layout.ColumnScope.SignUpForm(
         KTextField(pass2, onPass2, "Repite tu contraseña", Modifier.padding(bottom = 16.dp), password = true)
         FieldLabel("Correo electrónico", extra = "(opcional)")
         KTextField(email, onEmail, "usuario@correo.com", Modifier.padding(bottom = 16.dp), keyboardType = KeyboardType.Email)
+        Text("Escribir el correo no activa la recuperación. Después de crear tu cuenta, usa «Activar correo» desde el inicio de sesión para verificarlo.",
+            color = K.Muted, modifier = Modifier.padding(bottom = 16.dp))
         FieldLabel("Dirección de tu casa", extra = "(opcional)")
         KTextField(address, onAddress, "Jr./Av., número, barrio", Modifier.padding(bottom = 8.dp))
         pe.kuskago.app.ui.components.UseMyLocationButton(onResult = onLocated, modifier = Modifier.padding(bottom = 16.dp))
@@ -349,30 +373,8 @@ private fun androidx.compose.foundation.layout.ColumnScope.SignUpForm(
 // =============================================================
 @Composable
 fun ForgotPasswordScreen(store: KuskaStore, onExit: () -> Unit, onGoToLogin: () -> Unit, onSupport: () -> Unit = {}) {
-    var dni by rememberSaveable { mutableStateOf("") }
-    var email by rememberSaveable { mutableStateOf("") }
-    var requested by rememberSaveable { mutableStateOf(false) }
-    Screen {
-        TopBar(onBack = onExit, title = "Recuperar contraseña")
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
-            Text("La recuperación por correo todavía no está habilitada en este piloto. No se enviarán SMS ni correos desde esta pantalla.",
-                color = K.Ink, modifier = Modifier.padding(bottom = 16.dp))
-            FieldLabel("DNI de tu cuenta")
-            KTextField(dni, { dni = onlyDigits(it, 8); requested = false }, "8 dígitos",
-                Modifier.padding(bottom = 12.dp), keyboardType = KeyboardType.Number)
-            FieldLabel("Correo registrado")
-            KTextField(email, { email = it; requested = false }, "usuario@correo.com",
-                Modifier.padding(bottom = 16.dp), keyboardType = KeyboardType.Email)
-            PrimaryButton("Enviar enlace de recuperación", {}, enabled = false)
-            SecondaryButton("Contactar soporte", onSupport, Modifier.padding(top = 12.dp))
-            if (requested) {
-                Text("Para recuperar esta cuenta hace falta activar el servicio de correo y verificar que eres su titular. No se ha enviado ningún mensaje ni cambiado tu contraseña.",
-                    color = K.Muted, modifier = Modifier.padding(vertical = 16.dp))
-            }
-            Spacer(Modifier.height(12.dp))
-            PrimaryButton("Volver a iniciar sesión", onGoToLogin)
-        }
-    }
+    EmailRecoveryScreen(store, onExit, onGoToLogin, onSupport)
+    /* La recuperación real vive en una pantalla independiente para conservar el estilo del acceso. */
 }
 
 @Composable

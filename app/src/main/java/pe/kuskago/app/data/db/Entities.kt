@@ -30,6 +30,9 @@ data class UsuarioEntity(
     @ColumnInfo(name = "pass_hash") val passHash: String = "",
     val correo: String = "",
     val distrito: String = "",
+    @ColumnInfo(name = "auth_uid", defaultValue = "''") val authUid: String = "",
+    @ColumnInfo(name = "auth_issuer", defaultValue = "''") val authProject: String = "",
+    @ColumnInfo(name = "auth_email", defaultValue = "''") val authEmail: String = "",
 )
 
 @Entity(tableName = "sesion")
